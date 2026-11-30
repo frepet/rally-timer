@@ -1,4 +1,10 @@
-import { compareRallyDrivers, type RallyDriverResult } from './rallyResults';
+import { buildRxDisplayFromSubmission } from './rallycrossDisplay';
+import {
+	aggregateRallyResults,
+	compareRallyDrivers,
+	type RallyDriverResult,
+	type RallyStageRow
+} from './rallyResults';
 
 export type { RallyDriverResult };
 
@@ -21,6 +27,56 @@ export function rankRallyResultsByClass(rows: RallyDriverResult[]): RankedRallyD
 	for (const bucket of groups.values()) {
 		const sorted = [...bucket].sort(compareRallyDrivers);
 		sorted.forEach((row, i) => ranked.push({ ...row, position: i + 1 }));
+	}
+	return ranked;
+}
+
+export type ChampionshipResultRow = RallyStageRow & {
+	event_type: 'rally' | 'rallycross' | 'training';
+	stage_name: string;
+	best_lap_ms: number | null;
+	heat_position: number | null;
+};
+
+/**
+ * Championship positions per (rally, class). Rally events rank by total time; a
+ * rallycross event ranks by its own event standings (heat points from the heat
+ * placings, as shown on the event page), since lapped finishers and DNFs make
+ * time meaningless for comparing drivers.
+ */
+export function rankChampionshipResults(rows: ChampionshipResultRow[]): RankedRallyDriverResult[] {
+	const byRally = new Map<string, ChampionshipResultRow[]>();
+	for (const row of rows) {
+		const bucket = byRally.get(row.rally_id) ?? [];
+		bucket.push(row);
+		byRally.set(row.rally_id, bucket);
+	}
+
+	const ranked: RankedRallyDriverResult[] = [];
+	for (const rallyRows of byRally.values()) {
+		const aggregated = aggregateRallyResults(rallyRows);
+		if (rallyRows[0].event_type !== 'rallycross') {
+			ranked.push(...rankRallyResultsByClass(aggregated));
+			continue;
+		}
+		const order = buildRxDisplayFromSubmission(rallyRows).standings.map(
+			(s) => s.driver_uuid ?? s.driver_name
+		);
+		const rank = (r: RallyDriverResult): number => {
+			const i = order.indexOf(r.driver_uuid);
+			return i === -1 ? order.indexOf(r.driver_name) : i;
+		};
+		const byClass = new Map<number, RallyDriverResult[]>();
+		for (const r of aggregated) {
+			const bucket = byClass.get(r.class_id) ?? [];
+			bucket.push(r);
+			byClass.set(r.class_id, bucket);
+		}
+		for (const bucket of byClass.values()) {
+			[...bucket]
+				.sort((a, b) => rank(a) - rank(b))
+				.forEach((r, i) => ranked.push({ ...r, position: i + 1 }));
+		}
 	}
 	return ranked;
 }

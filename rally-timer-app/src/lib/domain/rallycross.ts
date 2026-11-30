@@ -395,10 +395,10 @@ export function getHeatResults(leaderboard: OverallResult[], heatNumber: number)
 }
 
 // Converts per-heat results into championship submission rows — one row per
-// driver per heat. elapsed_ms encodes finish position within the heat
-// (1st = 1000ms, 2nd = 2000ms, …) so the championship ranks by heat points,
-// not by raw lap time. Results must be pre-sorted by heatResultComparator
-// within each heat (as buildHeatLeaderboard returns them).
+// driver per heat. elapsed_ms is the real heat time (lapped finishers cover fewer
+// laps), so rankings must use heat_position, never elapsed_ms. Results must be
+// pre-sorted by heatResultComparator within each heat (as buildHeatLeaderboard
+// returns them).
 export function buildRallycrossSubmission(
 	heatResults: Array<HeatResult & { driver_uuid: string }>
 ): SubmissionRow[] {
