@@ -38,6 +38,8 @@ export type RxStandingDisplay = {
 	total_points: number;
 	best_total_ms: number | null;
 	best_lap_ms: number | null;
+	/** Finished at least one heat, lapped or not; drivers who never finished are dimmed. */
+	finished: boolean;
 	/** Rating after the event and the change over the whole event; null until ratings are applied. */
 	rating: number | null;
 	rating_delta: number | null;
@@ -103,6 +105,7 @@ export function buildRxDisplay(leaderboard: OverallResult[]): RxDisplay {
 		total_points: r.total_points,
 		best_total_ms: r.best_total_ms,
 		best_lap_ms: r.best_lap_ms,
+		finished: r.heat_results.some((h) => h.finished && !h.dnf),
 		rating: null,
 		rating_delta: null
 	}));
@@ -174,6 +177,7 @@ export function buildRxDisplayFromSubmission(
 			driver_uuid: string | null;
 			best_total_ms: number | null;
 			best_lap_ms: number | null;
+			finished: boolean;
 		}
 	>();
 
@@ -201,7 +205,8 @@ export function buildRxDisplayFromSubmission(
 						class_name: e.class_name,
 						driver_uuid: e.driver_uuid ?? null,
 						best_total_ms: null,
-						best_lap_ms: null
+						best_lap_ms: null,
+						finished: false
 					};
 					const newBestTotal =
 						e.elapsed_ms !== null &&
@@ -218,7 +223,8 @@ export function buildRxDisplayFromSubmission(
 						class_name: e.class_name,
 						driver_uuid: e.driver_uuid ?? prev.driver_uuid,
 						best_total_ms: newBestTotal,
-						best_lap_ms: newBestLap
+						best_lap_ms: newBestLap,
+						finished: prev.finished || (!e.dnf && e.elapsed_ms !== null)
 					});
 					return {
 						driver_uuid: e.driver_uuid ?? null,
@@ -238,16 +244,22 @@ export function buildRxDisplayFromSubmission(
 		});
 
 	const standings: RxStandingDisplay[] = [...driverMap.entries()]
-		.map(([driver_name, { points, class_name, driver_uuid, best_total_ms, best_lap_ms }]) => ({
-			driver_uuid,
-			driver_name,
-			class_name,
-			total_points: points,
-			best_total_ms,
-			best_lap_ms,
-			rating: null,
-			rating_delta: null
-		}))
+		.map(
+			([
+				driver_name,
+				{ points, class_name, driver_uuid, best_total_ms, best_lap_ms, finished }
+			]) => ({
+				driver_uuid,
+				driver_name,
+				class_name,
+				total_points: points,
+				best_total_ms,
+				best_lap_ms,
+				finished,
+				rating: null,
+				rating_delta: null
+			})
+		)
 		.sort((a, b) => b.total_points - a.total_points);
 
 	return { standings, heats };

@@ -118,7 +118,7 @@
 					</thead>
 					<tbody>
 						{#each standings as r, i (r.driver_name)}
-							<tr class={r.best_total_ms !== null ? '' : 'opacity-50'}>
+							<tr class={r.finished ? '' : 'opacity-50'}>
 								<td
 									><span class="pos h-8 w-8 text-lg {i < 3 ? `pos--${i + 1}` : ''}">{i + 1}</span
 									></td

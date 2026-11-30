@@ -90,6 +90,25 @@ describe('buildRxDisplay', () => {
 		expect(entries.map((e) => e.delta_ms)).toEqual([0, 0, 0, 1600]);
 	});
 
+	it('marks lapped finishers as finished in the standings, unlike drivers who never finished', () => {
+		const lb = [
+			overall({
+				driver_name: 'Leader',
+				best_total_ms: 486900,
+				heat_results: [heatResult({ driver_name: 'Leader', finished: true, laps_down: 0 })]
+			}),
+			overall({
+				driver_name: 'Lapped',
+				heat_results: [heatResult({ driver_name: 'Lapped', finished: true, laps_down: 3 })]
+			}),
+			overall({
+				driver_name: 'Broken',
+				heat_results: [heatResult({ driver_name: 'Broken', dnf: true })]
+			})
+		];
+		expect(buildRxDisplay(lb).standings.map((s) => s.finished)).toEqual([true, true, false]);
+	});
+
 	it('returns empty display for empty leaderboard', () => {
 		expect(buildRxDisplay([])).toEqual({ standings: [], heats: [] });
 	});
@@ -217,6 +236,20 @@ describe('buildRxDisplayFromSubmission', () => {
 		]);
 		expect(display.standings[0].best_total_ms).toBe(60000);
 		expect(display.standings[0].best_lap_ms).toBe(21000);
+	});
+
+	it('marks drivers with at least one finished heat as finished in the standings', () => {
+		const display = buildRxDisplayFromSubmission([
+			row(1, 'Fast', 60000),
+			row(1, 'Broken', null, true)
+		]);
+		const byName = new Map(display.standings.map((s) => [s.driver_name, s.finished]));
+		expect(byName).toEqual(
+			new Map([
+				['Fast', true],
+				['Broken', false]
+			])
+		);
 	});
 
 	it('ignores non-rallycross stage rows', () => {
