@@ -34,6 +34,13 @@
 		return ms ? `+${formatMs(ms)}` : '0';
 	}
 
+	/** Lapped finishers show how many laps down, plus the gap to a driver ahead on the same lap. */
+	function fmtGap(e: RxHeatEntryDisplay): string {
+		if (!e.laps_down) return fmtDelta(e.delta_ms);
+		const lapsDown = t.rxLapsDown(e.laps_down);
+		return e.delta_ms ? `${lapsDown} ${fmtDelta(e.delta_ms)}` : lapsDown;
+	}
+
 	function hasTimes(heat: { entries: RxHeatEntryDisplay[] }): boolean {
 		return heat.entries.some((e) => e.total_ms !== null);
 	}
@@ -79,9 +86,7 @@
 									<td class="text-right text-surface-500 dark:text-surface-400"
 										>{formatMs(e.best_lap_ms)}</td
 									>
-									<td class="text-right text-surface-500 dark:text-surface-400"
-										>{fmtDelta(e.delta_ms)}</td
-									>
+									<td class="text-right text-surface-500 dark:text-surface-400">{fmtGap(e)}</td>
 									<td class="time text-right text-base">{formatMs(e.total_ms)}</td>
 								</tr>
 							{/each}
@@ -182,9 +187,7 @@
 											>{formatMs(e.best_lap_ms)}</td
 										>
 										{#if hasDelta(heat)}
-											<td class="text-right text-surface-500 dark:text-surface-400"
-												>{fmtDelta(e.delta_ms)}</td
-											>
+											<td class="text-right text-surface-500 dark:text-surface-400">{fmtGap(e)}</td>
 										{/if}
 										<td class="time text-right text-base">{formatMs(e.total_ms)}</td>
 									{/if}

@@ -18,6 +18,8 @@ export type RxHeatEntryDisplay = {
 	best_lap_ms: number | null;
 	/** Completed laps; null when unknown (submitted results). */
 	lap_count: number | null;
+	/** Laps behind the winner for a finisher; null when not finished or unknown. */
+	laps_down: number | null;
 	/** Gap to the driver ahead when on the same lap count, else 0; null when unknown. */
 	delta_ms: number | null;
 	/** Rating change from this heat; null until ratings are applied. */
@@ -60,7 +62,7 @@ export function rankHeatEntries(
 	return sorted.map((e, i) => {
 		const ms = e.result.finished ? e.result.total_ms : heatElapsedMs(e.result);
 		// Drivers are only comparable when they completed the same number of laps.
-		const group = e.result.finished ? -1 : e.result.lap_count;
+		const group = e.result.finished ? -1 - e.result.lap_count : e.result.lap_count;
 		const delta_ms =
 			prev && prev.group === group && prev.ms !== null && ms !== null ? ms - prev.ms : 0;
 		prev = { group, ms };
@@ -73,6 +75,7 @@ export function rankHeatEntries(
 			total_ms: ms,
 			best_lap_ms: e.result.best_lap_ms,
 			lap_count: e.result.lap_count,
+			laps_down: e.result.laps_down ?? null,
 			delta_ms,
 			rating_delta: null
 		};
@@ -226,6 +229,7 @@ export function buildRxDisplayFromSubmission(
 						total_ms: e.elapsed_ms,
 						best_lap_ms: e.best_lap_ms,
 						lap_count: null,
+						laps_down: null,
 						delta_ms: null,
 						rating_delta: null
 					};

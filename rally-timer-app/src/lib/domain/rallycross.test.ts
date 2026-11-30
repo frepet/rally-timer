@@ -366,6 +366,63 @@ describe('buildHeatLeaderboard', () => {
 	});
 });
 
+describe('buildHeatLeaderboard — heat ends for everyone once the leader finishes', () => {
+	const mkEntry = (name: string, passes: number[], dnf = false): HeatEntry => ({
+		driver_id: name.charCodeAt(0),
+		driver_name: name,
+		class_id: 1,
+		class_name: 'A',
+		tag: name,
+		ts_ms: 0,
+		dnf,
+		dnf_time_ms: null,
+		passes,
+		manual_position: null
+	});
+
+	it('a lapped driver finishes at the first crossing after the leader finishes', () => {
+		const board = buildHeatLeaderboard(
+			[
+				mkEntry('Leader', [10000, 20000, 30000]), // finishes 3/3 at 30 000
+				mkEntry('Lapped', [15000, 32000, 50000]) // crosses at 32 000 on lap 2
+			],
+			1,
+			3,
+			500
+		);
+		const lapped = board.find((r) => r.driver_name === 'Lapped')!;
+		expect(lapped.finished).toBe(true);
+		expect(lapped.lap_count).toBe(2);
+		expect(lapped.laps).toEqual([15000, 17000]);
+		expect(lapped.total_ms).toBe(32000);
+		expect(lapped.laps_down).toBe(1);
+		expect(board[0].driver_name).toBe('Leader');
+		expect(board[0].laps_down).toBe(0);
+	});
+
+	it('finishers rank by laps completed, then by time when on the same lap', () => {
+		const board = buildHeatLeaderboard(
+			[
+				mkEntry('TwoDownLate', [31000]), // 1 lap, crosses at 31 000
+				mkEntry('Leader', [10000, 20000, 30000]), // flag at 30 000
+				mkEntry('TwoDownEarly', [30500]), // 1 lap, crosses at 30 500
+				mkEntry('OneDown', [15000, 34000]), // 2 laps, later than the 1-lap finishers
+				mkEntry('Unfinished', [9000]) // never crosses after the flag
+			],
+			1,
+			3,
+			500
+		);
+		expect(board.map((r) => r.driver_name)).toEqual([
+			'Leader',
+			'OneDown',
+			'TwoDownEarly',
+			'TwoDownLate',
+			'Unfinished'
+		]);
+	});
+});
+
 describe('buildHeatLeaderboard with manual positions', () => {
 	const mkManualEntry = (name: string, pos: number): HeatEntry => ({
 		driver_id: name.charCodeAt(0),
@@ -440,6 +497,7 @@ describe('computeHeatPoints', () => {
 		total_ms,
 		best_lap_ms: null,
 		finished,
+		laps_down: finished ? 0 : null,
 		dnf: false,
 		dnf_time_ms: null,
 		manual_position
@@ -501,9 +559,17 @@ describe('buildOverallLeaderboard', () => {
 		total_ms,
 		best_lap_ms: total_ms ? total_ms / 3 : null,
 		finished,
+		laps_down: finished ? 0 : null,
 		dnf: false,
 		dnf_time_ms: null,
 		manual_position
+	});
+
+	it('ignores lapped finishes when picking the best total_ms', () => {
+		const lapped = { ...mkResult(1, 'Alice', 2, 120000, true), lap_count: 2, laps_down: 1 };
+		const board = buildOverallLeaderboard([mkResult(1, 'Alice', 1, 180000, true), lapped]);
+		expect(board[0].best_total_ms).toBe(180000);
+		expect(board[0].best_heat_number).toBe(1);
 	});
 
 	it('picks best total_ms across heats per driver', () => {
@@ -684,6 +750,7 @@ describe('buildRallycrossSubmission', () => {
 		total_ms,
 		best_lap_ms: null,
 		finished,
+		laps_down: finished ? 0 : null,
 		dnf,
 		dnf_time_ms: null,
 		manual_position: null,
@@ -788,6 +855,7 @@ describe('getHeatResults', () => {
 		total_ms,
 		best_lap_ms: null,
 		finished,
+		laps_down: finished ? 0 : null,
 		dnf: false,
 		dnf_time_ms: null,
 		manual_position: null

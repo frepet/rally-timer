@@ -57,6 +57,8 @@ export type HeatResult = {
 	total_ms: number | null;
 	best_lap_ms: number | null;
 	finished: boolean;
+	/** Laps behind the winner for a finisher (0 = full distance); null when not finished. */
+	laps_down: number | null;
 	dnf: boolean;
 	dnf_time_ms: number | null;
 	manual_position: number | null;
@@ -177,11 +179,36 @@ export function buildRallycrossLeaderboard(
 // Heat-based domain
 // ---------------------------------------------------------------------------
 
+/** Absolute timestamps at which each lap ended. */
+function lapEndTimes(startMs: number, laps: number[]): number[] {
+	let t = startMs;
+	return laps.map((lap) => (t += lap));
+}
+
+/**
+ * When the chequered flag falls: the moment the first racing driver completes the
+ * required laps. Every other driver's heat ends at their next crossing after it.
+ * Null while nobody has completed the distance.
+ */
+export function chequeredFlagMs(
+	entries: Pick<HeatEntry, 'ts_ms' | 'dnf' | 'passes' | 'manual_position'>[],
+	requiredLaps: number,
+	cooldownMs: number
+): number | null {
+	const finishTimes = entries
+		.filter((e) => !e.dnf && e.manual_position === null)
+		.map((e) => lapEndTimes(e.ts_ms, computeLaps(e.passes, e.ts_ms, cooldownMs)))
+		.filter((ends) => ends.length >= requiredLaps)
+		.map((ends) => ends[requiredLaps - 1]);
+	return finishTimes.length ? Math.min(...finishTimes) : null;
+}
+
 export function computeHeatResult(
 	entry: HeatEntry,
 	heatNumber: number,
 	requiredLaps: number,
-	cooldownMs: number
+	cooldownMs: number,
+	flagMs: number | null = null
 ): HeatResult {
 	if (entry.manual_position !== null) {
 		return {
@@ -196,15 +223,20 @@ export function computeHeatResult(
 			total_ms: null,
 			best_lap_ms: null,
 			finished: true,
+			laps_down: null,
 			dnf: false,
 			dnf_time_ms: null,
 			manual_position: entry.manual_position
 		};
 	}
-	// A driver stops accumulating laps once the required number is reached.
-	const laps = computeLaps(entry.passes, entry.ts_ms, cooldownMs).slice(0, requiredLaps);
-	const finished = laps.length >= requiredLaps;
-	const total = finished ? laps.slice(0, requiredLaps).reduce((a, b) => a + b, 0) : null;
+	// A driver stops accumulating laps once the required number is reached, or at
+	// the first crossing after the chequered flag (the leader finishing).
+	const allLaps = computeLaps(entry.passes, entry.ts_ms, cooldownMs).slice(0, requiredLaps);
+	const flagLap =
+		flagMs === null ? -1 : lapEndTimes(entry.ts_ms, allLaps).findIndex((t) => t >= flagMs);
+	const laps = flagLap === -1 ? allLaps : allLaps.slice(0, flagLap + 1);
+	const finished = laps.length >= requiredLaps || flagLap !== -1;
+	const total = finished ? laps.reduce((a, b) => a + b, 0) : null;
 	// Exclude the first lap (out lap) from best_lap_ms
 	const best = laps.length > 1 ? Math.min(...laps.slice(1)) : null;
 	return {
@@ -219,6 +251,7 @@ export function computeHeatResult(
 		total_ms: total,
 		best_lap_ms: best,
 		finished,
+		laps_down: finished ? requiredLaps - laps.length : null,
 		dnf: entry.dnf,
 		dnf_time_ms: entry.dnf_time_ms,
 		manual_position: null
@@ -231,10 +264,11 @@ export function heatElapsedMs(r: Pick<HeatResult, 'laps'>): number | null {
 }
 
 export function heatResultComparator(a: HeatResult, b: HeatResult): number {
-	// 1. Finishers first
+	// 1. Finishers first: most laps (lapped drivers finish behind), then time
 	if (a.finished && b.finished) {
 		if (a.manual_position !== null && b.manual_position !== null)
 			return a.manual_position - b.manual_position;
+		if (a.lap_count !== b.lap_count) return b.lap_count - a.lap_count;
 		return (a.total_ms ?? 0) - (b.total_ms ?? 0);
 	}
 	if (a.finished) return -1;
@@ -255,7 +289,10 @@ export function buildHeatLeaderboard(
 	requiredLaps: number,
 	cooldownMs: number
 ): HeatResult[] {
-	const results = entries.map((e) => computeHeatResult(e, heatNumber, requiredLaps, cooldownMs));
+	const flagMs = chequeredFlagMs(entries, requiredLaps, cooldownMs);
+	const results = entries.map((e) =>
+		computeHeatResult(e, heatNumber, requiredLaps, cooldownMs, flagMs)
+	);
 	return results.sort(heatResultComparator);
 }
 
@@ -289,7 +326,8 @@ export function buildOverallLeaderboard(allHeatResults: HeatResult[]): OverallRe
 		const entry = map.get(r.driver_id)!;
 		entry.heat_results.push(r);
 
-		if (r.finished && r.total_ms !== null) {
+		// Only full-distance finishes compare; a lapped total covers fewer laps.
+		if (r.finished && r.total_ms !== null && !r.laps_down) {
 			if (entry.best_total_ms === null || r.total_ms < entry.best_total_ms) {
 				entry.best_total_ms = r.total_ms;
 				entry.best_heat_number = r.heat_number;

@@ -21,6 +21,7 @@ function heatResult(partial: Partial<HeatResult> & { driver_name: string }): Hea
 		total_ms: null,
 		best_lap_ms: null,
 		finished: false,
+		laps_down: null,
 		dnf: false,
 		dnf_time_ms: null,
 		manual_position: null,
@@ -65,6 +66,28 @@ describe('buildRxDisplay', () => {
 		expect(entries.map((e) => e.driver_name)).toEqual(['Fin', 'TwoA', 'TwoB', 'One']);
 		expect(entries.map((e) => e.total_ms)).toEqual([150000, 102000, 105000, 60000]);
 		expect(entries.map((e) => e.delta_ms)).toEqual([0, 0, 3000, 0]);
+	});
+
+	it('shows laps down for lapped finishers and only compares times on the same lap', () => {
+		const fin = (name: string, lap_count: number, total_ms: number) =>
+			heatResult({
+				driver_name: name,
+				lap_count,
+				total_ms,
+				finished: true,
+				laps_down: 30 - lap_count
+			});
+		const results = [
+			fin('Kent', 27, 490000),
+			fin('Fredrik', 30, 486900),
+			fin('Tomas', 27, 488400),
+			fin('Johan', 29, 500400)
+		];
+		const lb = results.map((r) => overall({ driver_name: r.driver_name, heat_results: [r] }));
+		const entries = buildRxDisplay(lb).heats[0].entries;
+		expect(entries.map((e) => e.driver_name)).toEqual(['Fredrik', 'Johan', 'Tomas', 'Kent']);
+		expect(entries.map((e) => e.laps_down)).toEqual([0, 1, 3, 3]);
+		expect(entries.map((e) => e.delta_ms)).toEqual([0, 0, 0, 1600]);
 	});
 
 	it('returns empty display for empty leaderboard', () => {

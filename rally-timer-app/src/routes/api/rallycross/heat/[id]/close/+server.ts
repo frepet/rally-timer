@@ -3,7 +3,7 @@ import { requireHeatEvent } from '$lib/server/eventContext';
 import { json, error, type RequestEvent } from '@sveltejs/kit';
 import { sql as db } from '../../../../../../lib/server/db';
 import { throwIfNotAdmin } from '../../../../../../lib/server/keycloak';
-import { computeHeatResult, type HeatEntry } from '../../../../../../lib/domain/rallycross';
+import { buildHeatLeaderboard, type HeatEntry } from '../../../../../../lib/domain/rallycross';
 
 export async function POST(event: RequestEvent): Promise<Response> {
 	return db.begin(async (tx) => {
@@ -80,8 +80,11 @@ export async function POST(event: RequestEvent): Promise<Response> {
 			})
 		);
 
-		const heatResults = heatEntries.map((e) =>
-			computeHeatResult(e, heat.number, heat.required_laps, cfg.cooldown_ms)
+		const heatResults = buildHeatLeaderboard(
+			heatEntries,
+			heat.number,
+			heat.required_laps,
+			cfg.cooldown_ms
 		);
 
 		// Mark unfinished entries as DNF
