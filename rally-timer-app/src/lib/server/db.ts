@@ -59,6 +59,7 @@ import { runMigration as run023 } from './migrations/023_synthetic_finish';
 import { runMigration as run024 } from './migrations/024_events';
 import { runMigration as run025 } from './migrations/025_training_submissions';
 import { runMigration as run026 } from './migrations/026_rx_heat_position';
+import { runMigration as run027 } from './migrations/027_rx_lap_times';
 
 const MIGRATIONS: Array<[name: string, run: (tx: Sql) => Promise<void>]> = [
 	['000_initial_schema', run000],
@@ -87,7 +88,8 @@ const MIGRATIONS: Array<[name: string, run: (tx: Sql) => Promise<void>]> = [
 	['023_synthetic_finish', run023],
 	['024_events', run024],
 	['025_training_submissions', run025],
-	['026_rx_heat_position', run026]
+	['026_rx_heat_position', run026],
+	['027_rx_lap_times', run027]
 ];
 
 const MIGRATION_LOCK_ID = 72727201;

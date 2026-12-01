@@ -565,11 +565,57 @@ describe('buildOverallLeaderboard', () => {
 		manual_position
 	});
 
-	it('ignores lapped finishes when picking the best total_ms', () => {
+	it('prefers the heat with more laps over a faster lapped finish for the best total', () => {
 		const lapped = { ...mkResult(1, 'Alice', 2, 120000, true), lap_count: 2, laps_down: 1 };
 		const board = buildOverallLeaderboard([mkResult(1, 'Alice', 1, 180000, true), lapped]);
 		expect(board[0].best_total_ms).toBe(180000);
+		expect(board[0].best_total_laps).toBe(3);
 		expect(board[0].best_heat_number).toBe(1);
+	});
+
+	it('gives a lapped finisher a best total with their lap count', () => {
+		const lapped = { ...mkResult(1, 'Kent', 1, 490000, true), lap_count: 27, laps_down: 3 };
+		const board = buildOverallLeaderboard([lapped]);
+		expect(board[0].best_total_ms).toBe(490000);
+		expect(board[0].best_total_laps).toBe(27);
+	});
+
+	it('flags whether the best total is full distance', () => {
+		const lapped = { ...mkResult(2, 'Kent', 1, 490000, true), lap_count: 27, laps_down: 3 };
+		const leader = { ...mkResult(1, 'Fredrik', 1, 486000, true), lap_count: 30 };
+		const board = buildOverallLeaderboard([leader, lapped]);
+		expect(board.map((r) => [r.driver_name, r.best_total_full_distance])).toEqual([
+			['Fredrik', true],
+			['Kent', false]
+		]);
+	});
+
+	it('breaks a points tie on laps before time', () => {
+		// Alice wins heat 1 (2p) and is last in heat 2 (1p); Bob the reverse.
+		const heatResults = [
+			{ ...mkResult(1, 'Alice', 1, 490000, true), lap_count: 30 },
+			{ ...mkResult(2, 'Bob', 1, 479000, true), lap_count: 27, laps_down: 3 },
+			{ ...mkResult(2, 'Bob', 2, 485000, true), lap_count: 27, laps_down: 0 },
+			{ ...mkResult(1, 'Alice', 2, 470000, true), lap_count: 26, laps_down: 1 }
+		];
+		const board = buildOverallLeaderboard(heatResults);
+		expect(board.map((r) => [r.driver_name, r.total_points])).toEqual([
+			['Alice', 3],
+			['Bob', 3]
+		]);
+	});
+
+	it('takes the median lap over every heat, leaving out each out lap', () => {
+		const heatResults = [
+			{ ...mkResult(1, 'Alice', 1, 56000, true), laps: [20000, 10000, 12000, 14000] },
+			{ ...mkResult(1, 'Alice', 2, 49000, true), laps: [25000, 11000, 13000] }
+		];
+		expect(buildOverallLeaderboard(heatResults)[0].median_lap_ms).toBe(12000);
+	});
+
+	it('median lap is null without timed laps', () => {
+		const board = buildOverallLeaderboard([mkResult(1, 'Alice', 1, null, true, 1, 1)]);
+		expect(board[0].median_lap_ms).toBeNull();
 	});
 
 	it('picks best total_ms across heats per driver', () => {
@@ -681,6 +727,7 @@ describe('suggestNextHeatGroups', () => {
 		class_id: 1,
 		class_name,
 		best_total_ms,
+		best_total_laps: best_total_ms !== null ? 30 : null,
 		best_heat_number: best_total_ms !== null ? 1 : null,
 		heat_results: Array(heatCount).fill({}) as HeatResult[]
 	});
@@ -722,6 +769,14 @@ describe('suggestNextHeatGroups', () => {
 	it('puts null best_total_ms last within same heat count', () => {
 		const standings = [mkStanding(1, 'A', null, 1), mkStanding(2, 'A', 100000, 1)];
 		expect(suggestNextHeatGroups(standings, 4)).toEqual([[2, 1]]);
+	});
+
+	it('ranks a full-distance best total above a faster lapped one', () => {
+		const standings = [
+			{ ...mkStanding(1, 'A', 470000, 1), best_total_laps: 27 },
+			{ ...mkStanding(2, 'A', 490000, 1), best_total_laps: 30 }
+		];
+		expect(suggestNextHeatGroups(standings, 1)).toEqual([[2], [1]]);
 	});
 
 	it('returns a single group when all fit', () => {
@@ -793,6 +848,11 @@ describe('buildRallycrossSubmission', () => {
 		});
 	});
 
+	it('stores the lap times driven in the heat', () => {
+		const result = { ...mkHeatResult(1, 'Alice', 1, true, 45000), laps: [20000, 12000, 13000] };
+		expect(buildRallycrossSubmission([result])[0].lap_times_ms).toEqual([20000, 12000, 13000]);
+	});
+
 	it('DNF entries get elapsed_ms null and dnf true', () => {
 		const rows = buildRallycrossSubmission([
 			mkHeatResult(1, 'Alice', 1, true, 30000),
@@ -832,7 +892,10 @@ describe('getHeatResults', () => {
 		driver_uuid: `uuid-${driver_id}`,
 		total_points: 0,
 		best_total_ms: null,
+		best_total_laps: null,
+		best_total_full_distance: false,
 		best_lap_ms: null,
+		median_lap_ms: null,
 		best_heat_number: null,
 		heat_results: heatResults
 	});

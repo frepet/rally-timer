@@ -44,6 +44,7 @@
 			dnf: boolean;
 			synthetic: boolean;
 			heat_position: number | null;
+			lap_times_ms: number[] | null;
 		}[];
 	};
 

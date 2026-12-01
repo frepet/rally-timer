@@ -20,7 +20,7 @@ export async function GET(event: RequestEvent): Promise<Response> {
 			ORDER BY c.name
 		`,
 		sql`
-			SELECT driver_uuid, driver_name, class_id, class_name, stage_name, stage_order, elapsed_ms, best_lap_ms, dnf, synthetic, heat_position
+			SELECT driver_uuid, driver_name, class_id, class_name, stage_name, stage_order, elapsed_ms, best_lap_ms, dnf, synthetic, heat_position, lap_times_ms
 			FROM rally_results
 			WHERE rally_id = ${id}::uuid
 			ORDER BY driver_name, stage_name

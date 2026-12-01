@@ -1,4 +1,5 @@
 import {
+	compareBestTotals,
 	heatElapsedMs,
 	heatResultComparator,
 	type OverallResult,
@@ -6,6 +7,7 @@ import {
 } from './rallycross';
 import { positionToPoints } from './scoring';
 import { computeRallycrossRatings } from './ratings';
+import { medianOf } from './training';
 
 export type RxHeatEntryDisplay = {
 	driver_uuid: string | null;
@@ -20,6 +22,8 @@ export type RxHeatEntryDisplay = {
 	lap_count: number | null;
 	/** Laps behind the winner for a finisher; null when not finished or unknown. */
 	laps_down: number | null;
+	/** Median lap, out lap excluded; null when unknown. */
+	median_lap_ms: number | null;
 	/** Gap to the driver ahead when on the same lap count, else 0; null when unknown. */
 	delta_ms: number | null;
 	/** Rating change from this heat; null until ratings are applied. */
@@ -37,7 +41,12 @@ export type RxStandingDisplay = {
 	class_name: string;
 	total_points: number;
 	best_total_ms: number | null;
+	/** Laps driven in the best total; null for results stored without lap times. */
+	best_total_laps: number | null;
+	/** False when the best total has fewer laps than its heat winner; true when unknown. */
+	best_total_full_distance: boolean;
 	best_lap_ms: number | null;
+	median_lap_ms: number | null;
 	/** Finished at least one heat, lapped or not; drivers who never finished are dimmed. */
 	finished: boolean;
 	/** Rating after the event and the change over the whole event; null until ratings are applied. */
@@ -78,6 +87,7 @@ export function rankHeatEntries(
 			best_lap_ms: e.result.best_lap_ms,
 			lap_count: e.result.lap_count,
 			laps_down: e.result.laps_down ?? null,
+			median_lap_ms: medianOf(e.result.laps.slice(1)),
 			delta_ms,
 			rating_delta: null
 		};
@@ -104,7 +114,10 @@ export function buildRxDisplay(leaderboard: OverallResult[]): RxDisplay {
 		class_name: r.class_name,
 		total_points: r.total_points,
 		best_total_ms: r.best_total_ms,
+		best_total_laps: r.best_total_laps,
+		best_total_full_distance: r.best_total_full_distance,
 		best_lap_ms: r.best_lap_ms,
+		median_lap_ms: r.median_lap_ms,
 		finished: r.heat_results.some((h) => h.finished && !h.dnf),
 		rating: null,
 		rating_delta: null
@@ -157,6 +170,7 @@ export function buildRxDisplayFromSubmission(
 		elapsed_ms: number | null;
 		best_lap_ms: number | null;
 		dnf: boolean;
+		lap_times_ms?: number[] | null;
 	}[]
 ): RxDisplay {
 	const rxResults = results.filter((r) => RX_STAGE_RE.test(r.stage_name));
@@ -176,7 +190,10 @@ export function buildRxDisplayFromSubmission(
 			class_name: string;
 			driver_uuid: string | null;
 			best_total_ms: number | null;
+			best_total_laps: number | null;
+			best_total_full_distance: boolean;
 			best_lap_ms: number | null;
+			laps: number[];
 			finished: boolean;
 		}
 	>();
@@ -195,6 +212,7 @@ export function buildRxDisplayFromSubmission(
 				return byTime !== 0 ? byTime : a.driver_name.localeCompare(b.driver_name);
 			});
 			const total = sorted.length;
+			const winnerLaps = Math.max(0, ...sorted.map((e) => e.lap_times_ms?.length ?? 0));
 			return {
 				number,
 				entries: sorted.map((e, i) => {
@@ -205,14 +223,21 @@ export function buildRxDisplayFromSubmission(
 						class_name: e.class_name,
 						driver_uuid: e.driver_uuid ?? null,
 						best_total_ms: null,
+						best_total_laps: null,
+						best_total_full_distance: false,
 						best_lap_ms: null,
+						laps: [],
 						finished: false
 					};
-					const newBestTotal =
-						e.elapsed_ms !== null &&
-						(prev.best_total_ms === null || e.elapsed_ms < prev.best_total_ms)
-							? e.elapsed_ms
-							: prev.best_total_ms;
+					const lapCount = e.lap_times_ms?.length ?? null;
+					const finished = !e.dnf && e.elapsed_ms !== null;
+					const lapsDown = finished && lapCount !== null ? winnerLaps - lapCount : null;
+					const heatTotal = {
+						best_total_ms: e.dnf ? null : e.elapsed_ms,
+						best_total_laps: lapCount,
+						best_total_full_distance: !lapsDown
+					};
+					const best = compareBestTotals(heatTotal, prev) < 0 ? heatTotal : prev;
 					const newBestLap =
 						e.best_lap_ms !== null &&
 						(prev.best_lap_ms === null || e.best_lap_ms < prev.best_lap_ms)
@@ -222,9 +247,12 @@ export function buildRxDisplayFromSubmission(
 						points: prev.points + pts,
 						class_name: e.class_name,
 						driver_uuid: e.driver_uuid ?? prev.driver_uuid,
-						best_total_ms: newBestTotal,
+						best_total_ms: best.best_total_ms,
+						best_total_laps: best.best_total_laps,
+						best_total_full_distance: best.best_total_full_distance,
 						best_lap_ms: newBestLap,
-						finished: prev.finished || (!e.dnf && e.elapsed_ms !== null)
+						laps: [...prev.laps, ...(e.lap_times_ms ?? []).slice(1)],
+						finished: prev.finished || finished
 					});
 					return {
 						driver_uuid: e.driver_uuid ?? null,
@@ -234,8 +262,9 @@ export function buildRxDisplayFromSubmission(
 						dnf: e.dnf,
 						total_ms: e.elapsed_ms,
 						best_lap_ms: e.best_lap_ms,
-						lap_count: null,
-						laps_down: null,
+						lap_count: lapCount,
+						laps_down: lapsDown,
+						median_lap_ms: medianOf((e.lap_times_ms ?? []).slice(1)),
 						delta_ms: null,
 						rating_delta: null
 					};
@@ -244,22 +273,20 @@ export function buildRxDisplayFromSubmission(
 		});
 
 	const standings: RxStandingDisplay[] = [...driverMap.entries()]
-		.map(
-			([
-				driver_name,
-				{ points, class_name, driver_uuid, best_total_ms, best_lap_ms, finished }
-			]) => ({
-				driver_uuid,
-				driver_name,
-				class_name,
-				total_points: points,
-				best_total_ms,
-				best_lap_ms,
-				finished,
-				rating: null,
-				rating_delta: null
-			})
-		)
+		.map(([driver_name, d]) => ({
+			driver_uuid: d.driver_uuid,
+			driver_name,
+			class_name: d.class_name,
+			total_points: d.points,
+			best_total_ms: d.best_total_ms,
+			best_total_laps: d.best_total_laps,
+			best_total_full_distance: d.best_total_full_distance,
+			best_lap_ms: d.best_lap_ms,
+			median_lap_ms: medianOf(d.laps),
+			finished: d.finished,
+			rating: null,
+			rating_delta: null
+		}))
 		.sort((a, b) => b.total_points - a.total_points);
 
 	return { standings, heats };

@@ -34,6 +34,11 @@
 		return ms ? `+${formatMs(ms)}` : '0';
 	}
 
+	/** A time followed by its lap count in brackets, when the lap count is known. */
+	function fmtTimeLaps(ms: number | null, laps: number | null): string {
+		return ms !== null && laps !== null ? `${formatMs(ms)} (${laps})` : formatMs(ms);
+	}
+
 	/** Lapped finishers show how many laps down, plus the gap to a driver ahead on the same lap. */
 	function fmtGap(e: RxHeatEntryDisplay): string {
 		if (!e.laps_down) return fmtDelta(e.delta_ms);
@@ -69,6 +74,7 @@
 								<th>{t.driverHeader}</th>
 								<th class="text-right">{t.rxLapsColumn}</th>
 								<th class="text-right">{t.rxBestLap}</th>
+								<th class="text-right">{t.rxMedianLap}</th>
 								<th class="text-right">{t.rxDeltaColumn}</th>
 								<th class="text-right">{t.totalLabel}</th>
 							</tr>
@@ -85,6 +91,9 @@
 									<td class="time text-right text-base">{e.lap_count ?? 0}/{live.required_laps}</td>
 									<td class="text-right text-surface-500 dark:text-surface-400"
 										>{formatMs(e.best_lap_ms)}</td
+									>
+									<td class="text-right text-surface-500 dark:text-surface-400"
+										>{formatMs(e.median_lap_ms)}</td
 									>
 									<td class="text-right text-surface-500 dark:text-surface-400">{fmtGap(e)}</td>
 									<td class="time text-right text-base">{formatMs(e.total_ms)}</td>
@@ -112,6 +121,7 @@
 							<th>{t.driverHeader}</th>
 							<th class="text-right">{t.rxPoints}</th>
 							<th class="text-right">{t.rxBestLap}</th>
+							<th class="text-right">{t.rxMedianLap}</th>
 							<th class="text-right">{t.rxBestTime}</th>
 							{#if showRatings}<th class="text-right">{t.rxRatingColumn}</th>{/if}
 						</tr>
@@ -132,7 +142,12 @@
 									>{formatMs(r.best_lap_ms)}</td
 								>
 								<td class="text-right text-surface-500 dark:text-surface-400"
-									>{formatMs(r.best_total_ms)}</td
+									>{formatMs(r.median_lap_ms)}</td
+								>
+								<td
+									class="text-right text-surface-500 dark:text-surface-400 {r.best_total_full_distance
+										? ''
+										: 'opacity-60'}">{fmtTimeLaps(r.best_total_ms, r.best_total_laps)}</td
 								>
 								{#if showRatings}
 									<td class="time text-right">
@@ -152,7 +167,7 @@
 		</section>
 	{/if}
 
-	<div class="grid gap-6 lg:grid-cols-2">
+	<div class="grid gap-6">
 		{#each heats as heat (heat.number)}
 			<section class="panel overflow-hidden">
 				<div class="panel-head">
@@ -167,6 +182,7 @@
 								<th>{t.driverHeader}</th>
 								{#if hasTimes(heat)}
 									<th class="text-right">{t.rxBestLap}</th>
+									<th class="text-right">{t.rxMedianLap}</th>
 									{#if hasDelta(heat)}<th class="text-right">{t.rxDeltaColumn}</th>{/if}
 									<th class="text-right">{t.totalLabel}</th>
 								{/if}
@@ -186,10 +202,15 @@
 										<td class="text-right text-surface-500 dark:text-surface-400"
 											>{formatMs(e.best_lap_ms)}</td
 										>
+										<td class="text-right text-surface-500 dark:text-surface-400"
+											>{formatMs(e.median_lap_ms)}</td
+										>
 										{#if hasDelta(heat)}
 											<td class="text-right text-surface-500 dark:text-surface-400">{fmtGap(e)}</td>
 										{/if}
-										<td class="time text-right text-base">{formatMs(e.total_ms)}</td>
+										<td class="time text-right text-base {e.laps_down ? 'opacity-60' : ''}"
+											>{fmtTimeLaps(e.total_ms, e.lap_count)}</td
+										>
 									{/if}
 									{#if showRatings}
 										<td class="time text-right text-base {ratingClass(e.rating_delta)}"

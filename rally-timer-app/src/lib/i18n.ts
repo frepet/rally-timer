@@ -333,6 +333,7 @@ export const sv = {
 	rxPoints: 'Poäng',
 	rxBestTime: 'Bästa tid',
 	rxBestLap: 'Bästa varv',
+	rxMedianLap: 'Medianvarv',
 	rxHeatColumn: 'Heat',
 	rxWaitingForHeats: 'Väntar på att heat ska köras.',
 
@@ -800,6 +801,7 @@ export const en: typeof sv = {
 	rxPoints: 'Points',
 	rxBestTime: 'Best time',
 	rxBestLap: 'Best lap',
+	rxMedianLap: 'Median lap',
 	rxHeatColumn: 'Heat',
 	rxWaitingForHeats: 'Waiting for heats to run.',
 

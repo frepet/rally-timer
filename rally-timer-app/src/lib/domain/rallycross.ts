@@ -1,4 +1,5 @@
 import { positionToPoints } from './scoring';
+import { medianOf } from './training';
 
 // ---------------------------------------------------------------------------
 // Shared input/output types
@@ -73,8 +74,14 @@ export type OverallResult = {
 	/** Rating before the event; only set by the leaderboard API. */
 	rating_before?: number | null;
 	total_points: number;
+	/** Best heat: most laps, then fastest time. Lapped finishes count with their lap total. */
 	best_total_ms: number | null;
+	best_total_laps: number | null;
+	/** The best total covers the heat winner's lap count (false when lapped). */
+	best_total_full_distance: boolean;
 	best_lap_ms: number | null;
+	/** Median of every lap driven in the event, out laps excluded. */
+	median_lap_ms: number | null;
 	best_heat_number: number | null;
 	heat_results: HeatResult[];
 };
@@ -90,6 +97,8 @@ export type SubmissionRow = {
 	dnf: boolean;
 	/** 1-based finishing position within the heat. */
 	heat_position: number;
+	/** Every lap driven in the heat, out lap first. */
+	lap_times_ms: number[];
 };
 
 // ---------------------------------------------------------------------------
@@ -318,7 +327,10 @@ export function buildOverallLeaderboard(allHeatResults: HeatResult[]): OverallRe
 				driver_uuid: '',
 				total_points: 0,
 				best_total_ms: null,
+				best_total_laps: null,
+				best_total_full_distance: false,
 				best_lap_ms: null,
+				median_lap_ms: null,
 				best_heat_number: null,
 				heat_results: []
 			});
@@ -326,12 +338,11 @@ export function buildOverallLeaderboard(allHeatResults: HeatResult[]): OverallRe
 		const entry = map.get(r.driver_id)!;
 		entry.heat_results.push(r);
 
-		// Only full-distance finishes compare; a lapped total covers fewer laps.
-		if (r.finished && r.total_ms !== null && !r.laps_down) {
-			if (entry.best_total_ms === null || r.total_ms < entry.best_total_ms) {
-				entry.best_total_ms = r.total_ms;
-				entry.best_heat_number = r.heat_number;
-			}
+		if (r.finished && !r.dnf && r.total_ms !== null && isBetterTotal(r, entry)) {
+			entry.best_total_ms = r.total_ms;
+			entry.best_total_laps = r.lap_count;
+			entry.best_total_full_distance = r.laps_down === 0;
+			entry.best_heat_number = r.heat_number;
 		}
 
 		if (r.best_lap_ms !== null) {
@@ -355,29 +366,45 @@ export function buildOverallLeaderboard(allHeatResults: HeatResult[]): OverallRe
 		}
 	}
 
+	for (const entry of map.values()) {
+		entry.median_lap_ms = medianOf(entry.heat_results.flatMap((r) => r.laps.slice(1)));
+	}
+
 	return [...map.values()].sort((a, b) => {
 		if (a.total_points !== b.total_points) return b.total_points - a.total_points;
-		const aMs = a.best_total_ms;
-		const bMs = b.best_total_ms;
-		if (aMs !== null && bMs !== null) return aMs - bMs;
-		if (aMs !== null) return -1;
-		if (bMs !== null) return 1;
-		return a.driver_name.localeCompare(b.driver_name);
+		return compareBestTotals(a, b) || a.driver_name.localeCompare(b.driver_name);
 	});
 }
 
+type BestTotal = { best_total_ms: number | null; best_total_laps: number | null };
+
+/** More laps first, then faster time; no best total sorts last. */
+export function compareBestTotals(a: BestTotal, b: BestTotal): number {
+	if (a.best_total_ms === null || b.best_total_ms === null) {
+		return (a.best_total_ms === null ? 1 : 0) - (b.best_total_ms === null ? 1 : 0);
+	}
+	const byLaps = (b.best_total_laps ?? 0) - (a.best_total_laps ?? 0);
+	return byLaps !== 0 ? byLaps : a.best_total_ms - b.best_total_ms;
+}
+
+function isBetterTotal(r: HeatResult, current: BestTotal): boolean {
+	return (
+		compareBestTotals({ best_total_ms: r.total_ms, best_total_laps: r.lap_count }, current) < 0
+	);
+}
+
 export function suggestNextHeatGroups(
-	standings: Pick<OverallResult, 'driver_id' | 'class_name' | 'heat_results' | 'best_total_ms'>[],
+	standings: Pick<
+		OverallResult,
+		'driver_id' | 'class_name' | 'heat_results' | 'best_total_ms' | 'best_total_laps'
+	>[],
 	maxPerHeat: number
 ): number[][] {
 	const sorted = [...standings].sort((a, b) => {
 		if (a.class_name !== b.class_name) return a.class_name.localeCompare(b.class_name);
 		if (a.heat_results.length !== b.heat_results.length)
 			return a.heat_results.length - b.heat_results.length;
-		if (a.best_total_ms === null && b.best_total_ms === null) return 0;
-		if (a.best_total_ms === null) return 1;
-		if (b.best_total_ms === null) return -1;
-		return a.best_total_ms - b.best_total_ms;
+		return compareBestTotals(a, b);
 	});
 	const groups: number[][] = [];
 	for (let i = 0; i < sorted.length; i += maxPerHeat) {
@@ -422,7 +449,8 @@ export function buildRallycrossSubmission(
 				elapsed_ms: r.finished ? r.total_ms : null,
 				best_lap_ms: r.best_lap_ms,
 				dnf: r.dnf,
-				heat_position: i + 1
+				heat_position: i + 1,
+				lap_times_ms: r.laps
 			});
 		});
 	}

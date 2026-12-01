@@ -45,8 +45,11 @@ export async function GET(event: RequestEvent): Promise<Response> {
 			driver_uuid: d.driver_uuid,
 			total_points: 0,
 			best_total_ms: null,
+			best_total_laps: null,
+			best_total_full_distance: false,
 			best_heat_number: null,
 			best_lap_ms: null,
+			median_lap_ms: null,
 			heat_results: []
 		}))
 	];
