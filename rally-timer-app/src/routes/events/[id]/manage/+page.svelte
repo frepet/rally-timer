@@ -16,6 +16,7 @@
 	import RalliesManager from '$lib/RalliesManager.svelte';
 	import RallycrossManager from '$lib/RallycrossManager.svelte';
 	import TrainingManager from '$lib/TrainingManager.svelte';
+	import RelayManager from '$lib/RelayManager.svelte';
 	let event = $state<DisplayEvent | null>(null);
 	let error = $state('');
 	let saving = $state(false);
@@ -215,7 +216,10 @@
 				{eventId}
 				eventName={event.name}
 				onsubmitted={load}
-			/>{:else}<TrainingManager {eventId} onsubmitted={load} />{/if}
+			/>{:else if event.type === 'relay'}<RelayManager {eventId} />{:else}<TrainingManager
+				{eventId}
+				onsubmitted={load}
+			/>{/if}
 	{/key}
 {/if}
 

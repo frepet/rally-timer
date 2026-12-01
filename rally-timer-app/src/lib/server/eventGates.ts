@@ -39,6 +39,7 @@ export async function releaseGate(tx: Sql, gateId: string, eventId: number): Pro
 	await tx`UPDATE gates SET stage_id=NULL WHERE id=${gateId}`;
 	await tx`UPDATE rallycross SET gate_id=NULL WHERE gate_id=${gateId} AND event_id=${eventId}`;
 	await tx`UPDATE training SET gate_id=NULL WHERE gate_id=${gateId} AND event_id=${eventId}`;
+	await tx`UPDATE relay SET gate_id=NULL WHERE gate_id=${gateId} AND event_id=${eventId}`;
 }
 export async function releaseEventGates(tx: Sql, eventId: number): Promise<void> {
 	const rows = await tx<

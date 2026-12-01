@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
 
-import { formatMs, assignPositionsAndDeltas } from './results';
+import { formatMs, formatDuration, assignPositionsAndDeltas } from './results';
 
 describe('formatMs', () => {
 	it('renders m:ss.cc', () => {
@@ -40,5 +40,15 @@ describe('assignPositionsAndDeltas', () => {
 
 	it('is a no-op on an empty list', () => {
 		expect(() => assignPositionsAndDeltas([], () => 0)).not.toThrow();
+	});
+});
+
+describe('formatDuration', () => {
+	it('formats under an hour like formatMs and from an hour as h:mm:ss', () => {
+		expect(formatDuration(null)).toBe('—');
+		expect(formatDuration(65_430)).toBe('1:05.43');
+		expect(formatDuration(3_600_000)).toBe('1:00:00');
+		expect(formatDuration(5 * 3_600_000 + 7 * 60_000 + 9_999)).toBe('5:07:09');
+		expect(formatDuration(-3_600_000)).toBe('-1:00:00');
 	});
 });

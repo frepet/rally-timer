@@ -126,6 +126,35 @@ export const rallycrossConfigSchema = z.object({
 	required_laps: z.number().int().min(1).max(50).optional()
 });
 
+export const relayConfigSchema = z.object({
+	gate_id: z.string().uuid().nullable().optional(),
+	cooldown_ms: z
+		.number()
+		.int()
+		.nonnegative()
+		.max(10 * 60 * 1000)
+		.optional(),
+	required_laps: z.number().int().min(1).max(100_000).optional(),
+	min_change_ms: z
+		.number()
+		.int()
+		.nonnegative()
+		.max(24 * 60 * 60 * 1000)
+		.optional()
+});
+
+export const relayTeamSchema = z.object({
+	name: z.string().trim().min(1).max(100),
+	color: z.string().regex(/^#[0-9a-fA-F]{6}$/)
+});
+
+export const relayTeamPatchSchema = relayTeamSchema.partial();
+
+export const relayMemberSchema = z.object({
+	driver_id: z.number().int().positive(),
+	team_id: z.number().int().positive().nullable()
+});
+
 export const heatCreateSchema = z.object({
 	driver_ids: z.array(z.number().int().positive()).min(1)
 });

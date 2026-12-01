@@ -1,4 +1,4 @@
-export type EventType = 'rally' | 'rallycross' | 'training';
+export type EventType = 'rally' | 'rallycross' | 'training' | 'relay';
 export type AppEvent = {
 	id: number;
 	type: EventType;
@@ -36,6 +36,7 @@ export function eventSubmissionError(
 	hasAssignedGate: boolean
 ): string | null {
 	if (event.type === 'training') return 'Training events cannot be submitted';
+	if (event.type === 'relay') return 'Relay races are not submitted to championships';
 	if (event.is_locked) return 'Unlock this event before submitting again';
 	if (closedStages.length === 0) return 'There are no stages or heats to submit';
 	if (closedStages.some((closed) => !closed)) return 'Close every stage or heat before submitting';

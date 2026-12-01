@@ -5,7 +5,7 @@ import { throwIfNotAdmin } from '$lib/server/keycloak';
 import type { AppEvent } from '$lib/domain/events';
 const createSchema = z.object({
 	name: z.string().trim().min(1).max(200),
-	type: z.enum(['rally', 'rallycross', 'training'])
+	type: z.enum(['rally', 'rallycross', 'training', 'relay'])
 });
 export async function GET() {
 	const events = await sql<
@@ -24,6 +24,7 @@ export async function POST(event: RequestEvent) {
 		>`INSERT INTO events(name,type,created_at) VALUES(${parsed.data.name},${parsed.data.type},${Date.now()}) RETURNING id,type,name,created_at,is_locked`;
 		if (row.type === 'training') await tx`INSERT INTO training(event_id) VALUES(${row.id})`;
 		if (row.type === 'rallycross') await tx`INSERT INTO rallycross(event_id) VALUES(${row.id})`;
+		if (row.type === 'relay') await tx`INSERT INTO relay(event_id) VALUES(${row.id})`;
 		return row;
 	});
 	return json({ ...created, created_at: Number(created.created_at) }, { status: 201 });

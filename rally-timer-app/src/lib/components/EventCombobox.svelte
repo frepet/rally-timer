@@ -2,7 +2,11 @@
 	import { tick } from 'svelte';
 	import { CheckOutline, ChevronDownOutline, SearchOutline } from 'flowbite-svelte-icons';
 
-	import { filterEvents, type DisplayEvent } from '$lib/domain/eventPresentation';
+	import {
+		eventTypeChipClass,
+		filterEvents,
+		type DisplayEvent
+	} from '$lib/domain/eventPresentation';
 	import { getLocale, t } from '$lib/stores/locale.svelte';
 
 	let {
@@ -54,7 +58,12 @@
 	const optionId = (option: Option) => `${id}-option-${option.id ?? 'automatic'}`;
 
 	function typeLabel(type: DisplayEvent['type']): string {
-		return type === 'rally' ? t.navRally : type === 'rallycross' ? t.navRallycross : t.navTraining;
+		return {
+			rally: t.navRally,
+			rallycross: t.navRallycross,
+			training: t.navTraining,
+			relay: t.navRelay
+		}[type];
 	}
 
 	function formatDate(ms: number): string {
@@ -214,13 +223,7 @@
 										>{option.event.name}</span
 									>
 									<span class="mt-1 flex items-center gap-2">
-										<span
-											class="chip {option.event.type === 'rally'
-												? 'chip--primary'
-												: option.event.type === 'rallycross'
-													? 'chip--warn'
-													: 'chip--ok'}"
-										>
+										<span class="chip {eventTypeChipClass(option.event.type)}">
 											{typeLabel(option.event.type)}
 										</span>
 										<span class="num text-xs text-surface-400"

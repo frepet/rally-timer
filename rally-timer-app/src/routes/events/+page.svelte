@@ -5,13 +5,19 @@
 	import { kcFetch } from '$lib/kcFetch';
 	import { t } from '$lib/stores/locale.svelte';
 	import { auth } from '$lib/stores/auth.svelte';
-	import { sortEvents, type DisplayEvent } from '$lib/domain/eventPresentation';
+	import { eventTypeChipClass, sortEvents, type DisplayEvent } from '$lib/domain/eventPresentation';
 	let events = $state<DisplayEvent[]>([]);
 	let name = $state('');
 	let type = $state<DisplayEvent['type']>('rally');
 	let error = $state('');
 	let saving = $state(false);
 	const ordered = $derived(sortEvents(events));
+	const typeLabels = $derived({
+		rally: t.navRally,
+		rallycross: t.navRallycross,
+		training: t.navTraining,
+		relay: t.navRelay
+	});
 	onMount(async () => {
 		try {
 			const res = await kcFetch('/api/events');
@@ -63,6 +69,7 @@
 						<option value="rally">{t.navRally}</option>
 						<option value="rallycross">{t.navRallycross}</option>
 						<option value="training">{t.navTraining}</option>
+						<option value="relay">{t.navRelay}</option>
 					</Select>
 				</div>
 				<Button type="submit" disabled={saving}>{t.eventCreate}</Button>
@@ -76,17 +83,8 @@
 					class="group flex flex-wrap items-center justify-between gap-3 px-4 py-3 transition-colors hover:bg-surface-50 sm:px-6 dark:hover:bg-white/3"
 				>
 					<a href={`/events/${event.id}`} class="flex min-w-0 flex-1 items-center gap-3">
-						<span
-							class="chip w-24 justify-center {event.type === 'rally'
-								? 'chip--primary'
-								: event.type === 'rallycross'
-									? 'chip--warn'
-									: 'chip--ok'}"
-							>{event.type === 'rally'
-								? t.navRally
-								: event.type === 'rallycross'
-									? t.navRallycross
-									: t.navTraining}</span
+						<span class="chip w-24 justify-center {eventTypeChipClass(event.type)}"
+							>{typeLabels[event.type]}</span
 						>
 						<span
 							class="truncate text-lg font-semibold text-surface-900 group-hover:text-primary-600 dark:text-white dark:group-hover:text-primary-500"

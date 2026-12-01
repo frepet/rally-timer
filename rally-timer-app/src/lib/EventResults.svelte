@@ -6,11 +6,13 @@
 	import RallyResults from '$lib/RallyResults.svelte';
 	import RallycrossLeaderboard from '$lib/RallycrossLeaderboard.svelte';
 	import TrainingResults from '$lib/TrainingResults.svelte';
+	import RelayResults from '$lib/RelayResults.svelte';
 	import { buildStageData, buildRallyRows } from '$lib/domain/summary';
 	import type { OverallResult, HeatResult } from '$lib/domain/rallycross';
 	import { env } from '$env/dynamic/public';
 	import { applyRxRatings, buildRxDisplay, rankHeatEntries } from '$lib/domain/rallycrossDisplay';
 	import type { TrainingDriverResult } from '$lib/domain/training';
+	import type { RelayRace } from '$lib/domain/relay';
 	import { eventApiUrl, type DisplayEvent } from '$lib/domain/eventPresentation';
 	import { t } from '$lib/stores/locale.svelte';
 
@@ -33,6 +35,7 @@
 		results: HeatResult[];
 	}>({ heat: null, results: [] });
 	let trainingConfig = $state<TrainingConfig>({ gate_id: null, drivers: [] });
+	let relay = $state<{ required_laps: number; race: RelayRace } | null>(null);
 
 	let bundle = $state<BundleResponse>({
 		drivers: [],
@@ -80,6 +83,9 @@
 		} else if (event.type === 'training') {
 			const res = await kcFetch(eventApiUrl('/api/training', event.id));
 			if (res.ok) trainingConfig = await res.json();
+		} else if (event.type === 'relay') {
+			const res = await kcFetch(eventApiUrl('/api/relay', event.id));
+			if (res.ok) relay = await res.json();
 		} else {
 			const [rx, board, live] = await Promise.all([
 				kcFetch(eventApiUrl('/api/rallycross', event.id)),
@@ -126,6 +132,10 @@
 				<TrainingResults drivers={trainingConfig.drivers} onDeleteLap={deleteTrainingLap} />
 			</div>
 		</section>
+	{:else if activeView === 'relay'}
+		{#if relay}
+			<RelayResults race={relay.race} requiredLaps={relay.required_laps} />
+		{/if}
 	{:else if activeView === 'rallycross'}
 		<div class="flex flex-wrap items-center gap-3">
 			<h2 class="panel-title">{t.rxHeading}</h2>

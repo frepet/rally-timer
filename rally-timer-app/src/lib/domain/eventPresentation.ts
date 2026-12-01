@@ -1,5 +1,14 @@
 export { selectHomepageEvent as chooseHomepageEvent } from './events';
 export type { AppEvent as DisplayEvent } from './events';
+import type { EventType } from './events';
+export function eventTypeChipClass(type: EventType): string {
+	return {
+		rally: 'chip--primary',
+		rallycross: 'chip--warn',
+		training: 'chip--ok',
+		relay: 'chip--relay'
+	}[type];
+}
 export function sortEvents<T extends { id: number; created_at: number }>(events: T[]): T[] {
 	return [...events].sort((a, b) => b.created_at - a.created_at || b.id - a.id);
 }

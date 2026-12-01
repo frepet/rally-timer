@@ -217,6 +217,9 @@
 	.chip--danger {
 		@apply bg-red-100 text-red-700 dark:bg-red-500/15 dark:text-red-400;
 	}
+	.chip--relay {
+		@apply bg-violet-100 text-violet-800 dark:bg-violet-500/15 dark:text-violet-400;
+	}
 
 	/* Stat line under a driver name: "Total 9:30.40  Δ P1 +0:11.44" */
 	.stat {

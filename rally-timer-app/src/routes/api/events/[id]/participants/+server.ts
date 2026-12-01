@@ -23,9 +23,11 @@ export async function PUT(request: RequestEvent) {
 		const ids = [...new Set(parsed.data.driver_ids)];
 		const drivers = await tx`SELECT id FROM drivers WHERE id=ANY(${ids})`;
 		if (drivers.length !== ids.length) throw error(400, 'Unknown driver');
-		await tx`DELETE FROM event_participants WHERE event_id=${event.id}`;
+		// Apply only the difference: removing a participant cascades to their
+		// relay team membership, so untouched drivers must keep their rows.
+		await tx`DELETE FROM event_participants WHERE event_id=${event.id} AND NOT (driver_id=ANY(${ids}))`;
 		for (const id of ids)
-			await tx`INSERT INTO event_participants(event_id,driver_id) VALUES(${event.id},${id})`;
+			await tx`INSERT INTO event_participants(event_id,driver_id) VALUES(${event.id},${id}) ON CONFLICT DO NOTHING`;
 	});
 	return json({ ok: true });
 }

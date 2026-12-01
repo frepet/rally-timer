@@ -8,6 +8,7 @@ import net from 'node:net';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import path from 'node:path';
 import postgres from 'postgres';
+import { verifyRelay } from './verify-relay.mjs';
 
 const root = fileURLToPath(new URL('..', import.meta.url));
 const container = `rally-events-test-${randomUUID()}`;
@@ -379,6 +380,7 @@ try {
 	console.log(
 		'PASS simultaneous RX, isolated auto-close, immutable history after gate release and unchanged ratings'
 	);
+	await verifyRelay({ request, get, db });
 	console.log('All event integration checks passed.');
 } catch (error) {
 	console.error(error);
