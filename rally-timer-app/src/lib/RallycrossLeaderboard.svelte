@@ -40,7 +40,7 @@
 	}
 
 	/** Lapped finishers show how many laps down, plus the gap to a driver ahead on the same lap. */
-	function fmtGap(e: RxHeatEntryDisplay): string {
+	function fmtGap(e: { laps_down: number | null; delta_ms: number | null }): string {
 		if (!e.laps_down) return fmtDelta(e.delta_ms);
 		const lapsDown = t.rxLapsDown(e.laps_down);
 		return e.delta_ms ? `${lapsDown} ${fmtDelta(e.delta_ms)}` : lapsDown;
@@ -75,8 +75,8 @@
 								<th class="text-right">{t.rxLapsColumn}</th>
 								<th class="text-right">{t.rxBestLap}</th>
 								<th class="text-right">{t.rxMedianLap}</th>
-								<th class="text-right">{t.rxDeltaColumn}</th>
 								<th class="text-right">{t.totalLabel}</th>
+								<th class="text-right">{t.rxDeltaColumn}</th>
 							</tr>
 						</thead>
 						<tbody>
@@ -95,8 +95,8 @@
 									<td class="text-right text-surface-500 dark:text-surface-400"
 										>{formatMs(e.median_lap_ms)}</td
 									>
-									<td class="text-right text-surface-500 dark:text-surface-400">{fmtGap(e)}</td>
 									<td class="time text-right text-base">{formatMs(e.total_ms)}</td>
+									<td class="text-right text-surface-500 dark:text-surface-400">{fmtGap(e)}</td>
 								</tr>
 							{/each}
 						</tbody>
@@ -123,6 +123,7 @@
 							<th class="text-right">{t.rxBestLap}</th>
 							<th class="text-right">{t.rxMedianLap}</th>
 							<th class="text-right">{t.rxBestTime}</th>
+							<th class="text-right">{t.rxDeltaColumn}</th>
 							{#if showRatings}<th class="text-right">{t.rxRatingColumn}</th>{/if}
 						</tr>
 					</thead>
@@ -148,6 +149,14 @@
 									class="text-right text-surface-500 dark:text-surface-400 {r.best_total_full_distance
 										? ''
 										: 'opacity-60'}">{fmtTimeLaps(r.best_total_ms, r.best_total_laps)}</td
+								>
+								<td class="text-right text-surface-500 dark:text-surface-400"
+									>{r.best_total_ms === null
+										? '—'
+										: fmtGap({
+												laps_down: r.best_total_laps_down,
+												delta_ms: r.best_total_delta_ms
+											})}</td
 								>
 								{#if showRatings}
 									<td class="time text-right">
@@ -183,8 +192,8 @@
 								{#if hasTimes(heat)}
 									<th class="text-right">{t.rxBestLap}</th>
 									<th class="text-right">{t.rxMedianLap}</th>
-									{#if hasDelta(heat)}<th class="text-right">{t.rxDeltaColumn}</th>{/if}
 									<th class="text-right">{t.totalLabel}</th>
+									{#if hasDelta(heat)}<th class="text-right">{t.rxDeltaColumn}</th>{/if}
 								{/if}
 								{#if showRatings}<th class="text-right">{t.ratingDeltaLabel}</th>{/if}
 							</tr>
@@ -205,12 +214,14 @@
 										<td class="text-right text-surface-500 dark:text-surface-400"
 											>{formatMs(e.median_lap_ms)}</td
 										>
+										<td
+											class="time text-right text-base {e.laps_down
+												? 'text-surface-500 opacity-60 dark:text-surface-400'
+												: ''}">{fmtTimeLaps(e.total_ms, e.lap_count)}</td
+										>
 										{#if hasDelta(heat)}
 											<td class="text-right text-surface-500 dark:text-surface-400">{fmtGap(e)}</td>
 										{/if}
-										<td class="time text-right text-base {e.laps_down ? 'opacity-60' : ''}"
-											>{fmtTimeLaps(e.total_ms, e.lap_count)}</td
-										>
 									{/if}
 									{#if showRatings}
 										<td class="time text-right text-base {ratingClass(e.rating_delta)}"

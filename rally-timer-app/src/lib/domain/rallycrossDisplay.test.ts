@@ -134,6 +134,30 @@ describe('buildRxDisplay', () => {
 		expect(buildRxDisplay(lb).heats[0].entries[0].median_lap_ms).toBe(12000);
 	});
 
+	it('gives each best total its laps down and the gap to the fastest on the same lap count', () => {
+		const best = (name: string, ms: number, laps: number) =>
+			overall({ driver_name: name, best_total_ms: ms, best_total_laps: laps });
+		const lb = [
+			best('Johan', 500400, 29),
+			best('Fredrik', 486900, 30),
+			best('Kent', 490000, 27),
+			best('Tomas', 488400, 27),
+			overall({ driver_name: 'Broken' })
+		];
+		const gaps = buildRxDisplay(lb).standings.map((s) => [
+			s.driver_name,
+			s.best_total_laps_down,
+			s.best_total_delta_ms
+		]);
+		expect(gaps).toEqual([
+			['Johan', 1, 0],
+			['Fredrik', 0, 0],
+			['Kent', 3, 1600],
+			['Tomas', 3, 0],
+			['Broken', null, null]
+		]);
+	});
+
 	it('returns empty display for empty leaderboard', () => {
 		expect(buildRxDisplay([])).toEqual({ standings: [], heats: [] });
 	});
@@ -298,6 +322,26 @@ describe('buildRxDisplayFromSubmission', () => {
 			[3, 1, 12000],
 			[null, null, null]
 		]);
+	});
+
+	it('gives heat entries the same diff as the live view when lap times are stored', () => {
+		const display = buildRxDisplayFromSubmission([
+			{ ...row(1, 'Fredrik', 60000), heat_position: 1, lap_times_ms: [15000, 15000, 15000, 15000] },
+			{ ...row(1, 'Tomas', 45000), heat_position: 2, lap_times_ms: [15000, 15000, 15000] },
+			{ ...row(1, 'Kent', 46500), heat_position: 3, lap_times_ms: [15000, 16500, 15000] },
+			{ ...row(1, 'Broken', null, true), heat_position: 4, lap_times_ms: [15000, 15000] }
+		]);
+		expect(display.heats[0].entries.map((e) => [e.driver_name, e.laps_down, e.delta_ms])).toEqual([
+			['Fredrik', 0, 0],
+			['Tomas', 1, 0],
+			['Kent', 1, 1500],
+			['Broken', null, 0]
+		]);
+	});
+
+	it('leaves the heat diff unknown for results stored without lap times', () => {
+		const display = buildRxDisplayFromSubmission([row(1, 'A', 60000), row(1, 'B', 61000)]);
+		expect(display.heats[0].entries.map((e) => e.delta_ms)).toEqual([null, null]);
 	});
 
 	it('flags a best total from fewer laps than the heat winner as not full distance', () => {

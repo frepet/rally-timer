@@ -45,6 +45,10 @@ export type RxStandingDisplay = {
 	best_total_laps: number | null;
 	/** False when the best total has fewer laps than its heat winner; true when unknown. */
 	best_total_full_distance: boolean;
+	/** Laps behind the best best-total; null without a best total. */
+	best_total_laps_down: number | null;
+	/** Gap to the fastest best-total on the same lap count; null without a best total. */
+	best_total_delta_ms: number | null;
 	best_lap_ms: number | null;
 	median_lap_ms: number | null;
 	/** Finished at least one heat, lapped or not; drivers who never finished are dimmed. */
@@ -107,21 +111,43 @@ export function newFinishers(results: HeatResult[], announced: readonly number[]
 		.filter((f) => !announced.includes(f.driver_id));
 }
 
+type StandingWithoutGaps = Omit<RxStandingDisplay, 'best_total_laps_down' | 'best_total_delta_ms'>;
+
+/** Best totals compare like heat results: laps down first, then time on the same lap count. */
+function addBestTotalGaps(standings: StandingWithoutGaps[]): RxStandingDisplay[] {
+	const timed = standings.filter((s) => s.best_total_ms !== null);
+	const laps = (s: StandingWithoutGaps) => s.best_total_laps ?? 0;
+	const mostLaps = Math.max(0, ...timed.map(laps));
+	const fastestOn = (lapCount: number) =>
+		Math.min(...timed.filter((s) => laps(s) === lapCount).map((s) => s.best_total_ms!));
+	return standings.map((s) =>
+		s.best_total_ms === null
+			? { ...s, best_total_laps_down: null, best_total_delta_ms: null }
+			: {
+					...s,
+					best_total_laps_down: mostLaps - laps(s),
+					best_total_delta_ms: s.best_total_ms - fastestOn(laps(s))
+				}
+	);
+}
+
 export function buildRxDisplay(leaderboard: OverallResult[]): RxDisplay {
-	const standings: RxStandingDisplay[] = leaderboard.map((r) => ({
-		driver_uuid: r.driver_uuid || null,
-		driver_name: r.driver_name,
-		class_name: r.class_name,
-		total_points: r.total_points,
-		best_total_ms: r.best_total_ms,
-		best_total_laps: r.best_total_laps,
-		best_total_full_distance: r.best_total_full_distance,
-		best_lap_ms: r.best_lap_ms,
-		median_lap_ms: r.median_lap_ms,
-		finished: r.heat_results.some((h) => h.finished && !h.dnf),
-		rating: null,
-		rating_delta: null
-	}));
+	const standings = addBestTotalGaps(
+		leaderboard.map((r) => ({
+			driver_uuid: r.driver_uuid || null,
+			driver_name: r.driver_name,
+			class_name: r.class_name,
+			total_points: r.total_points,
+			best_total_ms: r.best_total_ms,
+			best_total_laps: r.best_total_laps,
+			best_total_full_distance: r.best_total_full_distance,
+			best_lap_ms: r.best_lap_ms,
+			median_lap_ms: r.median_lap_ms,
+			finished: r.heat_results.some((h) => h.finished && !h.dnf),
+			rating: null,
+			rating_delta: null
+		}))
+	);
 
 	const heatMap = new Map<
 		number,
@@ -213,6 +239,7 @@ export function buildRxDisplayFromSubmission(
 			});
 			const total = sorted.length;
 			const winnerLaps = Math.max(0, ...sorted.map((e) => e.lap_times_ms?.length ?? 0));
+			let prevGap: { group: number; ms: number | null } | null = null;
 			return {
 				number,
 				entries: sorted.map((e, i) => {
@@ -232,6 +259,17 @@ export function buildRxDisplayFromSubmission(
 					const lapCount = e.lap_times_ms?.length ?? null;
 					const finished = !e.dnf && e.elapsed_ms !== null;
 					const lapsDown = finished && lapCount !== null ? winnerLaps - lapCount : null;
+					// Same rule as the live view: only drivers on the same lap count are compared.
+					let deltaMs: number | null = null;
+					if (lapCount !== null) {
+						const ms = finished ? e.elapsed_ms : e.lap_times_ms!.reduce((a, b) => a + b, 0);
+						const group = finished ? -1 - lapCount : lapCount;
+						deltaMs =
+							prevGap && prevGap.group === group && prevGap.ms !== null && ms !== null
+								? ms - prevGap.ms
+								: 0;
+						prevGap = { group, ms };
+					}
 					const heatTotal = {
 						best_total_ms: e.dnf ? null : e.elapsed_ms,
 						best_total_laps: lapCount,
@@ -265,15 +303,15 @@ export function buildRxDisplayFromSubmission(
 						lap_count: lapCount,
 						laps_down: lapsDown,
 						median_lap_ms: medianOf((e.lap_times_ms ?? []).slice(1)),
-						delta_ms: null,
+						delta_ms: deltaMs,
 						rating_delta: null
 					};
 				})
 			};
 		});
 
-	const standings: RxStandingDisplay[] = [...driverMap.entries()]
-		.map(([driver_name, d]) => ({
+	const standings = addBestTotalGaps(
+		[...driverMap.entries()].map(([driver_name, d]) => ({
 			driver_uuid: d.driver_uuid,
 			driver_name,
 			class_name: d.class_name,
@@ -287,7 +325,7 @@ export function buildRxDisplayFromSubmission(
 			rating: null,
 			rating_delta: null
 		}))
-		.sort((a, b) => b.total_points - a.total_points);
+	).sort((a, b) => b.total_points - a.total_points);
 
 	return { standings, heats };
 }
