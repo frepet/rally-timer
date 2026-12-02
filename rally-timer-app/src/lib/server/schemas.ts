@@ -1,5 +1,7 @@
 import { z } from 'zod';
 
+import { SITE_THEMES } from '$lib/types';
+
 export const idParam = z
 	.union([z.number().int().positive(), z.string().regex(/^[1-9]\d*$/)])
 	.transform(Number);
@@ -203,6 +205,10 @@ export type SubmitRallyInput = z.infer<typeof submitRallySchema>;
 export type PageUpdateInput = z.infer<typeof pageUpdateSchema>;
 export const settingsSchema = z.object({
 	pinned_view: z.enum(['rally', 'rallycross', 'training']).nullable()
+});
+
+export const themeUpdateSchema = z.object({
+	theme: z.enum(SITE_THEMES)
 });
 
 export type StageStartInput = z.infer<typeof stageStartSchema>;

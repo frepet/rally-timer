@@ -652,7 +652,7 @@
 		{:else if auth.isAdmin}
 			<!-- Create next heat -->
 			<section class="panel panel-body">
-				<p class="mb-3 font-semibold">{t.rxCreateNextHeat}</p>
+				<h3 class="section-heading mb-3 font-semibold">{t.rxCreateNextHeat}</h3>
 
 				{#if suggestedGroups.length}
 					<div class="mb-4">
@@ -714,7 +714,7 @@
 	<!-- Heat list -->
 	{#if rx.heats.length}
 		<section class="panel panel-body">
-			<p class="mb-3 font-semibold">{t.rxHeatsHeading}</p>
+			<h3 class="section-heading mb-3 font-semibold">{t.rxHeatsHeading}</h3>
 			<div class="space-y-1">
 				{#each rx.heats as h (h.id)}
 					<div class="rounded px-2 py-1.5 text-sm odd:bg-gray-50 dark:odd:bg-gray-700/30">

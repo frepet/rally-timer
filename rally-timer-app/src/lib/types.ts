@@ -62,3 +62,7 @@ export const Gate = z.object({
 	created_at: z.number()
 });
 export type GateType = z.infer<typeof Gate>;
+
+/** Site-wide look, toggled by an admin. 'default' is the original theme. */
+export const SITE_THEMES = ['default', 'christmas'] as const;
+export type SiteTheme = (typeof SITE_THEMES)[number];

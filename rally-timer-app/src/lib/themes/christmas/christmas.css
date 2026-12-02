@@ -1,0 +1,334 @@
+@import '@fontsource/mountains-of-christmas/700.css';
+
+/* ── Christmas theme ───────────────────────────────────────────────────────
+   Layered on top of the default look in app.css. Nothing here applies unless
+   <html data-theme="christmas"> is set (admin toggle → settings.theme), so the
+   original theme stays untouched. Colours: lingonberry red, spruce green,
+   gold, snow. */
+
+:root[data-theme='christmas'] {
+	--xmas-red: #c8102e;
+	--xmas-lingon: #a50d26;
+	--xmas-spruce: #1a7b4a;
+	--xmas-spruce-dark: #0b3320;
+	--xmas-gold: #d4a017;
+	--xmas-gold-bright: #f5c518;
+	--xmas-snow: #ffffff;
+	--xmas-font: 'Mountains of Christmas', cursive;
+	--xmas-gold-text: #9a6f00;
+	--xmas-gold-metal: linear-gradient(
+		115deg,
+		#8a6400 0%,
+		#d4a017 30%,
+		#fff1a8 45%,
+		#f5c518 55%,
+		#b8860b 75%,
+		#8a6400 100%
+	);
+
+	--color-gold: #d4a017;
+
+	/* Primary ramp — lingonberry red (buttons, active nav, chips, accents) */
+	--color-primary-50: #fff1f2;
+	--color-primary-100: #ffe0e3;
+	--color-primary-200: #ffc5cb;
+	--color-primary-300: #ff9aa5;
+	--color-primary-400: #f75f70;
+	--color-primary-500: #e8344a;
+	--color-primary-600: #c8102e;
+	--color-primary-700: #a50d26;
+	--color-primary-800: #880b21;
+	--color-primary-900: #6f0b1e;
+
+	/* Secondary ramp — spruce green */
+	--color-secondary-50: #effaf3;
+	--color-secondary-100: #d8f3e1;
+	--color-secondary-200: #b3e6c6;
+	--color-secondary-300: #7fd1a2;
+	--color-secondary-400: #49b57a;
+	--color-secondary-500: #26995d;
+	--color-secondary-600: #1a7b4a;
+	--color-secondary-700: #16623d;
+	--color-secondary-800: #144e33;
+	--color-secondary-900: #11402b;
+
+	/* Flowbite's neutral grays (inputs, tables, badges, 'alternative' buttons):
+	   warm parchment at the light end, spruce-tinted at the dark end */
+	--color-gray-50: #faf7f0;
+	--color-gray-100: #f2eee4;
+	--color-gray-200: #e4dfd2;
+	--color-gray-300: #cfc9ba;
+	--color-gray-400: #9aa69f;
+	--color-gray-500: #6f7d75;
+	--color-gray-600: #4a5a51;
+	--color-gray-700: #2f4239;
+	--color-gray-800: #1e3029;
+	--color-gray-900: #13221b;
+	--color-gray-950: #07110c;
+
+	/* Light end: warm parchment instead of cool gray */
+	--color-surface-50: #f7f2e8;
+
+	scrollbar-color: var(--xmas-red) transparent;
+}
+
+/* Dark end: a deep spruce night instead of pure black */
+:root[data-theme='christmas'].dark {
+	--color-surface-750: #2b4136;
+	--color-surface-800: #1d3128;
+	--color-surface-850: #12241b;
+	--color-surface-900: #0a1711;
+}
+
+:root[data-theme='christmas'] ::selection {
+	background: color-mix(in srgb, var(--xmas-gold-bright) 45%, transparent);
+}
+
+/* Page background: soft festive glow at the top */
+:root[data-theme='christmas'] body {
+	background-image:
+		radial-gradient(1100px 380px at 15% -120px, rgb(200 16 46 / 0.07), transparent),
+		radial-gradient(1100px 380px at 85% -120px, rgb(26 123 74 / 0.09), transparent);
+	background-attachment: fixed;
+}
+:root[data-theme='christmas'].dark body {
+	background-image:
+		radial-gradient(1100px 420px at 15% -120px, rgb(200 16 46 / 0.2), transparent),
+		radial-gradient(1100px 420px at 85% -120px, rgb(38 153 93 / 0.22), transparent);
+}
+
+/* Header accent strip: checkered flag → rolling candy cane */
+:root[data-theme='christmas'] header .checker {
+	background-color: #fff;
+	background-image: repeating-linear-gradient(
+		-45deg,
+		var(--xmas-red) 0 7px,
+		#fff 7px 14px,
+		var(--xmas-spruce) 14px 21px,
+		#fff 21px 28px
+	);
+	background-size: 39.6px 39.6px;
+	opacity: 1;
+	animation: xmas-candy-roll 2.4s linear infinite;
+}
+@keyframes xmas-candy-roll {
+	to {
+		background-position: 39.6px 0;
+	}
+}
+
+/* Panels wear a little cap of snow */
+:root[data-theme='christmas'] .panel {
+	position: relative;
+}
+:root[data-theme='christmas'] .panel::before {
+	content: '';
+	position: absolute;
+	top: 0;
+	left: 0;
+	right: 0;
+	height: 11px;
+	pointer-events: none;
+	border-top-left-radius: inherit;
+	border-top-right-radius: inherit;
+	/* Snow drooping over the top edge (inside, since panels clip overflow); the
+	   tile's ends meet at the same height so it repeats seamlessly */
+	background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='90' height='11'%3E%3Cpath d='M0 0H90V4Q86 9 81 5Q76 10 70 6Q63 11 56 5Q51 8 47 5Q40 11 31 5Q27 8 22 5Q15 10 9 5Q4 8 0 4Z' fill='%23fff'/%3E%3C/svg%3E")
+		repeat-x 0 0 / 90px 11px;
+	filter: drop-shadow(0 1px 1px rgb(60 90 120 / 0.4));
+	z-index: 1;
+}
+
+/* Panel title accent: candy stripe + holly sprig with lingonberries */
+:root[data-theme='christmas'] .panel-title::before {
+	width: 0.35rem;
+	height: 1.1rem;
+	background-image: repeating-linear-gradient(-45deg, var(--xmas-red) 0 3px, #fff 3px 6px);
+	box-shadow: 0 0 0 1px rgb(200 16 46 / 0.35);
+}
+:root[data-theme='christmas'] .panel-title::after {
+	content: '';
+	display: inline-block;
+	width: 1.5rem;
+	height: 1rem;
+	flex-shrink: 0;
+	background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 16'%3E%3Cpath d='M2 9c3-1 4-5 8-5-1 2 1 3 0 5 2 0 2 2 1 3-3 0-6 1-9-3z' fill='%231a7b4a'/%3E%3Cpath d='M22 9c-3-1-4-5-8-5 1 2-1 3 0 5-2 0-2 2-1 3 3 0 6 1 9-3z' fill='%2314532d'/%3E%3Ccircle cx='10' cy='11' r='2.6' fill='%23c8102e'/%3E%3Ccircle cx='14' cy='11' r='2.6' fill='%23a50d26'/%3E%3Ccircle cx='12' cy='8' r='2.6' fill='%23e8344a'/%3E%3Ccircle cx='11.2' cy='7.2' r='.8' fill='%23fff' opacity='.8'/%3E%3C/svg%3E")
+		center / contain no-repeat;
+}
+
+/* Gold, hand-lettered headings */
+:root[data-theme='christmas']
+	:is(.site-title, .page-title, .panel-title, .section-heading, .event-trigger-title--prominent) {
+	font-family: var(--xmas-font);
+	font-weight: 700;
+	text-transform: none;
+	letter-spacing: 0.01em;
+	color: var(--xmas-gold-text);
+	text-shadow: 0 1px 0 rgb(255 255 255 / 0.7);
+}
+:root[data-theme='christmas'].dark
+	:is(.site-title, .page-title, .panel-title, .section-heading, .event-trigger-title--prominent) {
+	color: var(--xmas-gold-bright);
+	text-shadow: 0 0 14px rgb(245 197 24 / 0.3);
+}
+:root[data-theme='christmas'] .panel-title {
+	font-size: 1.55rem;
+}
+:root[data-theme='christmas'] .section-heading {
+	font-size: 1.4rem;
+	line-height: 1.2;
+}
+:root[data-theme='christmas'] .event-trigger-title--prominent {
+	font-size: 1.75rem;
+	line-height: 1.15;
+}
+
+/* Form labels pick up a muted gold */
+:root[data-theme='christmas'] .field-label {
+	color: #7a5c00;
+}
+:root[data-theme='christmas'].dark .field-label {
+	color: #d9c27a;
+}
+
+/* Flowbite 'alternative' buttons get a thin gold edge in the dark */
+:root[data-theme='christmas'].dark :is(a, button)[class~='dark:border-gray-600'] {
+	border-color: rgb(212 160 23 / 0.45);
+	color: #e8dcae;
+}
+:root[data-theme='christmas'] .page-title {
+	font-size: 2.4rem;
+}
+@media (min-width: 640px) {
+	:root[data-theme='christmas'] .page-title {
+		font-size: 2.9rem;
+	}
+}
+
+/* Site title: polished metal with a slow shine sweeping across */
+:root[data-theme='christmas'] .site-title {
+	font-size: 2.3rem;
+	line-height: 1.05;
+	background: var(--xmas-gold-metal) 0 0 / 250% 100%;
+	-webkit-background-clip: text;
+	background-clip: text;
+	color: transparent;
+	text-shadow: none;
+	filter: drop-shadow(0 1px 0 rgb(90 60 0 / 0.35));
+	animation: xmas-gold-shine 7s ease-in-out infinite;
+}
+:root[data-theme='christmas'].dark .site-title {
+	color: transparent;
+	text-shadow: none;
+	filter: drop-shadow(0 0 10px rgb(245 197 24 / 0.35));
+}
+@media (min-width: 640px) {
+	:root[data-theme='christmas'] .site-title {
+		font-size: 3rem;
+	}
+}
+@keyframes xmas-gold-shine {
+	0%,
+	60% {
+		background-position: 100% 0;
+	}
+	100% {
+		background-position: 0% 0;
+	}
+}
+
+/* Logo: the white logo's light parts used as a mask, filled with gold, and
+   wearing a tomte hat */
+:root[data-theme='christmas'] .site-logo {
+	position: relative;
+}
+:root[data-theme='christmas'] .site-logo img {
+	visibility: hidden;
+}
+:root[data-theme='christmas'] .site-logo::after {
+	content: '';
+	position: absolute;
+	inset: 0;
+	background: var(--xmas-gold-metal) 0 0 / 250% 100%;
+	-webkit-mask: url('/icon-white.png') center / contain no-repeat;
+	mask: url('/icon-white.png') center / contain no-repeat luminance;
+	filter: drop-shadow(0 1px 0 rgb(90 60 0 / 0.4));
+	animation: xmas-gold-shine 7s ease-in-out infinite;
+}
+:root[data-theme='christmas'].dark .site-logo::after {
+	filter: drop-shadow(0 0 8px rgb(245 197 24 / 0.35));
+}
+:root[data-theme='christmas'] .site-logo::before {
+	content: '';
+	position: absolute;
+	z-index: 1;
+	top: -18%;
+	left: -14%;
+	width: 52%;
+	height: 42%;
+	transform: rotate(-24deg);
+	background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 60 44'%3E%3Cpath d='M6 34 Q20 2 44 6 Q56 10 52 26 L48 34 Z' fill='%23c8102e'/%3E%3Cpath d='M44 6 Q56 10 52 26 L48 22 Q50 12 44 6Z' fill='%23a50d26'/%3E%3Ccircle cx='52' cy='28' r='5.5' fill='%23fff'/%3E%3Crect x='2' y='31' width='50' height='10' rx='5' fill='%23fff'/%3E%3C/svg%3E")
+		center / contain no-repeat;
+	filter: drop-shadow(0 1px 1px rgb(0 0 0 / 0.3));
+}
+
+/* Page titles: a twinkling gold star */
+:root[data-theme='christmas'] .page-title::before {
+	content: '';
+	display: inline-block;
+	width: 0.7em;
+	height: 0.7em;
+	margin-right: 0.3em;
+	vertical-align: 0.02em;
+	background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 1.5l3.1 6.9 7.4.7-5.6 5 1.7 7.3L12 17.6l-6.6 3.8 1.7-7.3-5.6-5 7.4-.7z' fill='%23f5c518' stroke='%23b8860b' stroke-width='.8'/%3E%3C/svg%3E")
+		center / contain no-repeat;
+	animation: xmas-star-twinkle 3.2s ease-in-out infinite;
+}
+:root[data-theme='christmas'].dark .page-title {
+	text-shadow: 0 0 18px rgb(245 197 24 / 0.25);
+}
+@keyframes xmas-star-twinkle {
+	0%,
+	100% {
+		transform: scale(1) rotate(0deg);
+		filter: drop-shadow(0 0 0 transparent);
+	}
+	50% {
+		transform: scale(1.15) rotate(12deg);
+		filter: drop-shadow(0 0 4px rgb(245 197 24 / 0.9));
+	}
+}
+
+/* Podium: the winner gets a star on top */
+:root[data-theme='christmas'] .pos--1 {
+	position: relative;
+}
+:root[data-theme='christmas'] .pos--1::after {
+	content: '';
+	position: absolute;
+	top: -7px;
+	right: -7px;
+	width: 15px;
+	height: 15px;
+	background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 1.5l3.1 6.9 7.4.7-5.6 5 1.7 7.3L12 17.6l-6.6 3.8 1.7-7.3-5.6-5 7.4-.7z' fill='%23f5c518' stroke='%23b8860b' stroke-width='1'/%3E%3C/svg%3E")
+		center / contain no-repeat;
+	animation: xmas-star-twinkle 2.6s ease-in-out infinite;
+}
+
+/* Section eyebrows pick up the spruce */
+:root[data-theme='christmas'] .eyebrow {
+	color: var(--color-secondary-700);
+}
+:root[data-theme='christmas'].dark .eyebrow {
+	color: var(--color-secondary-400);
+}
+
+@media (prefers-reduced-motion: reduce) {
+	:root[data-theme='christmas'] header .checker,
+	:root[data-theme='christmas'] .page-title::before,
+	:root[data-theme='christmas'] .pos--1::after,
+	:root[data-theme='christmas'] .site-title,
+	:root[data-theme='christmas'] .site-logo::after {
+		animation: none;
+	}
+}

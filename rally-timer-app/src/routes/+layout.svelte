@@ -1,12 +1,20 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
 	import '../app.css';
+	import '$lib/themes/christmas/christmas.css';
 	import { env } from '$env/dynamic/public';
 	import { page } from '$app/state';
 	import { Button, Input } from 'flowbite-svelte';
 	import { BarsOutline, CloseOutline, EditOutline } from 'flowbite-svelte-icons';
 	import DarkModeToggle from '../lib/components/DarkModeToggle.svelte';
 	import LanguageSwitcher from '../lib/components/LanguageSwitcher.svelte';
+	import ThemeToggle from '../lib/components/ThemeToggle.svelte';
+	import AdventCandles from '../lib/themes/christmas/AdventCandles.svelte';
+	import ChristmasGreeting from '../lib/themes/christmas/ChristmasGreeting.svelte';
+	import ChristmasLights from '../lib/themes/christmas/ChristmasLights.svelte';
+	import ChristmasTrain from '../lib/themes/christmas/ChristmasTrain.svelte';
+	import Snowfall from '../lib/themes/christmas/Snowfall.svelte';
+	import Tomte from '../lib/themes/christmas/Tomte.svelte';
 	import { untrack } from 'svelte';
 	import { auth, initKeycloak, login, logout } from '../lib/stores/auth.svelte';
 	import { kcFetch } from '../lib/kcFetch';
@@ -20,6 +28,18 @@
 	let titleDraft = $state(untrack(() => data.title));
 	let title = $state(untrack(() => data.title));
 	let savingTitle = $state(false);
+
+	let theme = $state(untrack(() => data.theme));
+	const christmas = $derived(theme === 'christmas');
+
+	$effect(() => {
+		const latest = data.theme;
+		untrack(() => (theme = latest));
+	});
+
+	$effect(() => {
+		document.documentElement.dataset.theme = theme;
+	});
 
 	// Re-sync when layout data refreshes on navigation
 	$effect(() => {
@@ -91,7 +111,18 @@
 
 <svelte:head>
 	<link rel="icon" type="image/png" href="/favicon.png" />
+	{#if christmas}
+		<!-- Apply the theme before first paint so there's no flash of the default look -->
+		<!-- eslint-disable-next-line svelte/no-at-html-tags -->
+		{@html '<script>document.documentElement.dataset.theme="christmas"</script>'}
+	{/if}
 </svelte:head>
+
+{#if christmas}
+	<Snowfall />
+	<Tomte />
+	<ChristmasTrain />
+{/if}
 
 {#snippet navLink(link: { href: string; label: string; exact: boolean })}
 	<a
@@ -107,7 +138,7 @@
 	<!-- Row 1: logo + title, with utilities on the right -->
 	<div class="mx-auto flex max-w-6xl items-center gap-3 px-4 py-3 sm:gap-4 sm:px-6">
 		<div class="flex min-w-0 flex-1 items-center gap-3 sm:gap-4">
-			<a href="/" class="shrink-0" aria-label={title}>
+			<a href="/" class="site-logo shrink-0" aria-label={title}>
 				<img src="/icon-black.png" alt={t.logoAlt} class="h-14 w-auto sm:h-20 dark:hidden" />
 				<img src="/icon-white.png" alt={t.logoAlt} class="hidden h-14 w-auto sm:h-20 dark:block" />
 			</a>
@@ -137,8 +168,8 @@
 				<div class="flex min-w-0 items-center gap-2">
 					<a
 						href="/"
-						class="text-3xl leading-none font-bold tracking-wide break-words text-surface-900 uppercase sm:text-4xl dark:text-white"
-						style="font-family: var(--font-display)">{title}</a
+						class="site-title display text-3xl leading-none font-bold tracking-wide break-words text-surface-900 uppercase sm:text-4xl dark:text-white"
+						>{title}</a
 					>
 					{#if auth.isAdmin}
 						<button
@@ -156,10 +187,17 @@
 			{/if}
 		</div>
 
+		{#if christmas}
+			<div class="hidden shrink-0 md:block"><AdventCandles /></div>
+		{/if}
+
 		<div class="flex shrink-0 items-center gap-1">
 			<div class="hidden items-center gap-1 sm:flex">
 				<LanguageSwitcher />
 				<DarkModeToggle />
+				{#if auth.isAdmin}
+					<ThemeToggle {theme} onchange={(next) => (theme = next)} />
+				{/if}
 			</div>
 			{#if auth.isAuthenticated}
 				<Button color="alternative" size="xs" onclick={logout} class="hidden sm:inline-flex"
@@ -201,6 +239,9 @@
 				<div class="flex items-center gap-1">
 					<LanguageSwitcher />
 					<DarkModeToggle />
+					{#if auth.isAdmin}
+						<ThemeToggle {theme} onchange={(next) => (theme = next)} />
+					{/if}
 				</div>
 				{#if auth.isAuthenticated}
 					<Button color="alternative" size="xs" onclick={logout}>{t.logout}</Button>
@@ -211,6 +252,10 @@
 		</nav>
 	{/if}
 </header>
+
+{#if christmas}
+	<ChristmasLights />
+{/if}
 
 <!-- Row 2: main menu (desktop); sticks to the top while scrolling -->
 <nav
@@ -232,6 +277,9 @@
 <footer
 	class="mt-10 border-t border-surface-200 py-5 text-center text-xs text-surface-400 dark:border-white/8 dark:text-surface-500"
 >
+	{#if christmas}
+		<ChristmasGreeting />
+	{/if}
 	<span class="font-mono">{buildSha.startsWith('v') ? buildSha : buildSha.slice(0, 7)}</span>
 </footer>
 
