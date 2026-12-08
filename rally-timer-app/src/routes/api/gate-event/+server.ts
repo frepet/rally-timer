@@ -3,9 +3,10 @@ import { sql } from '../../../lib/server/db';
 import { requireGateCrypto } from '../../../lib/server/gateAuth';
 import { gateEventSchema } from '../../../lib/server/schemas';
 import { emitGateEvent } from '../../../lib/server/gateEvents';
+import { log } from '../../../lib/server/log';
 import { gatePasses, gatePassRssi } from '../../../lib/server/metrics';
 import { captureGatePass } from '$lib/server/eventGates';
-import { heatIsComplete } from '$lib/domain/heatCompletion';
+import { autoCloseHeats } from '$lib/server/heatAutoClose';
 
 export async function POST(event: RequestEvent): Promise<Response> {
 	let rawBody: string;
@@ -64,64 +65,16 @@ export async function POST(event: RequestEvent): Promise<Response> {
 	if (rssi != null) gatePassRssi.observe({ gate_id }, rssi);
 
 	try {
-		await maybeAutoCloseHeat(gate_id, timestamp_ms, row.id);
+		await autoCloseHeats([{ id: row.id, gate_id, tag, timestamp_ms }]);
 	} catch (e) {
-		console.error('Heat auto-close failed:', e);
+		log.error('gate-event heat auto-close failed', {
+			gate_id,
+			error: String(e),
+			stack: e instanceof Error ? e.stack : undefined
+		});
 	}
 
 	await emitGateEvent({ gate_id, tag, rssi: rssi ?? null, timestamp_ms });
 
 	return json({ stored: true, event_id: row.id }, { status: 201 });
-}
-
-async function maybeAutoCloseHeat(
-	gate_id: string,
-	timestamp_ms: number,
-	passId: number
-): Promise<void> {
-	const [rx] = await sql<{ event_id: number; gate_id: string | null; cooldown_ms: number }[]>`
-		SELECT r.event_id,r.gate_id,r.cooldown_ms FROM rallycross r JOIN events e ON e.id=r.event_id WHERE r.gate_id=${gate_id} AND NOT e.is_locked AND EXISTS (SELECT 1 FROM gate_event_events gee WHERE gee.event_id=r.event_id AND gee.gate_event_id=${passId})
-	`;
-	if (!rx?.gate_id || rx.gate_id !== gate_id) return;
-
-	const [heat] = await sql<
-		{
-			id: number;
-			required_laps: number;
-			started_at: number;
-		}[]
-	>`
-		SELECT id, required_laps, started_at
-		FROM rallycross_heats
-		WHERE event_id=${rx.event_id} AND started_at IS NOT NULL AND closed_at IS NULL
-		LIMIT 1
-	`;
-	if (!heat) return;
-
-	const entries = await sql<{ driver_id: number; tag: string; ts_ms: number; dnf: boolean }[]>`
-		SELECT rhe.driver_id, d.tag, rhe.ts_ms, rhe.dnf
-		FROM rallycross_heat_entries rhe
-		JOIN drivers d ON d.id = rhe.driver_id
-		WHERE rhe.heat_id = ${heat.id}
-	`;
-
-	const racing = entries.filter((e) => !e.dnf);
-	const minStart = Math.min(...racing.map((e) => Number(e.ts_ms)));
-	const allPasses = racing.length
-		? await sql<{ tag: string; timestamp: number }[]>`
-				SELECT ge.tag,ge.timestamp FROM gate_events ge JOIN gate_event_events gee ON gee.gate_event_id=ge.id
-				WHERE gee.event_id=${rx.event_id} AND gate_id = ${gate_id}
-				  AND tag = ANY(${racing.map((e) => e.tag)})
-				  AND timestamp >= ${minStart}
-				ORDER BY timestamp
-			`
-		: [];
-	const allDone = heatIsComplete(entries, allPasses, heat.required_laps, rx.cooldown_ms);
-
-	if (allDone) {
-		await sql`
-			UPDATE rallycross_heats SET closed_at = ${timestamp_ms}
-			WHERE id = ${heat.id} AND closed_at IS NULL
-		`;
-	}
 }

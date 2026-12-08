@@ -4,6 +4,7 @@ import { requireGateCrypto } from '../../../lib/server/gateAuth';
 import { gateSyncSchema } from '../../../lib/server/schemas';
 import { emitGateEvent } from '../../../lib/server/gateEvents';
 import { captureGatePass } from '$lib/server/eventGates';
+import { autoCloseHeats, type StoredPass } from '$lib/server/heatAutoClose';
 import { log } from '../../../lib/server/log';
 import { gatePasses, gatePassRssi } from '../../../lib/server/metrics';
 
@@ -56,6 +57,7 @@ export async function POST(event: RequestEvent): Promise<Response> {
 	let skipped = 0; // events for gates we don't know — permanent, reader can drop
 	let failed = 0; // transient errors — reader must retry
 	const emit: Parameters<typeof emitGateEvent>[0][] = [];
+	const newPasses: StoredPass[] = [];
 
 	for (const evt of events) {
 		const gate = gates.get(evt.gate_id);
@@ -65,22 +67,29 @@ export async function POST(event: RequestEvent): Promise<Response> {
 			continue;
 		}
 		try {
-			const inserted = await sql.begin(async (tx) => {
+			const passId = await sql.begin(async (tx) => {
 				const tsql = tx as unknown as typeof sql;
-				const [row] = await tsql`
+				const [row] = await tsql<{ id: number }[]>`
 					INSERT INTO gate_events (gate_id, tag, timestamp, rssi, synced_at)
 					VALUES (${evt.gate_id}, ${evt.tag}, ${evt.timestamp_ms}, ${evt.rssi ?? null}, ${now})
 					ON CONFLICT (gate_id, tag, timestamp) DO NOTHING
 					RETURNING id
 				`;
-				if (!row) return false;
+				if (!row) return null;
 				if (await captureGatePass(tsql, evt.gate_id, row.id, evt.timestamp_ms, evt.tag))
 					finishAdded++;
-				return true;
+				return row.id;
 			});
+			const inserted = passId !== null;
 			gatePasses.inc({ gate_id: evt.gate_id, result: inserted ? 'stored' : 'duplicate' });
 			if (inserted) {
 				stored++;
+				newPasses.push({
+					id: passId,
+					gate_id: evt.gate_id,
+					tag: evt.tag,
+					timestamp_ms: evt.timestamp_ms
+				});
 				if (evt.rssi != null) gatePassRssi.observe({ gate_id: evt.gate_id }, evt.rssi);
 				emit.push({
 					gate_id: evt.gate_id,
@@ -93,6 +102,19 @@ export async function POST(event: RequestEvent): Promise<Response> {
 			failed++;
 			gatePasses.inc({ gate_id: evt.gate_id, result: 'failed' });
 			log.error('gate-sync event insert failed', { gate_id: evt.gate_id, error: String(e) });
+		}
+	}
+
+	// Best effort: a failure here must not fail the batch, or the gate would
+	// resend it forever.
+	if (newPasses.length > 0) {
+		try {
+			await autoCloseHeats(newPasses);
+		} catch (e) {
+			log.error('gate-sync heat auto-close failed', {
+				error: String(e),
+				stack: e instanceof Error ? e.stack : undefined
+			});
 		}
 	}
 
