@@ -2,7 +2,7 @@ import { describe, it, expect, vi, beforeEach } from 'vitest';
 import type { Mock } from 'vitest';
 import type { RequestEvent } from '@sveltejs/kit';
 
-const publicEnv: Record<string, string | undefined> = {};
+const publicEnv = vi.hoisted((): Record<string, string | undefined> => ({}));
 vi.mock('$env/dynamic/public', () => ({ env: publicEnv }));
 
 vi.mock('jose', () => ({
