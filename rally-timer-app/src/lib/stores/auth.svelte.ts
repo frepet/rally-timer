@@ -4,7 +4,7 @@ import { env } from '$env/dynamic/public';
 export const keycloak = new Keycloak({
 	url: env.PUBLIC_KEYCLOAK_URL || 'https://keycloak.peteri.se',
 	realm: env.PUBLIC_KEYCLOAK_REALM || 'platform',
-	clientId: 'rally-timer'
+	clientId: env.PUBLIC_KEYCLOAK_CLIENT_ID || 'rally-timer'
 });
 
 class AuthState {

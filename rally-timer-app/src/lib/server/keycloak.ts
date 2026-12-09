@@ -1,8 +1,14 @@
 import { error } from '@sveltejs/kit';
 import { createRemoteJWKSet, jwtVerify, type JWTPayload } from 'jose';
 import { env } from '$env/dynamic/private';
+import { env as publicEnv } from '$env/dynamic/public';
 
-export const CLIENT_ID = 'rally-timer';
+export const DEFAULT_CLIENT_ID = 'rally-timer';
+
+/** Keycloak client this deployment logs in through; shared with the browser. */
+export function getClientId(): string {
+	return publicEnv.PUBLIC_KEYCLOAK_CLIENT_ID || DEFAULT_CLIENT_ID;
+}
 
 const DEFAULT_KEYCLOAK_BASE = 'https://keycloak.peteri.se';
 const DEFAULT_REALM = 'platform';
@@ -41,8 +47,9 @@ export async function verifyJwt(token: string): Promise<KCPayload> {
 	const p = payload as KCPayload;
 	// Signature + issuer alone accept tokens minted for ANY client in the
 	// realm. Keycloak sets azp to the requesting client, so require it.
-	if (p.azp !== CLIENT_ID) {
-		throw new Error(`Token was not issued for client ${CLIENT_ID}`);
+	const clientId = getClientId();
+	if (p.azp !== clientId) {
+		throw new Error(`Token was not issued for client ${clientId}`);
 	}
 	return p;
 }
@@ -71,8 +78,8 @@ export async function requireAdmin(
 	try {
 		const p = await verifyJwt(token);
 
-		// Accept either the client role rally-timer:admin or a realm admin role
-		const ok = hasClientRole(p, CLIENT_ID, 'admin') || hasRealmRole(p, 'admin');
+		// Accept either the client role <client>:admin or a realm admin role
+		const ok = hasClientRole(p, getClientId(), 'admin') || hasRealmRole(p, 'admin');
 
 		if (!ok) return { ok: false as const, status: 403, msg: 'Admins only' };
 

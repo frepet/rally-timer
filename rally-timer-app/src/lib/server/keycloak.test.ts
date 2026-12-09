@@ -2,6 +2,9 @@ import { describe, it, expect, vi, beforeEach } from 'vitest';
 import type { Mock } from 'vitest';
 import type { RequestEvent } from '@sveltejs/kit';
 
+const publicEnv: Record<string, string | undefined> = {};
+vi.mock('$env/dynamic/public', () => ({ env: publicEnv }));
+
 vi.mock('jose', () => ({
 	createRemoteJWKSet: () => ({}),
 	jwtVerify: vi.fn()
@@ -14,9 +17,12 @@ import {
 	hasClientRole,
 	getBearer,
 	requireAdmin,
-	CLIENT_ID,
+	DEFAULT_CLIENT_ID,
+	getClientId,
 	type KCPayload
 } from './keycloak';
+
+const CLIENT_ID = DEFAULT_CLIENT_ID;
 
 const mockVerify = jwtVerify as unknown as Mock;
 
@@ -30,7 +36,40 @@ function payload(over: Partial<KCPayload> = {}): KCPayload {
 	return { azp: CLIENT_ID, ...over };
 }
 
-beforeEach(() => mockVerify.mockReset());
+beforeEach(() => {
+	mockVerify.mockReset();
+	delete publicEnv.PUBLIC_KEYCLOAK_CLIENT_ID;
+});
+
+describe('client id', () => {
+	it('defaults to rally-timer', () => {
+		expect(getClientId()).toBe('rally-timer');
+	});
+
+	it('follows PUBLIC_KEYCLOAK_CLIENT_ID', () => {
+		publicEnv.PUBLIC_KEYCLOAK_CLIENT_ID = 'sms-timing';
+		expect(getClientId()).toBe('sms-timing');
+	});
+
+	it('enforces the configured client as azp', async () => {
+		publicEnv.PUBLIC_KEYCLOAK_CLIENT_ID = 'sms-timing';
+		mockVerify.mockResolvedValue({ payload: payload({ azp: 'sms-timing' }) });
+		await expect(verifyJwt('t')).resolves.toMatchObject({ azp: 'sms-timing' });
+		mockVerify.mockResolvedValue({ payload: payload({ azp: 'rally-timer' }) });
+		await expect(verifyJwt('t')).rejects.toThrow(/sms-timing/);
+	});
+
+	it('checks admin role on the configured client', async () => {
+		publicEnv.PUBLIC_KEYCLOAK_CLIENT_ID = 'sms-timing';
+		mockVerify.mockResolvedValue({
+			payload: payload({
+				azp: 'sms-timing',
+				resource_access: { 'sms-timing': { roles: ['admin'] } }
+			})
+		});
+		await expect(requireAdmin(evt('Bearer t'))).resolves.toMatchObject({ ok: true });
+	});
+});
 
 describe('verifyJwt azp enforcement', () => {
 	it('accepts a token issued for this client', async () => {
