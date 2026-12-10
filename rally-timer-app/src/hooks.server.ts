@@ -19,7 +19,10 @@ export const handle: Handle = async ({ event, resolve }) => {
 // Sanitises unexpected (non-HttpError) failures: the full error is logged
 // server-side with a correlation id, the client only sees a generic message
 // so raw Postgres/internal details never leak in the response body.
+// Unmatched routes (404) are not logged: they are almost all scanners probing
+// for /.env, /.git and the like, and would bury real errors.
 export const handleError: HandleServerError = ({ error, event, status, message }) => {
+	if (status === 404) return { message };
 	const id = crypto.randomUUID();
 	log.error('Unhandled request error', {
 		id,

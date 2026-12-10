@@ -111,6 +111,7 @@
 
 <svelte:head>
 	<link rel="icon" type="image/png" href="/favicon.png" />
+	<link rel="apple-touch-icon" href="/apple-touch-icon.png" />
 	{#if christmas}
 		<!-- Apply the theme before first paint so there's no flash of the default look -->
 		<!-- eslint-disable-next-line svelte/no-at-html-tags -->
