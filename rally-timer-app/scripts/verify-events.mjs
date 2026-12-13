@@ -8,6 +8,7 @@ import net from 'node:net';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import path from 'node:path';
 import postgres from 'postgres';
+import { verifyRallycross } from './verify-rallycross.mjs';
 import { verifyRelay } from './verify-relay.mjs';
 
 const root = fileURLToPath(new URL('..', import.meta.url));
@@ -380,6 +381,7 @@ try {
 	console.log(
 		'PASS simultaneous RX, isolated auto-close, immutable history after gate release and unchanged ratings'
 	);
+	await verifyRallycross({ request, get, db });
 	await verifyRelay({ request, get, db });
 	console.log('All event integration checks passed.');
 } catch (error) {

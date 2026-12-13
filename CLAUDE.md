@@ -25,7 +25,14 @@ npm run format    # Auto-format (tabs, single quotes, width 100, no trailing com
 
 Unit tests (vitest): `npm test` — test files live alongside domain modules in `src/lib/domain/`.
 
-### E2E Tests (repo root)
+### E2E Tests
+`npm run test:events` (in `rally-timer-app/`, needs Docker) is the e2e suite that runs in CI: it starts a
+disposable PostgreSQL and a dev server and drives the real HTTP API — migrations, event isolation, and
+full race simulations for rallycross (`scripts/verify-rallycross.mjs`) and relay
+(`scripts/verify-relay.mjs`). Gate passes go through `/api/gate-sync` batches like the real gate.
+Add coverage for core race mechanics there.
+
+Legacy shell scripts (repo root, not run in CI):
 ```bash
 # Requires the dev server running with SKIP_AUTH=true and a clean database.
 npm run dev:noauth          # in rally-timer-app/
@@ -81,7 +88,7 @@ python uhf_gate.py
 - **`tests/`** — pytest suite (`python -m pytest tests/`); runs in CI.
 
 ### CI/CD Pipeline
-- `.github/workflows/build.yml` runs on pull requests and pushes to `main`: type check + lint + unit tests, Python gate tests, and the full e2e suite against PostgreSQL.
+- `.github/workflows/build.yml` runs on pull requests and pushes to `main`: type check + lint + unit tests, Python gate tests, and the e2e suite (`npm run test:events`) against a disposable PostgreSQL.
 - Pushing to `main` (or a `v*` tag) additionally builds and pushes the Docker image.
 - GitHub Actions builds `rally-timer-app/Dockerfile` (multi-stage, `node:24-alpine`) and pushes:
   - `ghcr.io/frepet/rally-timer:dev` (mutable latest dev build)

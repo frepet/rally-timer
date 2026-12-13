@@ -69,4 +69,7 @@ database, and removes the container/server afterward (including on failure). The
 
 Checks cover fresh and legacy migrations, migration replay, independent event participants/stages,
 gate exclusivity and history after reuse/late uploads, stage handover, concurrent submission and
-locking, and independent rallycross auto-close/submission without rating changes.
+locking, and independent rallycross auto-close/submission without rating changes. A simulated
+rallycross event (`scripts/verify-rallycross.mjs`) checks heat auto-close from batched, resent and
+shuffled gate uploads, lapped and stranded drivers, judged heats, points, submit/lock and reset; a
+simulated relay race (`scripts/verify-relay.mjs`) covers driver changes and gate swaps.
