@@ -17,6 +17,8 @@
 	import { auth } from '../../lib/stores/auth.svelte';
 	import { t } from '../../lib/stores/locale.svelte';
 	import { playBeep, closeAudio } from '../../lib/beep';
+	import { eventTypeChipClass } from '$lib/domain/eventPresentation';
+	import type { EventType } from '$lib/domain/events';
 
 	type Gate = {
 		id: string;
@@ -24,8 +26,9 @@
 		last_seen: number;
 		stage_id: number | null;
 		stage_name: string | null;
-		rally_name: string | null;
-		is_rallycross: boolean;
+		assigned_event_id: number | null;
+		assigned_event_name: string | null;
+		assigned_event_type: EventType | null;
 		created_at: number;
 		status: string;
 	};
@@ -118,6 +121,15 @@
 			body: JSON.stringify({ name: newName.trim() || null })
 		});
 		await loadGates();
+	}
+
+	function eventTypeName(type: EventType): string {
+		return {
+			rally: t.navRally,
+			rallycross: t.navRallycross,
+			training: t.navTraining,
+			relay: t.navRelay
+		}[type];
 	}
 
 	async function unassignGate(gate: Gate) {
@@ -248,7 +260,7 @@
 		<button type="button" class={menuItemClass} onclick={() => updateName(menuGate)}>
 			{t.rename}
 		</button>
-		{#if menuGate.stage_id}
+		{#if menuGate.assigned_event_id !== null}
 			<button type="button" class={menuItemClass} onclick={() => unassignGate(menuGate)}>
 				{t.disconnect}
 			</button>
@@ -345,13 +357,21 @@
 								<div class="font-mono text-xs opacity-60">{gate.id}</div>
 							</TableBodyCell>
 							<TableBodyCell>
-								{#if gate.is_rallycross}
-									<Badge color="purple">{t.rxHeading}</Badge>
-								{:else if gate.stage_id && gate.stage_name}
-									<Badge color="blue">{gate.stage_name}</Badge>
-									{#if gate.rally_name}
-										<P class="text-xs opacity-60">{gate.rally_name}</P>
-									{/if}
+								{#if gate.assigned_event_id !== null}
+									<a
+										href="/events/{gate.assigned_event_id}/manage"
+										class="font-medium hover:underline">{gate.assigned_event_name}</a
+									>
+									<div class="mt-1 flex flex-wrap gap-1">
+										{#if gate.assigned_event_type}
+											<span class="chip {eventTypeChipClass(gate.assigned_event_type)}"
+												>{eventTypeName(gate.assigned_event_type)}</span
+											>
+										{/if}
+										{#if gate.stage_name}
+											<Badge color="blue">{gate.stage_name}</Badge>
+										{/if}
+									</div>
 								{:else}
 									<Badge color="yellow">{t.unassigned}</Badge>
 								{/if}

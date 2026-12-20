@@ -1,7 +1,7 @@
 <script lang="ts">
 	import {
 		eventReadyToSubmit,
-		availableEventGates,
+		gateChoices,
 		eventApiUrl,
 		participantIdsAfterToggle
 	} from '$lib/domain/eventPresentation';
@@ -14,6 +14,8 @@
 		return authenticatedFetch(eventApiUrl(url, eventId), init);
 	}
 	import { Button, Input, Select, Badge, Modal, Toggle } from 'flowbite-svelte';
+	import GateOptions from '$lib/components/GateOptions.svelte';
+	import GateMoveDialog, { type GateMoveRequest } from '$lib/components/GateMoveDialog.svelte';
 	import {
 		TrashBinOutline,
 		DotsVerticalOutline,
@@ -36,6 +38,8 @@
 		last_seen: number;
 		stage_id: number | null;
 		assigned_event_id?: number | null;
+		assigned_event_name?: string | null;
+		stage_name?: string | null;
 	};
 	type Driver = {
 		id: number;
@@ -205,13 +209,27 @@
 		return gates.filter((g) => g.stage_id === stageId);
 	}
 
-	function availableGatesForAssign(): Gate[] {
-		return availableEventGates(gates, eventId);
+	function gateOptionsForStage(stageId: number) {
+		return gateChoices(gates, eventId, stageId);
 	}
 
-	async function assignGateToStage(stageId: number) {
-		const gateId = stageGateSelect[stageId] ?? availableGatesForAssign()[0]?.id;
+	function selectedGateForStage(stageId: number): string {
+		const options = gateOptionsForStage(stageId);
+		return stageGateSelect[stageId] || options.free[0]?.id || options.held[0]?.gate.id || '';
+	}
+
+	let moveRequest = $state<GateMoveRequest | null>(null);
+
+	/** Assigns the selected gate, first asking to move it if another event or stage holds it. */
+	function assignGateToStage(stageId: number) {
+		const gateId = selectedGateForStage(stageId);
 		if (!gateId) return;
+		const held = gateOptionsForStage(stageId).held.find((h) => h.gate.id === gateId);
+		if (!held) return connectGate(stageId, gateId);
+		moveRequest = { ...held, onmoved: () => connectGate(stageId, gateId), oncancel: () => {} };
+	}
+
+	async function connectGate(stageId: number, gateId: string) {
 		await kcFetchJSON(`/api/gate/${gateId}`, {
 			method: 'PATCH',
 			headers: { 'content-type': 'application/json' },
@@ -598,13 +616,14 @@
 								<span class="text-xs text-gray-400 dark:text-gray-500">{t.noGateAssigned}</span>
 							{/if}
 							{#if auth.isAdmin}
+								{@const options = gateOptionsForStage(s.id)}
 								<div class="ml-auto flex items-center gap-1">
-									{#if availableGatesForAssign().length}
+									{#if options.free.length || options.held.length}
 										<Select
 											placeholder=""
 											size="sm"
 											class="w-36"
-											value={stageGateSelect[s.id] || availableGatesForAssign()[0]?.id || ''}
+											value={selectedGateForStage(s.id)}
 											onchange={(e) => {
 												stageGateSelect = {
 													...stageGateSelect,
@@ -612,9 +631,7 @@
 												};
 											}}
 										>
-											{#each availableGatesForAssign() as g (g.id)}
-												<option value={g.id}>{g.name ?? g.id.slice(0, 8)}</option>
-											{/each}
+											<GateOptions free={options.free} held={options.held} />
 										</Select>
 										<Button size="xs" onclick={() => assignGateToStage(s.id)}>{t.assign}</Button>
 									{/if}
@@ -902,3 +919,5 @@
 		<Button color="alternative" onclick={() => (fixDnfOpen = false)}>{t.cancel}</Button>
 	{/snippet}
 </Modal>
+
+<GateMoveDialog bind:request={moveRequest} />

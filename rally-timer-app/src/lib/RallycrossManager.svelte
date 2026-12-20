@@ -1,7 +1,7 @@
 <script lang="ts">
 	import {
 		eventReadyToSubmit,
-		availableEventGates,
+		gateChoices,
 		eventApiUrl,
 		participantIdsAfterToggle
 	} from '$lib/domain/eventPresentation';
@@ -14,6 +14,8 @@
 		return authenticatedFetch(eventApiUrl(url, eventId), init);
 	}
 	import { Button, Input, Select, Badge, Modal, Toggle, Checkbox } from 'flowbite-svelte';
+	import GateOptions from '$lib/components/GateOptions.svelte';
+	import GateMoveDialog, { type GateMoveRequest } from '$lib/components/GateMoveDialog.svelte';
 	import {
 		RefreshOutline,
 		AwardOutline,
@@ -41,6 +43,8 @@
 		last_seen: number;
 		stage_id: number | null;
 		assigned_event_id?: number | null;
+		assigned_event_name?: string | null;
+		stage_name?: string | null;
 	};
 	type HeatRow = {
 		id: number;
@@ -134,7 +138,18 @@
 	let submitting = $state(false);
 	let submitSuccess = $state<string | null>(null);
 
-	const eligibleGates = $derived(availableEventGates(gates, eventId));
+	const gateOptions = $derived(gateChoices(gates, eventId));
+	let moveRequest = $state<GateMoveRequest | null>(null);
+	/** Assigns the picked gate, first asking to move it if another event holds it. */
+	function pickGate() {
+		const held = gateOptions.held.find((h) => h.gate.id === selectedGateId);
+		if (!held) return saveConfig();
+		moveRequest = {
+			...held,
+			onmoved: saveConfig,
+			oncancel: () => (selectedGateId = rx.gate_id ?? '')
+		};
+	}
 
 	const rxDisplay = $derived(buildRxDisplay(leaderboard));
 
@@ -460,11 +475,9 @@
 			<div class="grid grid-cols-2 gap-3 sm:grid-cols-4">
 				<div>
 					<label for="rxGate" class="field-label">{t.rxFinishGate}</label>
-					<Select id="rxGate" bind:value={selectedGateId} onchange={saveConfig}>
+					<Select id="rxGate" bind:value={selectedGateId} onchange={pickGate}>
 						<option value="">{t.rxChooseGate}</option>
-						{#each eligibleGates as g (g.id)}
-							<option value={g.id}>{g.name ?? g.id.slice(0, 8)}</option>
-						{/each}
+						<GateOptions free={gateOptions.free} held={gateOptions.held} />
 					</Select>
 				</div>
 				<div>
@@ -924,3 +937,5 @@
 		</div>
 	</div>
 </Modal>
+
+<GateMoveDialog bind:request={moveRequest} />

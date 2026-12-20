@@ -1,11 +1,13 @@
 <script lang="ts">
-	import { availableEventGates, eventApiUrl } from '$lib/domain/eventPresentation';
+	import { gateChoices, eventApiUrl } from '$lib/domain/eventPresentation';
 	import { SvelteSet } from 'svelte/reactivity';
 	let { eventId, onsubmitted }: { eventId: number; onsubmitted: () => void } = $props();
 	function kcFetch(url: string, init?: RequestInit): Promise<Response> {
 		return authenticatedFetch(eventApiUrl(url, eventId), init);
 	}
 	import { Button, Input, Select, Modal, Badge } from 'flowbite-svelte';
+	import GateOptions from '$lib/components/GateOptions.svelte';
+	import GateMoveDialog, { type GateMoveRequest } from '$lib/components/GateMoveDialog.svelte';
 	import { RefreshOutline } from 'flowbite-svelte-icons';
 	import { kcFetch as authenticatedFetch } from '$lib/kcFetch';
 	import { startLiveRefresh } from '$lib/liveRefresh';
@@ -21,6 +23,8 @@
 		last_seen: number;
 		stage_id: number | null;
 		assigned_event_id?: number | null;
+		assigned_event_name?: string | null;
+		stage_name?: string | null;
 	};
 	type TrainingState = {
 		gate_id: string | null;
@@ -51,7 +55,18 @@
 	let submitting = $state(false);
 	let submitSuccess = $state<string | null>(null);
 
-	const eligibleGates = $derived(availableEventGates(gates, eventId));
+	const gateOptions = $derived(gateChoices(gates, eventId));
+	let moveRequest = $state<GateMoveRequest | null>(null);
+	/** Assigns the picked gate, first asking to move it if another event holds it. */
+	function pickGate() {
+		const held = gateOptions.held.find((h) => h.gate.id === selectedGateId);
+		if (!held) return saveGate();
+		moveRequest = {
+			...held,
+			onmoved: saveGate,
+			oncancel: () => (selectedGateId = tr.gate_id ?? '')
+		};
+	}
 
 	type DriverSnapshot = { last_pass_ms: number | null; lap_count: number };
 	let prevDriverState = new Map<number, DriverSnapshot>();
@@ -229,13 +244,11 @@
 							<Select
 								id="trainingGate"
 								bind:value={selectedGateId}
-								onchange={saveGate}
+								onchange={pickGate}
 								disabled={savingGate}
 							>
 								<option value="">{t.trainingNoGateOption}</option>
-								{#each eligibleGates as g (g.id)}
-									<option value={g.id}>{g.name ?? g.id.slice(0, 8)}</option>
-								{/each}
+								<GateOptions free={gateOptions.free} held={gateOptions.held} />
 							</Select>
 						</div>
 						{#if tr.gate_id}
@@ -363,3 +376,5 @@
 		</div>
 	{/if}
 </Modal>
+
+<GateMoveDialog bind:request={moveRequest} />

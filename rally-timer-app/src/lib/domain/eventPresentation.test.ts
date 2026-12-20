@@ -42,15 +42,30 @@ describe('event presentation', () => {
 	});
 });
 
-import { availableEventGates } from './eventPresentation';
-it('hides gates claimed by another event while preserving own selected gate', () => {
+import { gateChoices } from './eventPresentation';
+it('lists gates held elsewhere with who holds them, skipping the target stage', () => {
 	const gates = [
-		{ id: 'a', stage_id: null, assigned_event_id: 1 },
-		{ id: 'b', stage_id: null, assigned_event_id: 2 },
-		{ id: 'c', stage_id: 3, assigned_event_id: 1 },
-		{ id: 'd', stage_id: null, assigned_event_id: null }
+		{ id: 'free', stage_id: null, assigned_event_id: null },
+		{ id: 'own', stage_id: null, assigned_event_id: 1 },
+		{ id: 'training', stage_id: null, assigned_event_id: 2, assigned_event_name: 'Sms test' },
+		{
+			id: 'otherRally',
+			stage_id: 9,
+			assigned_event_id: 3,
+			assigned_event_name: 'Vinter',
+			stage_name: 'SS1'
+		},
+		{ id: 'otherStage', stage_id: 5, assigned_event_id: 1, stage_name: 'SS2' },
+		{ id: 'thisStage', stage_id: 4, assigned_event_id: 1, stage_name: 'SS1' }
 	];
-	expect(availableEventGates(gates, 1).map((g) => g.id)).toEqual(['a', 'd']);
+	const { free, held } = gateChoices(gates, 1, 4);
+	expect(free.map((g) => g.id)).toEqual(['free', 'own']);
+	expect(held.map((h) => [h.gate.id, h.holder])).toEqual([
+		['training', 'Sms test'],
+		['otherRally', 'Vinter (SS1)'],
+		['otherStage', 'SS2']
+	]);
+	expect(gateChoices(gates, 2).free.map((g) => g.id)).toEqual(['free', 'training']);
 });
 
 import { eventReadyToSubmit } from './eventPresentation';

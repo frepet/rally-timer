@@ -1,8 +1,10 @@
 <script lang="ts">
 	import { Button, Input, Select, Badge, Modal, Toggle } from 'flowbite-svelte';
+	import GateOptions from '$lib/components/GateOptions.svelte';
+	import GateMoveDialog, { type GateMoveRequest } from '$lib/components/GateMoveDialog.svelte';
 	import { PlayOutline, StopOutline, TrashBinOutline, RefreshOutline } from 'flowbite-svelte-icons';
 	import {
-		availableEventGates,
+		gateChoices,
 		eventApiUrl,
 		participantIdsAfterToggle
 	} from '$lib/domain/eventPresentation';
@@ -28,6 +30,8 @@
 		name: string | null;
 		stage_id: number | null;
 		assigned_event_id?: number | null;
+		assigned_event_name?: string | null;
+		stage_name?: string | null;
 	};
 	type Team = {
 		id: number;
@@ -76,7 +80,18 @@
 	let driverSearch = $state('');
 
 	const started = $derived(relay.started_at !== null);
-	const eligibleGates = $derived(availableEventGates(gates, eventId));
+	const gateOptions = $derived(gateChoices(gates, eventId));
+	let moveRequest = $state<GateMoveRequest | null>(null);
+	/** Assigns the picked gate, first asking to move it if another event holds it. */
+	function pickGate() {
+		const held = gateOptions.held.find((h) => h.gate.id === selectedGateId);
+		if (!held) return saveGate();
+		moveRequest = {
+			...held,
+			onmoved: saveGate,
+			oncancel: () => (selectedGateId = relay.gate_id ?? '')
+		};
+	}
 	const unassigned = $derived(unassignedDrivers(drivers, relay.teams));
 	const startBlocker = $derived(
 		relayStartBlocker(
@@ -247,13 +262,11 @@
 					id="relayGate"
 					placeholder=""
 					bind:value={selectedGateId}
-					onchange={saveGate}
+					onchange={pickGate}
 					disabled={busy}
 				>
 					<option value="">{t.relayChooseGate}</option>
-					{#each eligibleGates as g (g.id)}
-						<option value={g.id}>{g.name ?? g.id.slice(0, 8)}</option>
-					{/each}
+					<GateOptions free={gateOptions.free} held={gateOptions.held} />
 				</Select>
 			</div>
 			<div>
@@ -504,3 +517,5 @@
 		</div>
 	</div>
 </Modal>
+
+<GateMoveDialog bind:request={moveRequest} />
