@@ -1,68 +1,51 @@
 <script module lang="ts">
-	export type GateMoveRequest = {
-		gate: { id: string; name: string | null };
-		holder: string;
+	import type { Gate } from '$lib/contracts/gates';
+	import type { HeldGate } from '$lib/domain/gates/gateChoices';
+
+	export type GateMoveRequest = HeldGate<Gate> & {
 		/** Runs after the gate is released, to assign it here. */
 		onmoved: () => void | Promise<void>;
 		/** Runs when the user keeps the gate where it is. */
-		oncancel: () => void;
+		oncancel?: () => void;
 	};
 </script>
 
 <script lang="ts">
-	import { Button, Modal } from 'flowbite-svelte';
-
-	import { kcFetch } from '$lib/api/kcFetch';
+	import ConfirmModal from '$lib/components/ConfirmModal.svelte';
+	import { gateLabel } from '$lib/domain/gates/gateStatus';
 	import { t } from '$lib/stores/locale.svelte';
+	import { UserAction } from '$lib/ui/userAction.svelte';
 
+	import { disconnectGate } from './gateActions';
+
+	/** Asks before a gate is taken from the event or stage that holds it. */
 	let { request = $bindable() }: { request: GateMoveRequest | null } = $props();
-	let moving = $state(false);
-	let error = $state('');
+	const move = new UserAction();
 
-	const name = $derived(request ? (request.gate.name ?? request.gate.id.slice(0, 8)) : '');
-
-	function cancel() {
-		const r = request;
+	function cancel(): void {
+		request?.oncancel?.();
 		request = null;
-		error = '';
-		r?.oncancel();
 	}
 
-	async function move() {
-		const r = request;
-		if (!r) return;
-		moving = true;
-		error = '';
-		try {
-			// Releasing with stage_id null frees the gate from whichever event holds it.
-			const res = await kcFetch(`/api/gate/${r.gate.id}`, {
-				method: 'PATCH',
-				headers: { 'content-type': 'application/json' },
-				body: JSON.stringify({ stage_id: null })
-			});
-			if (!res.ok) throw new Error(await res.text());
+	async function confirm(): Promise<void> {
+		if (!request) return;
+		const { gate, onmoved } = request;
+		await move.run(async () => {
+			await disconnectGate(gate.id);
 			request = null;
-			await r.onmoved();
-		} catch (e) {
-			error = t.gateMoveFailed + (e as Error).message;
-		} finally {
-			moving = false;
-		}
+			await onmoved();
+		}, t.gateMoveFailed);
 	}
 </script>
 
-<Modal
+<ConfirmModal
+	open={request !== null}
 	title={t.gateMoveTitle}
-	bind:open={() => request !== null, (open) => !open && request && cancel()}
-	size="sm"
-	autoclose={false}
->
-	<div class="space-y-4">
-		<p class="text-gray-700 dark:text-gray-300">{t.gateMoveBody(name, request?.holder ?? '')}</p>
-		{#if error}<p class="text-sm text-red-600 dark:text-red-400">{error}</p>{/if}
-		<div class="flex justify-end gap-2 border-t pt-3">
-			<Button color="alternative" onclick={cancel} disabled={moving}>{t.cancel}</Button>
-			<Button onclick={move} disabled={moving}>{moving ? t.gateMoving : t.gateMoveConfirm}</Button>
-		</div>
-	</div>
-</Modal>
+	description={request ? t.gateMoveBody(gateLabel(request.gate), request.holder) : ''}
+	confirmLabel={t.gateMoveConfirm}
+	busyLabel={t.gateMoving}
+	busy={move.running}
+	color="primary"
+	onconfirm={confirm}
+	oncancel={cancel}
+/>

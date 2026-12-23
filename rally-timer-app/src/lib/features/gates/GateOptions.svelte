@@ -1,19 +1,20 @@
 <script lang="ts">
+	import type { Gate } from '$lib/contracts/gates';
 	import type { HeldGate } from '$lib/domain/gates/gateChoices';
+	import { gateLabel } from '$lib/domain/gates/gateStatus';
 	import { t } from '$lib/stores/locale.svelte';
 
-	type Gate = { id: string; name: string | null };
+	/** The options of a gate select: free gates first, then those in use elsewhere. */
 	let { free, held }: { free: Gate[]; held: HeldGate<Gate>[] } = $props();
-	const label = (g: Gate) => g.name ?? g.id.slice(0, 8);
 </script>
 
-{#each free as g (g.id)}
-	<option value={g.id}>{label(g)}</option>
+{#each free as gate (gate.id)}
+	<option value={gate.id}>{gateLabel(gate)}</option>
 {/each}
 {#if held.length}
 	<optgroup label={t.gateHeldGroup}>
-		{#each held as h (h.gate.id)}
-			<option value={h.gate.id}>{label(h.gate)} — {h.holder}</option>
+		{#each held as { gate, holder } (gate.id)}
+			<option value={gate.id}>{gateLabel(gate)} — {holder}</option>
 		{/each}
 	</optgroup>
 {/if}

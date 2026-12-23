@@ -1,12 +1,12 @@
 // Browser-only. Never call at module init time — only from event handlers or effects.
 
-import { getLocale } from '$lib/stores/locale.svelte';
+import { languageTag } from '$lib/stores/locale.svelte';
 
 function createUtterance(text: string): SpeechSynthesisUtterance {
 	const utter = new SpeechSynthesisUtterance(text);
 	// Setting `lang` alone steers the engine's pronunciation even when no
 	// exact-match voice is installed, so it must match the text's language.
-	const lang = getLocale() === 'sv' ? 'sv-SE' : 'en-US';
+	const lang = languageTag();
 	utter.lang = lang;
 	const voices = speechSynthesis.getVoices();
 	const voice =

@@ -1,0 +1,98 @@
+import { eventApi, type ApiClient } from '$lib/api/apiClient';
+import type { Gate } from '$lib/contracts/gates';
+import type { RelayConfig, RelayState, RelayTeam } from '$lib/contracts/relay';
+import { relayStartBlocker, type RelayStartBlocker } from '$lib/domain/relay/adminRules';
+import { unassignedDrivers } from '$lib/domain/relay/unassignedDrivers';
+import { EventDrivers } from '$lib/features/drivers/eventDrivers.svelte';
+import { fetchGates } from '$lib/features/gates/gateActions';
+
+type EditableConfig = Omit<RelayConfig, 'started_at' | 'closed_at'>;
+
+/** The state behind a relay's admin page, and everything an admin can do to it. */
+export class RelayAdmin {
+	/** Null until loaded. */
+	state = $state<RelayState | null>(null);
+	gates = $state<Gate[]>([]);
+	readonly drivers: EventDrivers;
+
+	/** Active drivers without a team. */
+	readonly unassigned = $derived.by(() =>
+		unassignedDrivers(this.drivers.all, this.state?.teams ?? [])
+	);
+	/** Why the race can't start yet; null when it can. */
+	readonly startBlocker = $derived.by((): RelayStartBlocker | null =>
+		this.state === null
+			? null
+			: relayStartBlocker(
+					this.state,
+					this.state.teams.map((team) => team.members.length)
+				)
+	);
+	readonly #api: ApiClient;
+
+	constructor(readonly eventId: number) {
+		this.#api = eventApi(eventId);
+		this.drivers = new EventDrivers(eventId);
+	}
+
+	readonly refresh = async (): Promise<void> => {
+		this.state = await this.#api.get('/api/relay');
+	};
+
+	async loadGates(): Promise<void> {
+		this.gates = await fetchGates();
+	}
+
+	/** Shows what the server has afterwards, also when the change was refused. */
+	async #change(request: Promise<unknown>): Promise<void> {
+		try {
+			await request;
+		} finally {
+			await this.refresh();
+		}
+	}
+
+	async connectGate(gateId: string | null): Promise<void> {
+		await this.updateConfig({ gate_id: gateId });
+		await this.loadGates();
+	}
+
+	updateConfig(change: Partial<EditableConfig>): Promise<void> {
+		return this.#change(this.#api.patch('/api/relay', change));
+	}
+
+	addTeam(name: string, color: string): Promise<void> {
+		return this.#change(this.#api.post('/api/relay/teams', { name, color }));
+	}
+
+	updateTeam(teamId: number, change: Partial<Pick<RelayTeam, 'name' | 'color'>>): Promise<void> {
+		return this.#change(this.#api.patch(`/api/relay/teams/${teamId}`, change));
+	}
+
+	deleteTeam(teamId: number): Promise<void> {
+		return this.#change(this.#api.delete(`/api/relay/teams/${teamId}`));
+	}
+
+	/** Moves a driver to a team, or out of theirs when `teamId` is null. */
+	placeDriver(driverId: number, teamId: number | null): Promise<void> {
+		return this.#change(
+			this.#api.put('/api/relay/members', { driver_id: driverId, team_id: teamId })
+		);
+	}
+
+	start(): Promise<void> {
+		return this.#change(this.#api.post('/api/relay/start'));
+	}
+
+	resetStart(): Promise<void> {
+		return this.#change(this.#api.delete('/api/relay/start'));
+	}
+
+	end(): Promise<void> {
+		return this.#change(this.#api.post('/api/relay/end'));
+	}
+
+	resume(): Promise<void> {
+		return this.#change(this.#api.delete('/api/relay/end'));
+	}
+}

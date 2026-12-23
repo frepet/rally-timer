@@ -1,0 +1,16 @@
+@layer base {
+	/* disable chrome cancel button */
+	input[type='search']::-webkit-search-cancel-button {
+		display: none;
+	}
+
+	/* Small caps headings in rendered markdown */
+	.prose :is(h1, h2, h3, h4, h5, h6) {
+		font-variant-caps: small-caps;
+	}
+
+	body {
+		font-feature-settings: 'cv11', 'ss01';
+		-webkit-font-smoothing: antialiased;
+	}
+}

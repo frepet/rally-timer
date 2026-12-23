@@ -1,0 +1,44 @@
+import { eventApi, type ApiClient } from '$lib/api/apiClient';
+import { playTone } from '$lib/audio/beep';
+import { LAP_TONE, OUT_LAP_TONE } from '$lib/audio/tones';
+import type { Gate } from '$lib/contracts/gates';
+import type { TrainingConfig, TrainingState } from '$lib/contracts/training';
+import { newPasses } from '$lib/domain/training/newPasses';
+import { fetchGates } from '$lib/features/gates/gateActions';
+
+type EditableConfig = Omit<TrainingConfig, 'started_at'>;
+
+/** The state behind a training's admin page, and everything an admin can do to it. */
+export class TrainingAdmin {
+	/** Null until loaded. */
+	state = $state<TrainingState | null>(null);
+	gates = $state<Gate[]>([]);
+	readonly #api: ApiClient;
+
+	constructor(readonly eventId: number) {
+		this.#api = eventApi(eventId);
+	}
+
+	/** Beeps for every pass since the last time. */
+	readonly refresh = async (): Promise<void> => {
+		const state = await this.#api.get<TrainingState>('/api/training');
+		for (const pass of newPasses(this.state?.drivers ?? [], state.drivers))
+			playTone(pass === 'lap' ? LAP_TONE : OUT_LAP_TONE);
+		this.state = state;
+	};
+
+	async loadGates(): Promise<void> {
+		this.gates = await fetchGates();
+	}
+
+	async updateConfig(change: Partial<EditableConfig>): Promise<void> {
+		await this.#api.patch('/api/training', change);
+		await Promise.all([this.refresh(), this.loadGates()]);
+	}
+
+	/** Leaves the laps so far behind and starts a new session. */
+	async restart(): Promise<void> {
+		await this.#api.delete('/api/training');
+		await this.refresh();
+	}
+}

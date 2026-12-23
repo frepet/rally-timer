@@ -18,6 +18,11 @@ export function formatMs(ms: number | null | undefined): string {
 	return `${minutes}:${twoDigits(seconds)}.${twoDigits(centiseconds)}`;
 }
 
+/** Time behind someone else, as `+0:01.23`. */
+export function formatGap(ms: number | null | undefined): string {
+	return ms == null ? NO_VALUE : `+${formatMs(ms)}`;
+}
+
 /** Long durations (race and drive times): h:mm:ss from one hour, otherwise as formatMs. */
 export function formatDuration(ms: number | null | undefined): string {
 	if (ms == null) return NO_VALUE;

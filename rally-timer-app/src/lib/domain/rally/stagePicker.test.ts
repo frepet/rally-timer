@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { stepStage } from './stagePicker';
+import { defaultStage, stepStage } from './stagePicker';
 
 const names = ['SS1', 'SS2', 'SS3'];
 
@@ -19,5 +19,21 @@ describe('stepStage', () => {
 	});
 	it('returns null when there are no stages', () => {
 		expect(stepStage([], 'SS1', 1)).toBeNull();
+	});
+});
+
+describe('defaultStage', () => {
+	const stages = (...statuses: ('live' | 'closed' | 'upcoming')[]) =>
+		statuses.map((status, i) => ({ name: `SS${i + 1}`, status }));
+
+	it('prefers the live stage', () => {
+		expect(defaultStage(stages('closed', 'live', 'upcoming'))).toBe('SS2');
+	});
+	it('shows the latest closed stage between stages', () => {
+		expect(defaultStage(stages('closed', 'closed', 'upcoming'))).toBe('SS2');
+	});
+	it('shows the first stage before the rally', () => {
+		expect(defaultStage(stages('upcoming', 'upcoming'))).toBe('SS1');
+		expect(defaultStage([])).toBeNull();
 	});
 });

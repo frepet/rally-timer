@@ -15,7 +15,7 @@ const lap = (id: number, rssi: number | null, rssi_delta: number | null): Traini
 
 function html(laps: TrainingLap[]): string {
 	return render(TrainingLapList, {
-		props: { laps, bestLapMs: 15000, canDelete: false }
+		props: { laps, bestLapMs: 15000 }
 	}).body.replace(/<!--.*?-->/g, '');
 }
 

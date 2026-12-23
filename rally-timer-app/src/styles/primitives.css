@@ -1,0 +1,269 @@
+/* ── Design primitives ─────────────────────────────────────────────────────
+   Shared building blocks for every page. Pages compose these instead of
+   repeating long utility strings, so the look stays consistent. */
+@layer components {
+	/* Page shell: centred column with consistent gutters */
+	.page {
+		@apply mx-auto w-full max-w-6xl space-y-6 px-4 py-6 sm:px-6 lg:py-8;
+	}
+	.page--narrow {
+		@apply max-w-4xl;
+	}
+
+	/* Condensed, uppercase display type — the "timing board" voice */
+	.display {
+		font-family: var(--font-display);
+		@apply tracking-wide uppercase;
+	}
+	.page-title {
+		font-family: var(--font-display);
+		@apply text-3xl leading-none font-bold tracking-wide text-surface-900 uppercase sm:text-4xl dark:text-white;
+	}
+	.eyebrow {
+		@apply text-[0.7rem] font-semibold tracking-[0.14em] text-surface-500 uppercase dark:text-surface-400;
+	}
+
+	/* Panel: the main surface. Replaces ad-hoc <Card> styling. */
+	.panel {
+		@apply rounded-xl bg-white shadow-sm ring-1 ring-black/5 dark:bg-surface-850 dark:shadow-none dark:ring-white/8;
+	}
+	.panel-body {
+		@apply p-4 sm:p-6;
+	}
+	.panel-head {
+		@apply flex flex-wrap items-center justify-between gap-3 border-b border-surface-100 px-4 py-3 sm:px-6 dark:border-white/8;
+	}
+	.panel-title {
+		font-family: var(--font-display);
+		@apply flex items-center gap-2.5 text-xl leading-none font-bold tracking-wide text-surface-900 uppercase dark:text-white;
+	}
+	.panel-title::before {
+		content: '';
+		@apply inline-block h-4 w-1 shrink-0 rounded-full bg-primary-600;
+	}
+
+	/* Field label above inputs */
+	.field-label {
+		@apply mb-1.5 block text-xs font-semibold tracking-wide text-surface-600 uppercase dark:text-surface-400;
+	}
+
+	/* Timing numerals */
+	.time {
+		font-family: var(--font-display);
+		font-variant-numeric: tabular-nums;
+		@apply font-semibold tracking-wide;
+	}
+	.num {
+		font-variant-numeric: tabular-nums;
+	}
+
+	/* Result row (leaderboards) */
+	.timing-list {
+		@apply divide-y divide-surface-100 dark:divide-white/6;
+	}
+	.timing-row {
+		@apply grid grid-cols-[2.75rem_1fr_auto] items-center gap-x-3 px-3 py-2.5 transition-colors sm:gap-x-4 sm:px-4;
+	}
+	.timing-row:hover {
+		@apply bg-surface-50 dark:bg-white/3;
+	}
+
+	/* Position tile; podium variants tint it gold/silver/bronze */
+	.pos {
+		font-family: var(--font-display);
+		font-variant-numeric: tabular-nums;
+		@apply flex h-9 w-9 items-center justify-center justify-self-center rounded-md bg-surface-100 text-xl font-bold text-surface-700 dark:bg-white/8 dark:text-surface-200;
+	}
+	.pos--1 {
+		background: color-mix(in srgb, var(--color-gold) 20%, transparent);
+		color: color-mix(in srgb, var(--color-gold) 70%, black);
+		box-shadow: inset 0 0 0 1.5px var(--color-gold);
+	}
+	.pos--2 {
+		background: color-mix(in srgb, var(--color-silver) 22%, transparent);
+		color: color-mix(in srgb, var(--color-silver) 55%, black);
+		box-shadow: inset 0 0 0 1.5px var(--color-silver);
+	}
+	.pos--3 {
+		background: color-mix(in srgb, var(--color-bronze) 20%, transparent);
+		color: color-mix(in srgb, var(--color-bronze) 70%, black);
+		box-shadow: inset 0 0 0 1.5px var(--color-bronze);
+	}
+	:where(.dark) .pos--1 {
+		color: var(--color-gold);
+	}
+	:where(.dark) .pos--2 {
+		color: #d4d4d8;
+	}
+	:where(.dark) .pos--3 {
+		color: #e19a5e;
+	}
+
+	/* Small uppercase pill for classes, types, states */
+	.chip {
+		@apply inline-flex items-center gap-1 rounded px-1.5 py-0.5 text-[0.68rem] leading-none font-semibold tracking-wider whitespace-nowrap uppercase;
+		@apply bg-surface-100 text-surface-600 dark:bg-white/8 dark:text-surface-300;
+	}
+	.chip--primary {
+		@apply bg-primary-100 text-primary-800 dark:bg-primary-500/15 dark:text-primary-400;
+	}
+	.chip--ok {
+		@apply bg-green-100 text-green-800 dark:bg-green-500/15 dark:text-green-400;
+	}
+	.chip--warn {
+		@apply bg-amber-100 text-amber-800 dark:bg-amber-500/15 dark:text-amber-400;
+	}
+	.chip--danger {
+		@apply bg-red-100 text-red-700 dark:bg-red-500/15 dark:text-red-400;
+	}
+	.chip--relay {
+		@apply bg-violet-100 text-violet-800 dark:bg-violet-500/15 dark:text-violet-400;
+	}
+
+	/* Stat line under a driver name: "Total 9:30.40  Δ P1 +0:11.44" */
+	.stat {
+		@apply text-xs whitespace-nowrap text-surface-600 dark:text-surface-300;
+		font-variant-numeric: tabular-nums;
+	}
+	.stat-label {
+		@apply mr-1 text-[0.65rem] font-semibold tracking-wider text-surface-400 uppercase dark:text-surface-500;
+	}
+
+	/* Bordered square button with an icon */
+	.icon-btn {
+		@apply inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-lg text-surface-600 ring-1 ring-surface-200 transition-colors ring-inset dark:text-surface-300 dark:ring-white/12;
+		@apply not-disabled:hover:bg-surface-100 not-disabled:hover:text-surface-900 disabled:cursor-default disabled:opacity-35 dark:not-disabled:hover:bg-white/8 dark:not-disabled:hover:text-white;
+	}
+
+	/* Data tables */
+	.data-table {
+		@apply w-full text-sm;
+		font-variant-numeric: tabular-nums;
+	}
+	.data-table thead th {
+		@apply border-b border-surface-200 px-3 pb-2 text-left text-[0.68rem] font-semibold tracking-wider text-surface-500 uppercase dark:border-white/10 dark:text-surface-400;
+	}
+	.data-table :is(tbody, tfoot) td {
+		@apply border-b border-surface-100 px-3 py-2 text-surface-900 dark:border-white/5 dark:text-surface-100;
+	}
+	.data-table tbody tr:last-child td {
+		@apply border-b-0;
+	}
+	.data-table tbody tr:hover td {
+		@apply bg-surface-50 dark:bg-white/3;
+	}
+
+	/* A calculated or less important value in a data table */
+	.data-table tbody td.secondary {
+		@apply text-right text-surface-500 dark:text-surface-400;
+	}
+
+	/* A part of a panel, set off by a line below */
+	.panel-section {
+		@apply border-b border-surface-100 px-4 py-3 sm:px-6 dark:border-white/8;
+	}
+
+	/* The buttons at the bottom of a panel */
+	.panel-actions {
+		@apply mt-4 flex flex-wrap items-center gap-2 border-t border-surface-200 pt-4 dark:border-white/10;
+	}
+
+	/* The buttons at the bottom of a dialog */
+	.modal-actions {
+		@apply flex justify-end gap-2 border-t border-surface-200 pt-3 dark:border-white/10;
+	}
+
+	.link {
+		@apply font-medium text-primary-600 hover:underline dark:text-primary-500;
+	}
+
+	/* Explains something, or says that there is nothing */
+	.hint {
+		@apply text-sm text-surface-500 dark:text-surface-400;
+	}
+
+	/* What came out of an action */
+	.status-text {
+		@apply mt-2 text-sm font-medium text-green-600 dark:text-green-400;
+	}
+
+	/* Empty-state / hint text */
+	.empty {
+		@apply rounded-lg border border-dashed border-surface-200 px-4 py-8 text-center text-sm text-surface-500 dark:border-white/10 dark:text-surface-400;
+	}
+	.alert-error {
+		@apply rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700 dark:border-red-500/30 dark:bg-red-500/10 dark:text-red-300;
+	}
+}
+
+/* Status dot — drop-in replacement for heavy <Badge> in gate/driver status */
+.status-dot {
+	display: inline-block;
+	width: 0.5rem;
+	height: 0.5rem;
+	border-radius: 9999px;
+	background-color: var(--color-surface-400);
+	flex-shrink: 0;
+}
+.status-dot--ok {
+	background-color: var(--color-ok);
+	box-shadow: 0 0 0 2px color-mix(in srgb, var(--color-ok) 25%, transparent);
+}
+.status-dot--off {
+	background-color: var(--color-surface-400);
+}
+.status-dot--upcoming {
+	background-color: #eab308;
+	box-shadow: 0 0 0 2px color-mix(in srgb, #eab308 25%, transparent);
+}
+.status-dot--live {
+	background-color: var(--color-ok);
+	box-shadow: 0 0 0 3px color-mix(in srgb, var(--color-ok) 22%, transparent);
+	animation: status-pulse 1.6s ease-in-out infinite;
+}
+@keyframes status-pulse {
+	0%,
+	100% {
+		opacity: 1;
+		transform: scale(1);
+	}
+	50% {
+		opacity: 0.45;
+		transform: scale(0.8);
+	}
+}
+@media (prefers-reduced-motion: reduce) {
+	.status-dot--live {
+		animation: none;
+	}
+}
+
+/* Scrolling element without scrollbar; see `$lib/ui/edgeFade.ts` */
+.edge-fade {
+	--fade: 2rem;
+	--fade-start: 0px;
+	--fade-end: 0px;
+	scrollbar-width: none;
+	mask-image: linear-gradient(
+		var(--fade-direction),
+		transparent,
+		#000 var(--fade-start),
+		#000 calc(100% - var(--fade-end)),
+		transparent
+	);
+}
+.edge-fade::-webkit-scrollbar {
+	display: none;
+}
+.edge-fade--x {
+	--fade-direction: to right;
+}
+.edge-fade--y {
+	--fade-direction: to bottom;
+}
+.edge-fade[data-fade-start] {
+	--fade-start: var(--fade);
+}
+.edge-fade[data-fade-end] {
+	--fade-end: var(--fade);
+}

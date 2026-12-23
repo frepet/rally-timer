@@ -13,6 +13,8 @@ export type DisplayStageRow = {
 	position: number;
 	dnf: boolean;
 	synthetic: boolean;
+	/** Rating change from this stage; only set when ratings are applied. */
+	rating_delta?: number;
 };
 
 export type StageData = {
@@ -36,4 +38,7 @@ export type DisplayRallyRow = {
 	dnf_count: number;
 	/** First driver of a finished-stages group (gaps within a group are measured from it). */
 	group_leader: boolean;
+	/** Rating after the rally and the change over it; only set when ratings are applied. */
+	rating?: number;
+	rating_delta?: number;
 };

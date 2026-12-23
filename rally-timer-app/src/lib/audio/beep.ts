@@ -1,69 +1,52 @@
-// Browser-only. Never call at module init time — only from event handlers or onMount.
+// Browser-only. Never call at module init time, only from event handlers or onMount.
 
-let ctx: AudioContext | null = null;
+import type { Tone } from './tones';
 
-function getCtx(): AudioContext {
-	ctx ??= new AudioContext();
-	return ctx;
+/** Fading in and out avoids a click at either end of the tone. */
+const ATTACK_SEC = 0.005;
+const RELEASE_SEC = 0.03;
+
+let context: AudioContext | null = null;
+
+function getContext(): AudioContext {
+	context ??= new AudioContext();
+	return context;
 }
 
-export function playBeep(freq: number, durationSec: number, gain = 0.5): void {
-	const audioCtx = getCtx();
-	audioCtx.resume().then(() => {
-		const osc = audioCtx.createOscillator();
-		const gainNode = audioCtx.createGain();
-		osc.connect(gainNode);
-		gainNode.connect(audioCtx.destination);
-		osc.type = 'square';
-		osc.frequency.value = freq;
-		// 5ms attack, sustain at full gain, 30ms release to avoid click at cutoff
-		const t = audioCtx.currentTime;
-		const release = 0.03;
-		gainNode.gain.setValueAtTime(0, t);
-		gainNode.gain.linearRampToValueAtTime(gain, t + 0.005);
-		gainNode.gain.setValueAtTime(gain, t + durationSec - release);
-		gainNode.gain.linearRampToValueAtTime(0, t + durationSec);
-		osc.start(t);
-		osc.stop(t + durationSec);
-	});
-}
-
-// Call from a user-gesture handler before the first scheduled beep fires,
-// so the AudioContext is already running by then. Awaitable.
+/**
+ * Lets later tones play without a click. Call it from a user gesture, before
+ * the first tone is due.
+ */
 export function primeAudio(): Promise<void> {
-	return getCtx().resume();
+	return getContext().resume();
 }
 
-export function getAudioCurrentTime(): number {
-	return getCtx().currentTime;
+/** Plays a tone `delaySec` from now. Returns a function that cancels it. */
+export function scheduleTone({ frequency, durationSec, gain }: Tone, delaySec = 0): () => void {
+	const audio = getContext();
+	const start = audio.currentTime + delaySec;
+	const end = start + durationSec;
+
+	const oscillator = new OscillatorNode(audio, { type: 'square', frequency });
+	const volume = new GainNode(audio, { gain: 0 });
+	oscillator.connect(volume).connect(audio.destination);
+
+	volume.gain.setValueAtTime(0, start);
+	volume.gain.linearRampToValueAtTime(gain, start + ATTACK_SEC);
+	volume.gain.setValueAtTime(gain, end - RELEASE_SEC);
+	volume.gain.linearRampToValueAtTime(0, end);
+	oscillator.start(start);
+	oscillator.stop(end);
+	return () => oscillator.stop(0);
 }
 
-// Schedule a beep at an absolute AudioContext time. Returns the oscillator
-// so the caller can cancel it with osc.stop(0) before it plays.
-export function scheduleBeepAt(
-	audioTime: number,
-	freq: number,
-	durationSec: number,
-	gain = 0.5
-): OscillatorNode {
-	const audioCtx = getCtx();
-	const osc = audioCtx.createOscillator();
-	const gainNode = audioCtx.createGain();
-	osc.connect(gainNode);
-	gainNode.connect(audioCtx.destination);
-	osc.type = 'square';
-	osc.frequency.value = freq;
-	const release = 0.03;
-	gainNode.gain.setValueAtTime(0, audioTime);
-	gainNode.gain.linearRampToValueAtTime(gain, audioTime + 0.005);
-	gainNode.gain.setValueAtTime(gain, audioTime + durationSec - release);
-	gainNode.gain.linearRampToValueAtTime(0, audioTime + durationSec);
-	osc.start(audioTime);
-	osc.stop(audioTime + durationSec);
-	return osc;
+/** Plays a tone as soon as the browser allows it. */
+export async function playTone(tone: Tone): Promise<void> {
+	await primeAudio();
+	scheduleTone(tone);
 }
 
 export function closeAudio(): void {
-	ctx?.close();
-	ctx = null;
+	context?.close();
+	context = null;
 }

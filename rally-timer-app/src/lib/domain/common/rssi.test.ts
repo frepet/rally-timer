@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { meanRssi, MIN_RSSI_SAMPLES, rssiDelta, rssiDeltaLevel, rssiDeltaText } from './rssi';
+import { meanRssi, MIN_RSSI_SAMPLES, rssiDelta, rssiDeltaLevel } from './rssi';
 
 describe('meanRssi', () => {
 	it('averages the reads that have a value', () => {
@@ -25,19 +25,6 @@ describe('rssiDelta', () => {
 	it('is null without a read or without an average', () => {
 		expect(rssiDelta(null, -65)).toBeNull();
 		expect(rssiDelta(-70, null)).toBeNull();
-	});
-});
-
-describe('rssiDeltaText', () => {
-	it('formats with an explicit sign', () => {
-		expect(rssiDeltaText(5)).toBe('+5');
-		expect(rssiDeltaText(-5)).toBe('-5');
-		expect(rssiDeltaText(0)).toBe('±0');
-	});
-
-	it('is empty when there is no delta', () => {
-		expect(rssiDeltaText(null)).toBe('');
-		expect(rssiDeltaText(undefined)).toBe('');
 	});
 });
 

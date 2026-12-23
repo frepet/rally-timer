@@ -2,6 +2,16 @@ import { BASE_RATING } from '$lib/domain/ratings/elo';
 import { computeRallycrossRatings } from '$lib/domain/ratings/rallycrossRatings';
 
 import type { RxDisplay } from './display';
+import type { OverallResult } from './heat';
+
+/** Ratings from before the event, by driver uuid. Unrated drivers are left out. */
+export function ratingsBefore(results: OverallResult[]): Map<string, number> {
+	return new Map(
+		results.flatMap(({ driver_uuid, rating_before }) =>
+			driver_uuid && rating_before != null ? [[driver_uuid, rating_before] as const] : []
+		)
+	);
+}
 
 /**
  * Fills in rating changes: per heat for each entry and over the whole event for each
