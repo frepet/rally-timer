@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { TrashBinOutline } from 'flowbite-svelte-icons';
 
-	import { formatMs } from '$lib/domain/common/results';
+	import { formatMs } from '$lib/domain/common/duration';
 	import { rssiDeltaText } from '$lib/domain/common/rssi';
 	import type { TrainingLap } from '$lib/domain/training/training';
 	import { t } from '$lib/stores/locale.svelte';

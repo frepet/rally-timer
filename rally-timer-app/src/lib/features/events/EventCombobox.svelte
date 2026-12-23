@@ -2,12 +2,10 @@
 	import { tick } from 'svelte';
 	import { CheckOutline, ChevronDownOutline, SearchOutline } from 'flowbite-svelte-icons';
 
-	import {
-		type DisplayEvent,
-		eventTypeChipClass,
-		filterEvents
-	} from '$lib/domain/events/eventPresentation';
+	import { filterEvents } from '$lib/domain/events/eventList';
+	import type { AppEvent } from '$lib/domain/events/events';
 	import { getLocale, t } from '$lib/stores/locale.svelte';
+	import { eventTypeChipClass } from '$lib/ui/eventType';
 
 	let {
 		id,
@@ -19,7 +17,7 @@
 		prominent = false
 	}: {
 		id: string;
-		events: DisplayEvent[];
+		events: AppEvent[];
 		selectedId: number | null;
 		onselect: (id: number | null) => void;
 		automaticLabel?: string;
@@ -28,8 +26,7 @@
 	} = $props();
 
 	type Option =
-		| { kind: 'automatic'; id: null; label: string }
-		| { kind: 'event'; id: number; event: DisplayEvent };
+		{ kind: 'automatic'; id: null; label: string } | { kind: 'event'; id: number; event: AppEvent };
 
 	let root = $state<HTMLDivElement>();
 	let input = $state<HTMLInputElement>();
@@ -57,7 +54,7 @@
 	const listId = $derived(`${id}-options`);
 	const optionId = (option: Option) => `${id}-option-${option.id ?? 'automatic'}`;
 
-	function typeLabel(type: DisplayEvent['type']): string {
+	function typeLabel(type: AppEvent['type']): string {
 		return {
 			rally: t.navRally,
 			rallycross: t.navRallycross,

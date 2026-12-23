@@ -1,10 +1,5 @@
-import {
-	buildRelayRace,
-	type RelayPass,
-	type RelayRace,
-	type RelayRules,
-	type RelayTeamInput
-} from '$lib/domain/relay/relay';
+import { buildRelayRace } from '$lib/domain/relay/buildRace';
+import type { RelayPass, RelayRace, RelayRules, RelayTeamInput } from '$lib/domain/relay/race';
 import { sql as db } from '$lib/server/db';
 
 export type RelayConfig = {

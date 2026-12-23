@@ -1,6 +1,6 @@
 <script lang="ts">
-	import { formatDuration, formatMs } from '$lib/domain/common/results';
-	import type { RelayRace, RelayStanding } from '$lib/domain/relay/relay';
+	import { formatDuration, formatMs } from '$lib/domain/common/duration';
+	import type { RelayRace, RelayStanding } from '$lib/domain/relay/race';
 	import { t } from '$lib/stores/locale.svelte';
 
 	let { race, requiredLaps }: { race: RelayRace; requiredLaps: number } = $props();

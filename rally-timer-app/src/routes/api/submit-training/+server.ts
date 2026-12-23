@@ -1,6 +1,6 @@
 import { error, json, type RequestEvent } from '@sveltejs/kit';
 
-import { trainingSubmissionError } from '$lib/domain/events/events';
+import { trainingSubmissionError } from '$lib/domain/events/eventRules';
 import { buildTrainingLeaderboard } from '$lib/domain/training/training';
 import { throwIfNotAdmin } from '$lib/server/auth/keycloak';
 import { sql as db } from '$lib/server/db';

@@ -2,17 +2,16 @@
 	import { onDestroy, onMount } from 'svelte';
 	import { env } from '$env/dynamic/public';
 
+	import { eventApiUrl } from '$lib/api/eventUrl';
 	import { kcFetch } from '$lib/api/kcFetch';
 	import { startLiveRefresh } from '$lib/api/liveRefresh';
-	import { type DisplayEvent, eventApiUrl } from '$lib/domain/events/eventPresentation';
-	import { buildRallyRows, buildStageData } from '$lib/domain/rally/summary';
-	import type { HeatResult, OverallResult } from '$lib/domain/rallycross/rallycross';
-	import {
-		applyRxRatings,
-		buildRxDisplay,
-		rankHeatEntries
-	} from '$lib/domain/rallycross/rallycrossDisplay';
-	import type { RelayRace } from '$lib/domain/relay/relay';
+	import type { AppEvent } from '$lib/domain/events/events';
+	import { buildLiveStages } from '$lib/domain/rally/liveStages';
+	import { buildRallyRows } from '$lib/domain/rally/rallyRows';
+	import { applyRxRatings } from '$lib/domain/rallycross/displayRatings';
+	import type { HeatResult, OverallResult } from '$lib/domain/rallycross/heat';
+	import { buildRxDisplay, rankHeatEntries } from '$lib/domain/rallycross/liveDisplay';
+	import type { RelayRace } from '$lib/domain/relay/race';
 	import type { TrainingDriverResult } from '$lib/domain/training/training';
 	import RallyResults from '$lib/features/rally/RallyResults.svelte';
 	import RallycrossLeaderboard from '$lib/features/rallycross/RallycrossLeaderboard.svelte';
@@ -21,7 +20,7 @@
 	import { t } from '$lib/stores/locale.svelte';
 	import type { BundleResponse } from '$lib/types';
 
-	let { event }: { event: DisplayEvent } = $props();
+	let { event }: { event: AppEvent } = $props();
 	const activeView = $derived(event.type);
 	type RallycrossConfig = {
 		heats: { id: number; started_at: number | null; closed_at: number | null }[];
@@ -50,7 +49,7 @@
 	});
 
 	const stageData = $derived(
-		buildStageData(bundle.drivers, bundle.stages, bundle.start_events, bundle.finish_events)
+		buildLiveStages(bundle.drivers, bundle.stages, bundle.start_events, bundle.finish_events)
 	);
 	const rallyRows = $derived(buildRallyRows(stageData));
 
@@ -70,13 +69,7 @@
 			? {
 					number: rxLive.heat.number,
 					required_laps: rxLive.heat.required_laps,
-					entries: rankHeatEntries(
-						rxLive.results.map((r) => ({
-							result: r,
-							driver_name: r.driver_name,
-							class_name: r.class_name
-						}))
-					)
+					entries: rankHeatEntries(rxLive.results)
 				}
 			: null
 	);

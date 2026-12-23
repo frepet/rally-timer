@@ -1,6 +1,5 @@
 import { error, json, type RequestEvent } from '@sveltejs/kit';
 
-import { countStageEvents } from '$lib/domain/rally/stage';
 import { throwIfNotAdmin } from '$lib/server/auth/keycloak';
 import { sql as db } from '$lib/server/db';
 import { requireEvent, requireMutableEvent } from '$lib/server/events/eventContext';
@@ -22,7 +21,7 @@ export async function GET(event: RequestEvent): Promise<Response> {
 			id: r.id,
 			name: r.name,
 			is_closed: r.is_closed,
-			event_count: countStageEvents(Number(r.start_count), Number(r.finish_count))
+			event_count: Number(r.start_count) + Number(r.finish_count)
 		}))
 	);
 }

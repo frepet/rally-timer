@@ -10,23 +10,18 @@
 	} from 'flowbite-svelte-icons';
 	import { SvelteSet } from 'svelte/reactivity';
 
+	import { eventApiUrl } from '$lib/api/eventUrl';
 	import { kcFetch as authenticatedFetch } from '$lib/api/kcFetch';
 	import { startLiveRefresh } from '$lib/api/liveRefresh';
 	import { getAudioCurrentTime, primeAudio, scheduleBeepAt } from '$lib/audio/beep';
 	import { primeSpeech, speak } from '$lib/audio/speech';
-	import { formatMs } from '$lib/domain/common/results';
-	import {
-		eventApiUrl,
-		eventReadyToSubmit,
-		gateChoices,
-		participantIdsAfterToggle
-	} from '$lib/domain/events/eventPresentation';
-	import {
-		getHeatResults,
-		type HeatResult,
-		type OverallResult
-	} from '$lib/domain/rallycross/rallycross';
-	import { buildRxDisplay, newFinishers } from '$lib/domain/rallycross/rallycrossDisplay';
+	import { formatMs } from '$lib/domain/common/duration';
+	import { eventReadyToSubmit } from '$lib/domain/events/eventRules';
+	import { participantIdsAfterToggle } from '$lib/domain/events/participants';
+	import { gateChoices } from '$lib/domain/gates/gateChoices';
+	import type { HeatResult, OverallResult } from '$lib/domain/rallycross/heat';
+	import { getHeatResults, newFinishers } from '$lib/domain/rallycross/heatResults';
+	import { buildRxDisplay } from '$lib/domain/rallycross/liveDisplay';
 	import GateMoveDialog, { type GateMoveRequest } from '$lib/features/gates/GateMoveDialog.svelte';
 	import GateOptions from '$lib/features/gates/GateOptions.svelte';
 	import { auth } from '$lib/stores/auth.svelte';
@@ -257,7 +252,12 @@
 		await loadAllDrivers();
 	}
 
-	const canSubmit = $derived(eventReadyToSubmit(rx.heats, rx.gate_id !== null));
+	const canSubmit = $derived(
+		eventReadyToSubmit(
+			rx.heats.map((heat) => heat.closed_at !== null),
+			rx.gate_id !== null
+		)
+	);
 
 	async function openSubmitModal() {
 		const res = await kcFetch('/api/championship');

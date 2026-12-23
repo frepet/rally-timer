@@ -3,10 +3,11 @@
 	import { Badge, Button, Input, Modal, Select } from 'flowbite-svelte';
 	import { RefreshOutline } from 'flowbite-svelte-icons';
 
+	import { eventApiUrl } from '$lib/api/eventUrl';
 	import { kcFetch as authenticatedFetch } from '$lib/api/kcFetch';
 	import { startLiveRefresh } from '$lib/api/liveRefresh';
 	import { closeAudio, playBeep } from '$lib/audio/beep';
-	import { eventApiUrl, gateChoices } from '$lib/domain/events/eventPresentation';
+	import { gateChoices } from '$lib/domain/gates/gateChoices';
 	import type { TrainingDriverResult } from '$lib/domain/training/training';
 	import GateMoveDialog, { type GateMoveRequest } from '$lib/features/gates/GateMoveDialog.svelte';
 	import GateOptions from '$lib/features/gates/GateOptions.svelte';

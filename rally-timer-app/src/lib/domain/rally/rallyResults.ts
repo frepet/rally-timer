@@ -1,3 +1,5 @@
+import { sum } from '$lib/domain/common/stats';
+
 export type RallyStageRow = {
 	rally_id: string;
 	rally_name: string;
@@ -28,7 +30,7 @@ type Rankable = Pick<RallyDriverResult, 'finished_stages' | 'total_ms' | 'driver
 /**
  * Canonical ranking comparator for rally results.
  * DNF status is NOT a sort key: a DNF stage already carries a penalty time
- * (slowest in class + 30s) inside total_ms, so DNF drivers compete on time.
+ * (see `dnfPenalties.ts`) inside total_ms, so DNF drivers compete on time.
  * More finished stages rank higher (progress order for live rallies; once all
  * stages are closed everyone has a time in every stage, so this key ties out);
  * ties broken by total_ms asc, then name asc, then driver_uuid so equal names
@@ -44,31 +46,22 @@ export function compareRallyDrivers(a: Rankable, b: Rankable): number {
 
 /**
  * Aggregate raw per-stage rows into one entry per (rally_id, class_id, driver_uuid).
- * Replaces SQL-level GROUP BY / SUM / COUNT aggregation.
  */
 export function aggregateRallyResults(rows: RallyStageRow[]): RallyDriverResult[] {
-	const map = new Map<string, RallyDriverResult>();
-	for (const row of rows) {
-		const key = `${row.rally_id}:${row.class_id}:${row.driver_uuid}`;
-		if (!map.has(key)) {
-			map.set(key, {
-				rally_id: row.rally_id,
-				rally_name: row.rally_name,
-				driver_uuid: row.driver_uuid,
-				driver_name: row.driver_name,
-				class_id: row.class_id,
-				class_name: row.class_name,
-				finished_stages: 0,
-				total_ms: 0,
-				is_dnf: false
-			});
-		}
-		const entry = map.get(key)!;
-		if (row.elapsed_ms !== null) {
-			entry.finished_stages++;
-			entry.total_ms += row.elapsed_ms;
-		}
-		if (row.dnf) entry.is_dnf = true;
-	}
-	return [...map.values()];
+	const byDriver = Map.groupBy(rows, (row) => `${row.rally_id}:${row.class_id}:${row.driver_uuid}`);
+	return [...byDriver.values()].map((stageRows) => {
+		const [first] = stageRows;
+		const times = stageRows.flatMap((row) => (row.elapsed_ms === null ? [] : [row.elapsed_ms]));
+		return {
+			rally_id: first.rally_id,
+			rally_name: first.rally_name,
+			driver_uuid: first.driver_uuid,
+			driver_name: first.driver_name,
+			class_id: first.class_id,
+			class_name: first.class_name,
+			finished_stages: times.length,
+			total_ms: sum(times),
+			is_dnf: stageRows.some((row) => row.dnf)
+		};
+	});
 }

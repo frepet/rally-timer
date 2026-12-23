@@ -1,34 +1,47 @@
-import type { StageTimeResult } from './rallySubmission';
+import { MINUTE_MS, SECOND_MS } from '$lib/domain/common/duration';
 
-export const DNF_PENALTY_MS = 30_000;
-export const DNF_FALLBACK_MS = 600_000; // used when no finisher exists in the class
-
-export type StageTimeResultWithDnf = Omit<StageTimeResult, 'elapsed_ms'> & {
-	elapsed_ms: number;
-	dnf: boolean;
-};
+/** Added to the slowest time in the class to get a DNF driver's stage time. */
+export const DNF_PENALTY_MS = 30 * SECOND_MS;
+/** DNF stage time when nobody in the class finished. */
+export const DNF_FALLBACK_MS = 10 * MINUTE_MS;
 
 export function dnfPenaltyMs(slowestInClassMs: number | undefined): number {
 	return slowestInClassMs !== undefined ? slowestInClassMs + DNF_PENALTY_MS : DNF_FALLBACK_MS;
 }
 
-export function applyDnfPenalties(results: StageTimeResult[]): StageTimeResultWithDnf[] {
-	// Find slowest finisher elapsed_ms per (stage_name, class_id)
-	const slowest = new Map<string, number>();
-	for (const r of results) {
-		if (r.elapsed_ms === null) continue;
-		const key = `${r.stage_name}:${r.class_id}`;
-		const current = slowest.get(key);
-		if (current === undefined || r.elapsed_ms > current) {
-			slowest.set(key, r.elapsed_ms);
+export type StageStarter = { driver_id: number; class_id: number; tag: string; ts_ms: number };
+export type RealFinish = { tag: string; timestamp: number };
+export type DnfPlaceholder = { driver_id: number; tag: string; timestamp: number };
+
+/**
+ * The placeholder finish of every starter without a real one: their latest
+ * start plus the class's DNF time. `starts` may hold several per driver.
+ */
+export function dnfPlaceholders(starts: StageStarter[], finishes: RealFinish[]): DnfPlaceholder[] {
+	const latestStarts = [...Map.groupBy(starts, (start) => start.driver_id).values()].map((own) =>
+		own.reduce((latest, start) => (start.ts_ms > latest.ts_ms ? start : latest))
+	);
+
+	const slowestByClass = new Map<number, number>();
+	const unfinished: StageStarter[] = [];
+	for (const start of latestStarts) {
+		const finishTimes = finishes
+			.filter((finish) => finish.tag === start.tag && finish.timestamp >= start.ts_ms)
+			.map((finish) => finish.timestamp);
+		if (finishTimes.length === 0) {
+			unfinished.push(start);
+			continue;
 		}
+		const elapsedMs = Math.min(...finishTimes) - start.ts_ms;
+		slowestByClass.set(
+			start.class_id,
+			Math.max(elapsedMs, slowestByClass.get(start.class_id) ?? elapsedMs)
+		);
 	}
 
-	return results.map((r) => {
-		if (r.elapsed_ms !== null) {
-			return { ...r, elapsed_ms: r.elapsed_ms, dnf: false };
-		}
-		const key = `${r.stage_name}:${r.class_id}`;
-		return { ...r, elapsed_ms: dnfPenaltyMs(slowest.get(key)), dnf: true };
-	});
+	return unfinished.map(({ driver_id, class_id, tag, ts_ms }) => ({
+		driver_id,
+		tag,
+		timestamp: ts_ms + dnfPenaltyMs(slowestByClass.get(class_id))
+	}));
 }

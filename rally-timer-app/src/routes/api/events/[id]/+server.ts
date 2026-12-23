@@ -1,7 +1,7 @@
 import { error, json, type RequestEvent } from '@sveltejs/kit';
 import { z } from 'zod';
 
-import { eventDeleteError, eventLockError } from '$lib/domain/events/events';
+import { eventDeleteError, eventLockError } from '$lib/domain/events/eventRules';
 import { throwIfNotAdmin } from '$lib/server/auth/keycloak';
 import { sql, type Sql } from '$lib/server/db';
 import { getEvent } from '$lib/server/events/eventContext';

@@ -1,8 +1,5 @@
-import {
-	buildHeatLeaderboard,
-	type HeatEntry,
-	type HeatResult
-} from '$lib/domain/rallycross/rallycross';
+import type { HeatEntry, HeatResult } from '$lib/domain/rallycross/heat';
+import { buildHeatLeaderboard } from '$lib/domain/rallycross/heatResults';
 import { sql as db } from '$lib/server/db';
 
 type HeatRow = {

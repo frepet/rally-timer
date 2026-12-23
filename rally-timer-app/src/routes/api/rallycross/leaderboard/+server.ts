@@ -1,6 +1,6 @@
 import { json, type RequestEvent } from '@sveltejs/kit';
 
-import { buildOverallLeaderboard } from '$lib/domain/rallycross/rallycross';
+import { buildOverallLeaderboard } from '$lib/domain/rallycross/overallLeaderboard';
 import { sql } from '$lib/server/db';
 import { requireEvent } from '$lib/server/events/eventContext';
 import { fetchClosedHeatResults } from '$lib/server/rallycross/rallycrossData';

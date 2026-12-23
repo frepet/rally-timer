@@ -22,14 +22,10 @@ export function buildStartSchedule(
 	gapMs: number,
 	wholeClass: boolean
 ): ScheduledStart[] {
-	const result: ScheduledStart[] = [];
 	let slot = 0;
-	for (let i = 0; i < order.length; i++) {
-		if (i > 0) {
-			const sameSlot = wholeClass && order[i].class_id === order[i - 1].class_id;
-			if (!sameSlot) slot++;
-		}
-		result.push({ driver_id: order[i].id, ts_ms: startAtMs + slot * gapMs });
-	}
-	return result;
+	return order.map((entry, i) => {
+		const sharesSlot = wholeClass && entry.class_id === order[i - 1]?.class_id;
+		if (i > 0 && !sharesSlot) slot++;
+		return { driver_id: entry.id, ts_ms: startAtMs + slot * gapMs };
+	});
 }

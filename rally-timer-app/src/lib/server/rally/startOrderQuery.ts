@@ -1,4 +1,4 @@
-import { buildStageTimes } from '$lib/domain/rally/rallySubmission';
+import { buildStageTimes } from '$lib/domain/rally/stageTimes';
 import {
 	computeStartOrder,
 	type StartOrderDriver,

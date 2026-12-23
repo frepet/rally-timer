@@ -1,8 +1,8 @@
 import { error, json, type RequestEvent } from '@sveltejs/kit';
 
-import { eventSubmissionError } from '$lib/domain/events/events';
-import { buildRallycrossSubmission } from '$lib/domain/rallycross/rallycross';
-import { computeRallycrossRatings } from '$lib/domain/ratings/ratings';
+import { eventSubmissionError } from '$lib/domain/events/eventRules';
+import { buildRallycrossSubmission } from '$lib/domain/rallycross/submission';
+import { computeRallycrossRatings } from '$lib/domain/ratings/rallycrossRatings';
 import { throwIfNotAdmin } from '$lib/server/auth/keycloak';
 import { sql as db } from '$lib/server/db';
 import { requireMutableEvent } from '$lib/server/events/eventContext';

@@ -24,3 +24,13 @@ export function rankTimes(times: number[]): RankedEntry[] {
 		return entry;
 	});
 }
+
+type RankableRow = { position: number; delta_p1: number | null; delta_prev: number | null };
+
+/** Writes position and deltas onto rows that are already sorted by `getTime`, ascending. */
+export function assignPositionsAndDeltas<T extends RankableRow>(
+	rows: T[],
+	getTime: (row: T) => number
+): void {
+	rankTimes(rows.map(getTime)).forEach((entry, i) => Object.assign(rows[i], entry));
+}

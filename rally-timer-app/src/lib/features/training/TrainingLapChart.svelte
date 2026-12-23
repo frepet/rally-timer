@@ -3,12 +3,10 @@
 	import { Button, Input, Toggle } from 'flowbite-svelte';
 	import type { ECharts, EChartsCoreOption } from 'echarts/core';
 
-	import { formatMs } from '$lib/domain/common/results';
+	import { formatMs } from '$lib/domain/common/duration';
+	import { buildTrackDevelopment } from '$lib/domain/training/trackDevelopment';
 	import type { TrainingDriverResult } from '$lib/domain/training/training';
-	import {
-		buildTrackDevelopment,
-		buildTrainingChartSeries
-	} from '$lib/domain/training/trainingChart';
+	import { buildTrainingChartSeries } from '$lib/domain/training/trainingChart';
 	import { getLocale, t } from '$lib/stores/locale.svelte';
 
 	type TimeRange = { min: number; max: number };
@@ -29,7 +27,9 @@
 		buildTrainingChartSeries(drivers, filterEnabled ? Math.max(0, slowerPercent || 0) : null)
 	);
 	const visibleSeries = $derived(series.filter((entry) => isVisible(entry.driver_id)));
-	const trackDevelopment = $derived(buildTrackDevelopment(series));
+	const trackDevelopment = $derived(
+		buildTrackDevelopment(series.flatMap((entry) => entry.all_points))
+	);
 	const trackDevelopmentRows = $derived.by(() => {
 		const startTimestamp = trackDevelopment.at(0)?.start_timestamp;
 		const endTimestamp = trackDevelopment.at(-1)?.end_timestamp;
@@ -37,7 +37,7 @@
 		return series.map((entry) => ({
 			driver_id: entry.driver_id,
 			driver_name: entry.driver_name,
-			intervals: buildTrackDevelopment([entry], { startTimestamp, endTimestamp })
+			intervals: buildTrackDevelopment(entry.all_points, { startTimestamp, endTimestamp })
 		}));
 	});
 	const points = $derived(visibleSeries.flatMap((entry) => entry.points));

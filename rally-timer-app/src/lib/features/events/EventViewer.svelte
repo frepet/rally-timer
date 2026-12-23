@@ -5,11 +5,8 @@
 
 	import { kcFetch } from '$lib/api/kcFetch';
 	import { startLiveRefresh } from '$lib/api/liveRefresh';
-	import {
-		chooseHomepageEvent,
-		type DisplayEvent,
-		sortEvents
-	} from '$lib/domain/events/eventPresentation';
+	import { selectHomepageEvent, sortEvents } from '$lib/domain/events/eventList';
+	import type { AppEvent } from '$lib/domain/events/events';
 	import { auth } from '$lib/stores/auth.svelte';
 	import { t } from '$lib/stores/locale.svelte';
 
@@ -17,7 +14,7 @@
 	import EventResults from './EventResults.svelte';
 
 	let { eventId = null }: { eventId?: number | null } = $props();
-	let events = $state<DisplayEvent[]>([]);
+	let events = $state<AppEvent[]>([]);
 	let pinnedId = $state<number | null>(null);
 	let loaded = $state(false);
 	let error = $state('');
@@ -25,7 +22,7 @@
 	const ordered = $derived(sortEvents(events));
 	const event = $derived(
 		eventId === null
-			? chooseHomepageEvent(events, pinnedId)
+			? selectHomepageEvent(events, pinnedId)
 			: (events.find((e) => e.id === eventId) ?? null)
 	);
 	async function load() {

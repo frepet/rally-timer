@@ -1,0 +1,128 @@
+import { positionToPoints } from '$lib/domain/common/scoring';
+import { minOrNull, roundedMedian, sum } from '$lib/domain/common/stats';
+
+import type { RxDisplay, RxHeatEntryDisplay } from './display';
+import { addBestTotalGaps, gapsToDriverAhead } from './gaps';
+import { timedLaps } from './laps';
+import { compareBestTotals } from './overallLeaderboard';
+import { parseHeatStageName } from './submission';
+
+/** A stored heat result. Rows from older submissions lack the optional fields. */
+export type SubmittedHeatRow = {
+	stage_name: string;
+	driver_uuid?: string;
+	heat_position?: number | null;
+	driver_name: string;
+	class_name: string;
+	elapsed_ms: number | null;
+	best_lap_ms: number | null;
+	dnf: boolean;
+	lap_times_ms?: number[] | null;
+};
+
+/** Heat order: the stored position, or for older rows finishers by time and then DNFs. */
+function compareSubmittedRows(a: SubmittedHeatRow, b: SubmittedHeatRow): number {
+	if (a.heat_position != null && b.heat_position != null) return a.heat_position - b.heat_position;
+	if (a.dnf !== b.dnf) return a.dnf ? 1 : -1;
+	const byTime = a.dnf ? 0 : (a.elapsed_ms ?? 0) - (b.elapsed_ms ?? 0);
+	return byTime || a.driver_name.localeCompare(b.driver_name);
+}
+
+type RankedEntry = {
+	row: SubmittedHeatRow;
+	points: number;
+	finished: boolean;
+	display: RxHeatEntryDisplay;
+};
+
+function rankSubmittedHeat(rows: SubmittedHeatRow[]): RankedEntry[] {
+	const sorted = [...rows].sort(compareSubmittedRows);
+	const winnerLaps = Math.max(0, ...sorted.map((row) => row.lap_times_ms?.length ?? 0));
+	const isFinished = (row: SubmittedHeatRow): boolean => !row.dnf && row.elapsed_ms !== null;
+	const gaps = gapsToDriverAhead(
+		sorted.map((row) =>
+			row.lap_times_ms == null
+				? null
+				: {
+						finished: isFinished(row),
+						lap_count: row.lap_times_ms.length,
+						ms: isFinished(row) ? row.elapsed_ms : sum(row.lap_times_ms)
+					}
+		)
+	);
+	return sorted.map((row, i) => {
+		const finished = isFinished(row);
+		const lapCount = row.lap_times_ms?.length ?? null;
+		return {
+			row,
+			finished,
+			points: row.dnf ? 0 : positionToPoints(i + 1, sorted.length),
+			display: {
+				driver_uuid: row.driver_uuid ?? null,
+				driver_name: row.driver_name,
+				class_name: row.class_name,
+				position: i + 1,
+				dnf: row.dnf,
+				total_ms: row.elapsed_ms,
+				best_lap_ms: row.best_lap_ms,
+				lap_count: lapCount,
+				laps_down: finished && lapCount !== null ? winnerLaps - lapCount : null,
+				median_lap_ms: roundedMedian(timedLaps(row.lap_times_ms ?? [])),
+				delta_ms: gaps[i],
+				rating_delta: null
+			}
+		};
+	});
+}
+
+/** One driver's standing over all their heats, given in display order. */
+function submittedStanding(entries: RankedEntry[]) {
+	const latest = entries[entries.length - 1];
+	const [best] = entries
+		.map(({ row, display }) => ({
+			best_total_ms: row.dnf ? null : row.elapsed_ms,
+			best_total_laps: display.lap_count,
+			best_total_full_distance: !display.laps_down
+		}))
+		.filter((total) => total.best_total_ms !== null)
+		.sort(compareBestTotals);
+	return {
+		driver_uuid: entries.findLast(({ row }) => row.driver_uuid)?.row.driver_uuid ?? null,
+		driver_name: latest.row.driver_name,
+		class_name: latest.row.class_name,
+		total_points: sum(entries.map((entry) => entry.points)),
+		best_total_ms: best?.best_total_ms ?? null,
+		best_total_laps: best?.best_total_laps ?? null,
+		best_total_full_distance: best?.best_total_full_distance ?? false,
+		best_lap_ms: minOrNull(entries.flatMap(({ row }) => row.best_lap_ms ?? [])),
+		median_lap_ms: roundedMedian(entries.flatMap(({ row }) => timedLaps(row.lap_times_ms ?? []))),
+		finished: entries.some((entry) => entry.finished),
+		rating: null,
+		rating_delta: null
+	};
+}
+
+/** Result page content of a submitted event, latest heat first. */
+export function buildRxDisplayFromSubmission(results: SubmittedHeatRow[]): RxDisplay {
+	const byHeat = Map.groupBy(results, (row) => parseHeatStageName(row.stage_name));
+	const heats = [...byHeat]
+		.flatMap(([number, rows]) =>
+			number === null ? [] : [{ number, entries: rankSubmittedHeat(rows) }]
+		)
+		.sort((a, b) => b.number - a.number);
+
+	const byDriver = Map.groupBy(
+		heats.flatMap((heat) => heat.entries),
+		(entry) => entry.row.driver_name
+	);
+	const standings = addBestTotalGaps([...byDriver.values()].map(submittedStanding)).sort(
+		(a, b) => b.total_points - a.total_points
+	);
+	return {
+		standings,
+		heats: heats.map(({ number, entries }) => ({
+			number,
+			entries: entries.map((entry) => entry.display)
+		}))
+	};
+}

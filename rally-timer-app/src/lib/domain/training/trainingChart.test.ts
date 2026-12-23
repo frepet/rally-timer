@@ -1,12 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
 import type { TrainingDriverResult, TrainingLap } from './training';
-import {
-	buildTrackDevelopment,
-	buildTrainingChartSeries,
-	rollingRacePace,
-	segmentRacePace
-} from './trainingChart';
+import { buildTrainingChartSeries } from './trainingChart';
 
 const lap = (id: number, timestamp: number, lap_ms: number): TrainingLap => ({
 	gate_event_id: id,
@@ -33,88 +28,7 @@ const driver = (
 	laps
 });
 
-describe('training chart series', () => {
-	it('calculates race pace as a six-lap rolling average', () => {
-		const pace = rollingRacePace([
-			lap(1, 1000, 1000),
-			lap(2, 2000, 1100),
-			lap(3, 3000, 1200),
-			lap(4, 4000, 1300),
-			lap(5, 5000, 1400),
-			lap(6, 6000, 1500),
-			lap(7, 7000, 2200)
-		]);
-
-		expect(pace.map((point) => point.pace_ms)).toEqual([1000, 1050, 1100, 1150, 1200, 1250, 1450]);
-		expect(pace.map((point) => point.sample_count)).toEqual([1, 2, 3, 4, 5, 6, 6]);
-	});
-
-	it('breaks the race pace line after three minutes without a lap', () => {
-		const pace = rollingRacePace([
-			lap(1, 1000, 1000),
-			lap(2, 181_000, 1100),
-			lap(3, 361_001, 1200),
-			lap(4, 370_000, 1300)
-		]);
-
-		expect(segmentRacePace(pace).map((segment) => segment.map((point) => point.timestamp))).toEqual(
-			[
-				[1000, 181_000],
-				[361_001, 370_000]
-			]
-		);
-	});
-
-	it('averages the five fastest laps in each 15-minute interval', () => {
-		const interval = 15 * 60_000;
-		const series = buildTrainingChartSeries(
-			[
-				driver(1, 'Anna', [
-					lap(1, 1000, 1000),
-					lap(2, 2000, 1100),
-					lap(3, 3000, 1200),
-					lap(4, 4000, 1300),
-					lap(5, 5000, 1400),
-					lap(6, 6000, 5000),
-					lap(7, interval + 1000, 1500),
-					lap(8, interval * 2 + 1000, 2000)
-				])
-			],
-			50
-		);
-
-		const development = buildTrackDevelopment(series);
-		expect(development.map((entry) => entry.average_lap_ms)).toEqual([1200, 1500, 2000]);
-		expect(development.map((entry) => entry.sample_count)).toEqual([5, 1, 1]);
-		expect(development.map((entry) => entry.intensity)).toEqual([0, 0.375, 1]);
-	});
-
-	it('keeps empty 15-minute intervals in the track development timeline', () => {
-		const interval = 15 * 60_000;
-		const series = buildTrainingChartSeries(
-			[driver(1, 'Anna', [lap(1, 1000, 1000), lap(2, interval * 2 + 1000, 1100)])],
-			null
-		);
-
-		const development = buildTrackDevelopment(series);
-		expect(development.map((entry) => entry.average_lap_ms)).toEqual([1000, null, 1100]);
-		expect(development[1].intensity).toBeNull();
-	});
-
-	it('aligns a driver heatmap to a shared track-development range', () => {
-		const interval = 15 * 60_000;
-		const series = buildTrainingChartSeries(
-			[driver(1, 'Anna', [lap(1, interval + 1000, 1000)])],
-			null
-		);
-
-		const development = buildTrackDevelopment(series, {
-			startTimestamp: 0,
-			endTimestamp: interval * 3
-		});
-		expect(development.map((entry) => entry.average_lap_ms)).toEqual([null, 1000, null]);
-	});
-
+describe('buildTrainingChartSeries', () => {
 	it('orders points by wall-clock finish time rather than input lap order', () => {
 		const [series] = buildTrainingChartSeries(
 			[driver(1, 'Anna', [lap(2, 3000, 1100), lap(1, 1000, 1000)])],

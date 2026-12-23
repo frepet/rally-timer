@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { rankTimes } from './ranking';
+import { assignPositionsAndDeltas, rankTimes } from './ranking';
 
 describe('rankTimes', () => {
 	it('returns empty array for no entries', () => {
@@ -43,5 +43,22 @@ describe('rankTimes', () => {
 		const result = rankTimes([423000, 440000]);
 		expect(result[0]).toEqual({ position: 1, delta_p1: 0, delta_prev: null });
 		expect(result[1]).toEqual({ position: 2, delta_p1: 17000, delta_prev: 17000 });
+	});
+});
+describe('assignPositionsAndDeltas', () => {
+	it('assigns 1-based positions and deltas to pre-sorted rows', () => {
+		const rows = [
+			{ position: 0, delta_p1: null as number | null, delta_prev: null as number | null, t: 1000 },
+			{ position: 0, delta_p1: null as number | null, delta_prev: null as number | null, t: 1500 },
+			{ position: 0, delta_p1: null as number | null, delta_prev: null as number | null, t: 2200 }
+		];
+		assignPositionsAndDeltas(rows, (r) => r.t);
+		expect(rows.map((r) => r.position)).toEqual([1, 2, 3]);
+		expect(rows.map((r) => r.delta_p1)).toEqual([0, 500, 1200]);
+		expect(rows.map((r) => r.delta_prev)).toEqual([null, 500, 700]);
+	});
+
+	it('is a no-op on an empty list', () => {
+		expect(() => assignPositionsAndDeltas([], () => 0)).not.toThrow();
 	});
 });

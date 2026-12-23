@@ -1,10 +1,10 @@
 <script lang="ts">
-	import { formatMs } from '$lib/domain/common/results';
+	import { formatMs } from '$lib/domain/common/duration';
 	import type {
 		RxHeatDisplay,
 		RxHeatEntryDisplay,
 		RxStandingDisplay
-	} from '$lib/domain/rallycross/rallycrossDisplay';
+	} from '$lib/domain/rallycross/display';
 	import { t } from '$lib/stores/locale.svelte';
 	import { classChipClass } from '$lib/ui/classColor';
 

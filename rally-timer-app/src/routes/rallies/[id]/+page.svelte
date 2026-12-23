@@ -5,14 +5,12 @@
 	import { EditOutline } from 'flowbite-svelte-icons';
 
 	import { kcFetch } from '$lib/api/kcFetch';
-	import { buildStageData } from '$lib/domain/rally/submittedRally';
-	import { buildRallyRows } from '$lib/domain/rally/summary';
-	import {
-		applyRxRatings,
-		buildRxDisplayFromSubmission,
-		isRallycrossSubmission
-	} from '$lib/domain/rallycross/rallycrossDisplay';
-	import { computeRallyRatings } from '$lib/domain/ratings/ratings';
+	import { buildRallyRows } from '$lib/domain/rally/rallyRows';
+	import { buildSubmittedStages } from '$lib/domain/rally/submittedStages';
+	import { applyRxRatings } from '$lib/domain/rallycross/displayRatings';
+	import { isRallycrossSubmission } from '$lib/domain/rallycross/submission';
+	import { buildRxDisplayFromSubmission } from '$lib/domain/rallycross/submittedDisplay';
+	import { computeRallyRatings } from '$lib/domain/ratings/rallyRatings';
 	import type { TrainingDriverResult } from '$lib/domain/training/training';
 	import RallyResults from '$lib/features/rally/RallyResults.svelte';
 	import RallycrossLeaderboard from '$lib/features/rallycross/RallycrossLeaderboard.svelte';
@@ -54,7 +52,7 @@
 	let { data }: { data: RallyDetail } = $props();
 
 	const isRx = $derived(isRallycrossSubmission(data.results));
-	const stages = $derived(isRx ? [] : buildStageData(data.results));
+	const stages = $derived(isRx ? [] : buildSubmittedStages(data.results));
 	const rallyRows = $derived(isRx ? [] : buildRallyRows(stages));
 	const initialRatings = $derived(
 		new Map((data.driver_ratings ?? []).map((r) => [r.driver_uuid, r.rating_before]))

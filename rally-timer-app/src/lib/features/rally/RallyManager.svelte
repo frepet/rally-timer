@@ -10,14 +10,12 @@
 	} from 'flowbite-svelte-icons';
 	import { SvelteSet } from 'svelte/reactivity';
 
+	import { eventApiUrl } from '$lib/api/eventUrl';
 	import { kcFetch as authenticatedFetch } from '$lib/api/kcFetch';
-	import { formatMs } from '$lib/domain/common/results';
-	import {
-		eventApiUrl,
-		eventReadyToSubmit,
-		gateChoices,
-		participantIdsAfterToggle
-	} from '$lib/domain/events/eventPresentation';
+	import { formatMs } from '$lib/domain/common/duration';
+	import { eventReadyToSubmit } from '$lib/domain/events/eventRules';
+	import { participantIdsAfterToggle } from '$lib/domain/events/participants';
+	import { gateChoices } from '$lib/domain/gates/gateChoices';
 	import GateMoveDialog, { type GateMoveRequest } from '$lib/features/gates/GateMoveDialog.svelte';
 	import GateOptions from '$lib/features/gates/GateOptions.svelte';
 	import { auth } from '$lib/stores/auth.svelte';
@@ -336,7 +334,7 @@
 
 	const canSubmit = $derived(
 		eventReadyToSubmit(
-			stages,
+			stages.map((stage) => stage.is_closed),
 			gates.some((g) => g.assigned_event_id === eventId)
 		)
 	);

@@ -4,17 +4,15 @@
 	import { goto } from '$app/navigation';
 
 	import { kcFetch } from '$lib/api/kcFetch';
-	import {
-		type DisplayEvent,
-		eventTypeChipClass,
-		sortEvents
-	} from '$lib/domain/events/eventPresentation';
+	import { sortEvents } from '$lib/domain/events/eventList';
+	import type { AppEvent } from '$lib/domain/events/events';
 	import { auth } from '$lib/stores/auth.svelte';
 	import { t } from '$lib/stores/locale.svelte';
+	import { eventTypeChipClass } from '$lib/ui/eventType';
 
-	let events = $state<DisplayEvent[]>([]);
+	let events = $state<AppEvent[]>([]);
 	let name = $state('');
-	let type = $state<DisplayEvent['type']>('rally');
+	let type = $state<AppEvent['type']>('rally');
 	let error = $state('');
 	let saving = $state(false);
 	const ordered = $derived(sortEvents(events));

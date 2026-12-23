@@ -1,6 +1,7 @@
 import { error, json, type RequestEvent } from '@sveltejs/kit';
 
-import { buildHeatLeaderboard, type HeatEntry } from '$lib/domain/rallycross/rallycross';
+import type { HeatEntry } from '$lib/domain/rallycross/heat';
+import { buildHeatLeaderboard } from '$lib/domain/rallycross/heatResults';
 import { throwIfNotAdmin } from '$lib/server/auth/keycloak';
 import { sql as db } from '$lib/server/db';
 import { requireHeatEvent } from '$lib/server/events/eventContext';

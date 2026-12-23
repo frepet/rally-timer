@@ -1,6 +1,6 @@
-// Calendar helpers for the Christmas theme. All dates are local calendar days.
+import { DAY_MS } from '$lib/domain/common/duration';
 
-const DAY_MS = 86_400_000;
+// Calendar helpers for the Christmas theme. All dates are local calendar days.
 
 function dayNumber(year: number, month: number, day: number): number {
 	return Math.round(Date.UTC(year, month, day) / DAY_MS);

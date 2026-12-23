@@ -2,9 +2,10 @@
 	import { untrack } from 'svelte';
 	import { Tooltip } from 'flowbite-svelte';
 
-	import { type DisplayRallyRow, formatMs, type StageData } from '$lib/domain/common/results';
+	import { formatMs } from '$lib/domain/common/duration';
+	import type { DisplayRallyRow, StageData } from '$lib/domain/rally/display';
 	import { DNF_PENALTY_MS } from '$lib/domain/rally/dnfPenalties';
-	import type { RallyRatings } from '$lib/domain/ratings/ratings';
+	import type { RallyRatings } from '$lib/domain/ratings/rallyRatings';
 	import { t } from '$lib/stores/locale.svelte';
 	import { classChipClass } from '$lib/ui/classColor';
 

@@ -2,20 +2,16 @@
 	import { Badge, Button, Input, Modal, Select, Toggle } from 'flowbite-svelte';
 	import { PlayOutline, RefreshOutline, StopOutline, TrashBinOutline } from 'flowbite-svelte-icons';
 
+	import { eventApiUrl } from '$lib/api/eventUrl';
 	import { kcFetch as authenticatedFetch } from '$lib/api/kcFetch';
 	import { startLiveRefresh } from '$lib/api/liveRefresh';
 	import { getAudioCurrentTime, primeAudio, scheduleBeepAt } from '$lib/audio/beep';
-	import {
-		eventApiUrl,
-		gateChoices,
-		participantIdsAfterToggle
-	} from '$lib/domain/events/eventPresentation';
-	import {
-		pickTeamColor,
-		type RelayRace,
-		relayStartBlocker,
-		unassignedDrivers
-	} from '$lib/domain/relay/relay';
+	import { participantIdsAfterToggle } from '$lib/domain/events/participants';
+	import { gateChoices } from '$lib/domain/gates/gateChoices';
+	import { relayStartBlocker } from '$lib/domain/relay/adminRules';
+	import type { RelayRace } from '$lib/domain/relay/race';
+	import { pickTeamColor } from '$lib/domain/relay/teamColors';
+	import { unassignedDrivers } from '$lib/domain/relay/unassignedDrivers';
 	import GateMoveDialog, { type GateMoveRequest } from '$lib/features/gates/GateMoveDialog.svelte';
 	import GateOptions from '$lib/features/gates/GateOptions.svelte';
 	import { t } from '$lib/stores/locale.svelte';

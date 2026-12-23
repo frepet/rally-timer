@@ -1,3 +1,5 @@
+import { sum } from '$lib/domain/common/stats';
+
 export type RankedDriverRally = {
 	rally_id: string;
 	rally_name: string;
@@ -26,59 +28,41 @@ export type DriverStanding = {
 	rally_points: RallyPointsEntry[];
 };
 
+/** Championship standings, by class and then points. */
 export function calculateStandings(
 	ranked: RankedDriverRally[],
 	getPoints: (position: number, totalDrivers: number) => number
 ): DriverStanding[] {
-	const starterCounts = new Map<string, number>();
-	for (const row of ranked) {
-		const key = `${row.rally_id}:${row.class_id}`;
-		starterCounts.set(key, (starterCounts.get(key) ?? 0) + 1);
-	}
+	const starters = Map.groupBy(ranked, (row) => `${row.rally_id}:${row.class_id}`);
+	const pointsFor = (row: RankedDriverRally): number =>
+		getPoints(row.position, starters.get(`${row.rally_id}:${row.class_id}`)?.length ?? 0);
 
-	const map = new Map<string, DriverStanding>();
-
-	for (const row of ranked) {
-		const {
-			driver_uuid,
-			driver_name,
-			class_id,
-			class_name,
-			rally_id,
-			rally_name,
-			position,
-			total_ms
-		} = row;
-		const totalDrivers = starterCounts.get(`${rally_id}:${class_id}`) ?? 0;
-		const points = getPoints(position, totalDrivers);
-
-		if (!map.has(driver_uuid)) {
-			map.set(driver_uuid, {
-				driver_uuid,
-				driver_name,
-				class_id,
-				class_name,
-				total_points: 0,
-				rally_points: []
-			});
-		}
-
-		const standing = map.get(driver_uuid)!;
-		standing.total_points += points;
-		standing.rally_points.push({ rally_id, rally_name, points, position, total_ms });
-	}
-
-	return [...map.values()].sort((a, b) => {
-		if (a.class_name !== b.class_name) return a.class_name.localeCompare(b.class_name);
-		return b.total_points - a.total_points;
+	const standings = [...Map.groupBy(ranked, (row) => row.driver_uuid).values()].map((rallies) => {
+		const [first] = rallies;
+		const rally_points = rallies.map((row) => ({
+			rally_id: row.rally_id,
+			rally_name: row.rally_name,
+			points: pointsFor(row),
+			position: row.position,
+			total_ms: row.total_ms
+		}));
+		return {
+			driver_uuid: first.driver_uuid,
+			driver_name: first.driver_name,
+			class_id: first.class_id,
+			class_name: first.class_name,
+			total_points: sum(rally_points.map((entry) => entry.points)),
+			rally_points
+		};
 	});
+	return standings.sort(
+		(a, b) => a.class_name.localeCompare(b.class_name) || b.total_points - a.total_points
+	);
 }
 
 export function groupStandingsByClass(
 	standings: DriverStanding[]
 ): Record<string, DriverStanding[]> {
-	const classes = [...new Set(standings.map((s) => s.class_name))].sort();
-	return Object.fromEntries(
-		classes.map((cls) => [cls, standings.filter((s) => s.class_name === cls)])
-	);
+	const byClass = Map.groupBy(standings, (standing) => standing.class_name);
+	return Object.fromEntries([...byClass].sort(([a], [b]) => (a < b ? -1 : 1)));
 }

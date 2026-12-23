@@ -16,10 +16,10 @@
 
 	import { kcFetch } from '$lib/api/kcFetch';
 	import { closeAudio, playBeep } from '$lib/audio/beep';
-	import { eventTypeChipClass } from '$lib/domain/events/eventPresentation';
 	import type { EventType } from '$lib/domain/events/events';
 	import { auth } from '$lib/stores/auth.svelte';
 	import { t } from '$lib/stores/locale.svelte';
+	import { eventTypeChipClass } from '$lib/ui/eventType';
 
 	type Gate = {
 		id: string;

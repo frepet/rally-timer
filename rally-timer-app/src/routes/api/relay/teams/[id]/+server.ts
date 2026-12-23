@@ -1,6 +1,6 @@
 import { error, json, type RequestEvent } from '@sveltejs/kit';
 
-import { relayTeamDeleteError } from '$lib/domain/relay/relay';
+import { relayTeamDeleteError } from '$lib/domain/relay/adminRules';
 import { throwIfNotAdmin } from '$lib/server/auth/keycloak';
 import { sql as db } from '$lib/server/db';
 import { requireMutableEvent } from '$lib/server/events/eventContext';

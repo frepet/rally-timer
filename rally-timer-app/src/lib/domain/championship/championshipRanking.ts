@@ -1,42 +1,53 @@
+import type { SubmittableEventType } from '$lib/domain/events/events';
 import {
 	aggregateRallyResults,
 	compareRallyDrivers,
 	type RallyDriverResult,
 	type RallyStageRow
 } from '$lib/domain/rally/rallyResults';
-import { buildRxDisplayFromSubmission } from '$lib/domain/rallycross/rallycrossDisplay';
-
-export type { RallyDriverResult };
+import { buildRxDisplayFromSubmission } from '$lib/domain/rallycross/submittedDisplay';
 
 export type RankedRallyDriverResult = RallyDriverResult & { position: number };
+
+export type ChampionshipResultRow = RallyStageRow & {
+	event_type: SubmittableEventType;
+	stage_name: string;
+	best_lap_ms: number | null;
+	heat_position: number | null;
+};
+
+type Comparator = (a: RallyDriverResult, b: RallyDriverResult) => number;
+
+/** Assigns 1-based positions within each (rally_id, class_id), in `compare` order. */
+function rankWithinClass(
+	results: RallyDriverResult[],
+	compare: Comparator
+): RankedRallyDriverResult[] {
+	const groups = Map.groupBy(results, (row) => `${row.rally_id}:${row.class_id}`);
+	return [...groups.values()].flatMap((group) =>
+		group.sort(compare).map((row, i) => ({ ...row, position: i + 1 }))
+	);
+}
 
 /**
  * Within each (rally_id, class_id), assigns positions using the canonical rally ranking order.
  * Input must already be aggregated per driver (one entry per driver per rally per class).
  */
 export function rankRallyResultsByClass(rows: RallyDriverResult[]): RankedRallyDriverResult[] {
-	const groups = new Map<string, RallyDriverResult[]>();
-	for (const row of rows) {
-		const key = `${row.rally_id}:${row.class_id}`;
-		const bucket = groups.get(key) ?? [];
-		bucket.push(row);
-		groups.set(key, bucket);
-	}
-
-	const ranked: RankedRallyDriverResult[] = [];
-	for (const bucket of groups.values()) {
-		const sorted = [...bucket].sort(compareRallyDrivers);
-		sorted.forEach((row, i) => ranked.push({ ...row, position: i + 1 }));
-	}
-	return ranked;
+	return rankWithinClass(rows, compareRallyDrivers);
 }
 
-export type ChampionshipResultRow = RallyStageRow & {
-	event_type: 'rally' | 'rallycross' | 'training';
-	stage_name: string;
-	best_lap_ms: number | null;
-	heat_position: number | null;
-};
+/** Orders drivers as in the rallycross event's own standings. */
+function rallycrossComparator(rows: ChampionshipResultRow[]): Comparator {
+	const order = buildRxDisplayFromSubmission(rows).standings.map(
+		(standing) => standing.driver_uuid ?? standing.driver_name
+	);
+	const rank = (result: RallyDriverResult): number => {
+		const byUuid = order.indexOf(result.driver_uuid);
+		return byUuid === -1 ? order.indexOf(result.driver_name) : byUuid;
+	};
+	return (a, b) => rank(a) - rank(b);
+}
 
 /**
  * Championship positions per (rally, class). Rally events rank by total time; a
@@ -45,38 +56,12 @@ export type ChampionshipResultRow = RallyStageRow & {
  * time meaningless for comparing drivers.
  */
 export function rankChampionshipResults(rows: ChampionshipResultRow[]): RankedRallyDriverResult[] {
-	const byRally = new Map<string, ChampionshipResultRow[]>();
-	for (const row of rows) {
-		const bucket = byRally.get(row.rally_id) ?? [];
-		bucket.push(row);
-		byRally.set(row.rally_id, bucket);
-	}
-
-	const ranked: RankedRallyDriverResult[] = [];
-	for (const rallyRows of byRally.values()) {
-		const aggregated = aggregateRallyResults(rallyRows);
-		if (rallyRows[0].event_type !== 'rallycross') {
-			ranked.push(...rankRallyResultsByClass(aggregated));
-			continue;
-		}
-		const order = buildRxDisplayFromSubmission(rallyRows).standings.map(
-			(s) => s.driver_uuid ?? s.driver_name
-		);
-		const rank = (r: RallyDriverResult): number => {
-			const i = order.indexOf(r.driver_uuid);
-			return i === -1 ? order.indexOf(r.driver_name) : i;
-		};
-		const byClass = new Map<number, RallyDriverResult[]>();
-		for (const r of aggregated) {
-			const bucket = byClass.get(r.class_id) ?? [];
-			bucket.push(r);
-			byClass.set(r.class_id, bucket);
-		}
-		for (const bucket of byClass.values()) {
-			[...bucket]
-				.sort((a, b) => rank(a) - rank(b))
-				.forEach((r, i) => ranked.push({ ...r, position: i + 1 }));
-		}
-	}
-	return ranked;
+	return [...Map.groupBy(rows, (row) => row.rally_id).values()].flatMap((eventRows) =>
+		rankWithinClass(
+			aggregateRallyResults(eventRows),
+			eventRows[0].event_type === 'rallycross'
+				? rallycrossComparator(eventRows)
+				: compareRallyDrivers
+		)
+	);
 }

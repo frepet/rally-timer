@@ -11,7 +11,7 @@
 	import { page } from '$app/state';
 
 	import { kcFetch } from '$lib/api/kcFetch';
-	import type { DisplayEvent } from '$lib/domain/events/eventPresentation';
+	import type { AppEvent } from '$lib/domain/events/events';
 	import RalliesManager from '$lib/features/rally/RallyManager.svelte';
 	import RallycrossManager from '$lib/features/rallycross/RallycrossManager.svelte';
 	import RelayManager from '$lib/features/relay/RelayManager.svelte';
@@ -19,7 +19,7 @@
 	import { auth } from '$lib/stores/auth.svelte';
 	import { t } from '$lib/stores/locale.svelte';
 
-	let event = $state<DisplayEvent | null>(null);
+	let event = $state<AppEvent | null>(null);
 	let error = $state('');
 	let saving = $state(false);
 	const eventId = $derived(Number(page.params.id));

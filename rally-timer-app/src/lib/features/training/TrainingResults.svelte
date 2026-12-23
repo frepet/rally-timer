@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { formatMs } from '$lib/domain/common/results';
+	import { formatMs } from '$lib/domain/common/duration';
 	import { bestLapNumber, type TrainingDriverResult } from '$lib/domain/training/training';
 	import { auth } from '$lib/stores/auth.svelte';
 	import { t } from '$lib/stores/locale.svelte';

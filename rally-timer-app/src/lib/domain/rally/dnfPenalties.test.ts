@@ -1,7 +1,12 @@
 import { describe, expect, it } from 'vitest';
 
-import { applyDnfPenalties, DNF_FALLBACK_MS, DNF_PENALTY_MS, dnfPenaltyMs } from './dnfPenalties';
-import type { StageTimeResult } from './rallySubmission';
+import {
+	DNF_FALLBACK_MS,
+	DNF_PENALTY_MS,
+	dnfPenaltyMs,
+	dnfPlaceholders,
+	type StageStarter
+} from './dnfPenalties';
 
 describe('dnfPenaltyMs', () => {
 	it('returns slowest + 30 s when at least one driver in the class finished', () => {
@@ -17,109 +22,45 @@ describe('dnfPenaltyMs', () => {
 	});
 });
 
-const result = (
-	driver_name: string,
-	elapsed_ms: number | null,
-	opts: { class_id?: number; class_name?: string; stage_name?: string } = {}
-): StageTimeResult => ({
-	driver_id: 1,
-	driver_uuid: `uuid-${driver_name}`,
-	driver_name,
-	class_id: opts.class_id ?? 1,
-	class_name: opts.class_name ?? 'ClassA',
-	stage_name: opts.stage_name ?? 'SS1',
-	stage_order: 0,
-	elapsed_ms,
-	dnf: false,
-	synthetic: false
-});
+describe('dnfPlaceholders', () => {
+	const start = (driver_id: number, ts_ms: number, class_id = 1): StageStarter => ({
+		driver_id,
+		class_id,
+		tag: `tag${driver_id}`,
+		ts_ms
+	});
+	const finish = (driver_id: number, timestamp: number) => ({ tag: `tag${driver_id}`, timestamp });
 
-describe('applyDnfPenalties', () => {
-	it('returns empty array unchanged', () => {
-		expect(applyDnfPenalties([])).toEqual([]);
+	it('needs no placeholders when every starter finished', () => {
+		expect(dnfPlaceholders([start(1, 1000)], [finish(1, 5000)])).toEqual([]);
+		expect(dnfPlaceholders([], [])).toEqual([]);
 	});
 
-	it('marks a finisher as dnf: false and preserves elapsed_ms', () => {
-		const out = applyDnfPenalties([result('Alice', 4000)]);
-		expect(out).toHaveLength(1);
-		expect(out[0].dnf).toBe(false);
-		expect(out[0].elapsed_ms).toBe(4000);
-	});
-
-	it('DNF driver gets slowest finisher in class + 30 s', () => {
-		const out = applyDnfPenalties([
-			result('Alice', 4000),
-			result('Bob', 6000), // slowest
-			result('Charlie', null) // DNF
+	it('adds the penalty to the slowest finisher in the same class', () => {
+		const starts = [start(1, 0), start(2, 1000), start(3, 2000), start(4, 0, 2)];
+		const finishes = [finish(1, 5000), finish(2, 8000), finish(4, 90_000)];
+		expect(dnfPlaceholders(starts, finishes)).toEqual([
+			{ driver_id: 3, tag: 'tag3', timestamp: 2000 + 7000 + DNF_PENALTY_MS }
 		]);
-		const charlie = out.find((r) => r.driver_name === 'Charlie')!;
-		expect(charlie.dnf).toBe(true);
-		expect(charlie.elapsed_ms).toBe(6000 + DNF_PENALTY_MS);
 	});
 
-	it('multiple DNF drivers in the same class all get the same penalty', () => {
-		const out = applyDnfPenalties([
-			result('Alice', 5000), // slowest finisher
-			result('Bob', null), // DNF
-			result('Charlie', null) // DNF
+	it('uses the fallback time when nobody in the class finished', () => {
+		expect(dnfPlaceholders([start(1, 1000)], [])).toEqual([
+			{ driver_id: 1, tag: 'tag1', timestamp: 1000 + DNF_FALLBACK_MS }
 		]);
-		const penalty = 5000 + DNF_PENALTY_MS;
-		expect(out.find((r) => r.driver_name === 'Bob')!.elapsed_ms).toBe(penalty);
-		expect(out.find((r) => r.driver_name === 'Charlie')!.elapsed_ms).toBe(penalty);
 	});
 
-	it('uses the fallback time when no finisher exists in the class', () => {
-		const out = applyDnfPenalties([result('Alice', null)]);
-		expect(out[0].dnf).toBe(true);
-		expect(out[0].elapsed_ms).toBe(DNF_FALLBACK_MS);
-	});
-
-	it('classes are independent — each class uses its own slowest finisher', () => {
-		const out = applyDnfPenalties([
-			result('Alice', 4000, { class_id: 1, class_name: 'A' }),
-			result('Bob', 9000, { class_id: 2, class_name: 'B' }),
-			result('Charlie', null, { class_id: 1, class_name: 'A' }), // DNF in class A
-			result('Diana', null, { class_id: 2, class_name: 'B' }) // DNF in class B
+	it('measures from the latest start and ignores finishes before it', () => {
+		const starts = [start(1, 1000), start(1, 6000), start(2, 0)];
+		const finishes = [finish(1, 5000), finish(2, 4000)];
+		expect(dnfPlaceholders(starts, finishes)).toEqual([
+			{ driver_id: 1, tag: 'tag1', timestamp: 6000 + 4000 + DNF_PENALTY_MS }
 		]);
-		expect(out.find((r) => r.driver_name === 'Charlie')!.elapsed_ms).toBe(4000 + DNF_PENALTY_MS);
-		expect(out.find((r) => r.driver_name === 'Diana')!.elapsed_ms).toBe(9000 + DNF_PENALTY_MS);
 	});
 
-	it('stage names are independent — each stage uses its own slowest finisher', () => {
-		const out = applyDnfPenalties([
-			result('Alice', 4000, { stage_name: 'SS1' }),
-			result('Alice', 7000, { stage_name: 'SS2' }),
-			result('Bob', null, { stage_name: 'SS1' }), // DNF on SS1
-			result('Bob', null, { stage_name: 'SS2' }) // DNF on SS2
-		]);
-		expect(out.find((r) => r.driver_name === 'Bob' && r.stage_name === 'SS1')!.elapsed_ms).toBe(
-			4000 + DNF_PENALTY_MS
-		);
-		expect(out.find((r) => r.driver_name === 'Bob' && r.stage_name === 'SS2')!.elapsed_ms).toBe(
-			7000 + DNF_PENALTY_MS
-		);
-	});
-
-	it('order is preserved — finishers first in input, DNF drivers at end, unchanged ordering', () => {
-		const out = applyDnfPenalties([
-			result('Alice', 4000),
-			result('Bob', 6000),
-			result('Charlie', null)
-		]);
-		expect(out.map((r) => r.driver_name)).toEqual(['Alice', 'Bob', 'Charlie']);
-	});
-
-	it('DNF drivers with penalty sort naturally after finishers (no special delta logic needed)', () => {
-		// penalty = 6000 + 30000 = 36000, larger than all finishers
-		const out = applyDnfPenalties([
-			result('Alice', 4000),
-			result('Bob', 6000),
-			result('Charlie', null)
-		]);
-		const times = out.map((r) => r.elapsed_ms as number);
-		expect(times).toEqual([4000, 6000, 6000 + DNF_PENALTY_MS]);
-		// When sorted ascending, Charlie is naturally last
-		const sorted = [...times].sort((a, b) => a - b);
-		expect(sorted[sorted.length - 1]).toBe(6000 + DNF_PENALTY_MS);
+	it('uses the first finish after the start, so later double reads do not count', () => {
+		const starts = [start(1, 0), start(2, 0)];
+		const finishes = [finish(1, 9000), finish(1, 3000)];
+		expect(dnfPlaceholders(starts, finishes)[0].timestamp).toBe(3000 + DNF_PENALTY_MS);
 	});
 });

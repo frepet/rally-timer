@@ -1,5 +1,5 @@
 <script lang="ts">
-	import type { HeldGate } from '$lib/domain/events/eventPresentation';
+	import type { HeldGate } from '$lib/domain/gates/gateChoices';
 	import { t } from '$lib/stores/locale.svelte';
 
 	type Gate = { id: string; name: string | null };

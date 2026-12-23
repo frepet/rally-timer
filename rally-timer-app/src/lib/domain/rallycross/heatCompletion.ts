@@ -1,4 +1,5 @@
-import { buildHeatLeaderboard, type HeatEntry } from './rallycross';
+import type { HeatEntry } from './heat';
+import { buildHeatLeaderboard } from './heatResults';
 
 /** A heat is complete once every racing driver has taken the chequered flag. */
 export function heatIsComplete(

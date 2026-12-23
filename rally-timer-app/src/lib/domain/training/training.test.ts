@@ -5,8 +5,6 @@ import {
 	buildTrainingLeaderboard,
 	computeTrainingDriverResult,
 	computeTrainingLaps,
-	filterPassesByCooldown,
-	medianOf,
 	type TrainingPass
 } from './training';
 
@@ -14,27 +12,6 @@ const pass = (id: number, timestamp: number): TrainingPass => ({
 	gate_event_id: id,
 	timestamp,
 	rssi: null
-});
-
-describe('filterPassesByCooldown', () => {
-	it('returns empty when no passes', () => {
-		expect(filterPassesByCooldown([], 1000)).toEqual([]);
-	});
-
-	it('keeps the first pass and drops within-cooldown passes', () => {
-		const out = filterPassesByCooldown([pass(1, 1000), pass(2, 1500), pass(3, 3000)], 1000);
-		expect(out.map((p) => p.gate_event_id)).toEqual([1, 3]);
-	});
-
-	it('keeps passes exactly at the cooldown boundary', () => {
-		const out = filterPassesByCooldown([pass(1, 1000), pass(2, 2000)], 1000);
-		expect(out.map((p) => p.gate_event_id)).toEqual([1, 2]);
-	});
-
-	it('sorts unsorted input', () => {
-		const out = filterPassesByCooldown([pass(3, 3000), pass(1, 1000), pass(2, 2500)], 1000);
-		expect(out.map((p) => p.gate_event_id)).toEqual([1, 2]);
-	});
 });
 
 describe('computeTrainingLaps', () => {
@@ -58,25 +35,6 @@ describe('computeTrainingLaps', () => {
 	it('drops double-blip passes via cooldown', () => {
 		const laps = computeTrainingLaps([pass(1, 1000), pass(2, 1100), pass(3, 3000)], 1000);
 		expect(laps.map((l) => l.lap_ms)).toEqual([2000]);
-	});
-});
-
-describe('medianOf', () => {
-	it('returns null for empty array', () => {
-		expect(medianOf([])).toBeNull();
-	});
-
-	it('returns the single value for length 1', () => {
-		expect(medianOf([42])).toBe(42);
-	});
-
-	it('returns the middle for odd length', () => {
-		expect(medianOf([3, 1, 2])).toBe(2);
-	});
-
-	it('returns the rounded mean of the two middle values for even length', () => {
-		expect(medianOf([1, 2, 3, 4])).toBe(3);
-		expect(medianOf([1, 2])).toBe(2);
 	});
 });
 

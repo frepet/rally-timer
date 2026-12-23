@@ -4,7 +4,7 @@ import {
 	assignmentAt,
 	type GateAssignment,
 	gateAssignmentError
-} from '$lib/domain/gates/gateOwnership';
+} from '$lib/domain/gates/gateAssignment';
 import type { Sql } from '$lib/server/db';
 import { getEvent } from '$lib/server/events/eventContext';
 

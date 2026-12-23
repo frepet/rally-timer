@@ -1,9 +1,9 @@
 import { error, json, type RequestEvent } from '@sveltejs/kit';
 
-import { eventSubmissionError } from '$lib/domain/events/events';
-import { buildStageTimes } from '$lib/domain/rally/rallySubmission';
-import { buildStageData } from '$lib/domain/rally/submittedRally';
-import { computeRallyRatings } from '$lib/domain/ratings/ratings';
+import { eventSubmissionError } from '$lib/domain/events/eventRules';
+import { buildSubmittedStages } from '$lib/domain/rally/submittedStages';
+import { buildStageTimes } from '$lib/domain/rally/stageTimes';
+import { computeRallyRatings } from '$lib/domain/ratings/rallyRatings';
 import { throwIfNotAdmin } from '$lib/server/auth/keycloak';
 import { sql as db } from '$lib/server/db';
 import { requireMutableEvent } from '$lib/server/events/eventContext';
@@ -100,7 +100,7 @@ export async function POST(event: RequestEvent): Promise<Response> {
 		const driverUuids = [...new Set(stageTimes.map((r) => r.driver_uuid))];
 
 		// Input to the Elo computation for this rally
-		const stagesForRating = buildStageData(
+		const stagesForRating = buildSubmittedStages(
 			stageTimes.map((r) => ({
 				driver_uuid: r.driver_uuid,
 				driver_name: r.driver_name,

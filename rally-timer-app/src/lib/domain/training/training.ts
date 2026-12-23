@@ -1,4 +1,6 @@
+import { filterByCooldown } from '$lib/domain/common/passes';
 import { meanRssi, rssiDelta } from '$lib/domain/common/rssi';
+import { minOrNull, roundedMedian } from '$lib/domain/common/stats';
 
 export type TrainingPass = {
 	gate_event_id: number;
@@ -11,7 +13,7 @@ export type TrainingLap = {
 	timestamp: number;
 	lap_ms: number;
 	rssi: number | null;
-	// RSSI minus the event-wide average over all drivers' passes; set by buildTrainingLeaderboard.
+	/** RSSI minus the event-wide average over all drivers' passes; set by buildTrainingLeaderboard. */
 	rssi_delta?: number | null;
 };
 
@@ -38,52 +40,24 @@ export type TrainingDriverResult = {
 	laps: TrainingLap[];
 };
 
-// Filters passes by cooldown, keeping the first pass and dropping any
-// subsequent pass that falls within cooldownMs of the previously kept one.
-export function filterPassesByCooldown(passes: TrainingPass[], cooldownMs: number): TrainingPass[] {
-	if (passes.length === 0) return [];
-	const sorted = [...passes].sort((a, b) => a.timestamp - b.timestamp);
-	const kept: TrainingPass[] = [sorted[0]];
-	for (let i = 1; i < sorted.length; i++) {
-		if (sorted[i].timestamp - kept[kept.length - 1].timestamp >= cooldownMs) {
-			kept.push(sorted[i]);
-		}
-	}
-	return kept;
-}
+const passTime = (pass: TrainingPass): number => pass.timestamp;
 
-// Computes laps from a list of passes at a single gate. The first surviving
-// pass starts the clock; each subsequent pass yields one lap (delta to the
-// previous pass). Each lap is attributed to the pass that *ended* it, so
-// deleting that gate_event removes that specific lap.
+/**
+ * Computes laps from a list of passes at a single gate. The first surviving
+ * pass starts the clock; each subsequent pass yields one lap (delta to the
+ * previous pass). Each lap is attributed to the pass that *ended* it, so
+ * deleting that gate_event removes that specific lap.
+ */
 export function computeTrainingLaps(passes: TrainingPass[], cooldownMs: number): TrainingLap[] {
-	const kept = filterPassesByCooldown(passes, cooldownMs);
-	if (kept.length < 2) return [];
-	const laps: TrainingLap[] = [];
-	for (let i = 1; i < kept.length; i++) {
-		laps.push({
-			gate_event_id: kept[i].gate_event_id,
-			timestamp: kept[i].timestamp,
-			lap_ms: kept[i].timestamp - kept[i - 1].timestamp,
-			rssi: kept[i].rssi
-		});
-	}
-	return laps;
+	const kept = filterByCooldown(passes, cooldownMs, passTime);
+	return kept.slice(1).map((pass, i) => ({ ...pass, lap_ms: pass.timestamp - kept[i].timestamp }));
 }
 
-// 1-based number of the first lap matching the best lap time, or null when there are no laps.
+/** 1-based number of the first lap matching the best lap time, or null when there are no laps. */
 export function bestLapNumber(laps: TrainingLap[], bestLapMs: number | null): number | null {
 	if (bestLapMs === null) return null;
 	const index = laps.findIndex((lap) => lap.lap_ms === bestLapMs);
 	return index === -1 ? null : index + 1;
-}
-
-export function medianOf(values: number[]): number | null {
-	if (values.length === 0) return null;
-	const sorted = [...values].sort((a, b) => a - b);
-	const mid = Math.floor(sorted.length / 2);
-	if (sorted.length % 2 === 1) return sorted[mid];
-	return Math.round((sorted[mid - 1] + sorted[mid]) / 2);
 }
 
 export function computeTrainingDriverResult(
@@ -92,7 +66,6 @@ export function computeTrainingDriverResult(
 ): TrainingDriverResult {
 	const laps = computeTrainingLaps(driver.passes, cooldownMs);
 	const lapTimes = laps.map((l) => l.lap_ms);
-	const lastPass = driver.passes.length ? Math.max(...driver.passes.map((p) => p.timestamp)) : null;
 	return {
 		driver_id: driver.driver_id,
 		driver_name: driver.driver_name,
@@ -100,12 +73,21 @@ export function computeTrainingDriverResult(
 		class_name: driver.class_name,
 		tag: driver.tag,
 		lap_count: laps.length,
-		best_lap_ms: lapTimes.length ? Math.min(...lapTimes) : null,
-		median_lap_ms: medianOf(lapTimes),
-		last_lap_ms: lapTimes.length ? lapTimes[lapTimes.length - 1] : null,
-		last_pass_ms: lastPass,
+		best_lap_ms: minOrNull(lapTimes),
+		median_lap_ms: roundedMedian(lapTimes),
+		last_lap_ms: lapTimes.at(-1) ?? null,
+		last_pass_ms: driver.passes.length ? Math.max(...driver.passes.map(passTime)) : null,
 		laps
 	};
+}
+
+/** Best lap, then most laps, then name; drivers without a lap last. */
+function compareTrainingResults(a: TrainingDriverResult, b: TrainingDriverResult): number {
+	const byName = a.driver_name.localeCompare(b.driver_name);
+	if (a.best_lap_ms === null || b.best_lap_ms === null) {
+		return (a.best_lap_ms === null ? 1 : 0) - (b.best_lap_ms === null ? 1 : 0) || byName;
+	}
+	return a.best_lap_ms - b.best_lap_ms || b.lap_count - a.lap_count || byName;
 }
 
 export function buildTrainingLeaderboard(
@@ -114,7 +96,7 @@ export function buildTrainingLeaderboard(
 ): TrainingDriverResult[] {
 	// The gate is moved between events, so "typical" signal is per event.
 	const eventMean = meanRssi(
-		drivers.flatMap((d) => filterPassesByCooldown(d.passes, cooldownMs).map((p) => p.rssi))
+		drivers.flatMap((d) => filterByCooldown(d.passes, cooldownMs, passTime).map((p) => p.rssi))
 	);
 	const results = drivers.map((d) => {
 		const result = computeTrainingDriverResult(d, cooldownMs);
@@ -123,14 +105,5 @@ export function buildTrainingLeaderboard(
 			laps: result.laps.map((lap) => ({ ...lap, rssi_delta: rssiDelta(lap.rssi, eventMean) }))
 		};
 	});
-	return results.sort((a, b) => {
-		const aBest = a.best_lap_ms;
-		const bBest = b.best_lap_ms;
-		if (aBest == null && bBest == null) return a.driver_name.localeCompare(b.driver_name);
-		if (aBest == null) return 1;
-		if (bBest == null) return -1;
-		if (aBest !== bBest) return aBest - bBest;
-		if (a.lap_count !== b.lap_count) return b.lap_count - a.lap_count;
-		return a.driver_name.localeCompare(b.driver_name);
-	});
+	return results.sort(compareTrainingResults);
 }
