@@ -1,8 +1,8 @@
-import { assertEventSelection } from '$lib/server/eventSelection';
-import { requireStageEvent } from '$lib/server/eventContext';
+import { assertEventSelection } from '$lib/server/events/eventSelection';
+import { requireStageEvent } from '$lib/server/events/eventContext';
 import { json, error } from '@sveltejs/kit';
 import type { RequestEvent } from './$types';
-import { sql } from '../../../../../lib/server/db';
+import { sql } from '$lib/server/db';
 
 export async function GET(event: RequestEvent): Promise<Response> {
 	const appEvent = await requireStageEvent(Number(event.params.id));

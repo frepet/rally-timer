@@ -1,9 +1,9 @@
 import { json, error, type RequestEvent } from '@sveltejs/kit';
 import { sql as db } from '$lib/server/db';
-import { requireMutableEvent } from '$lib/server/eventContext';
-import { throwIfNotAdmin } from '$lib/server/keycloak';
-import { fetchLatestRelayPass, fetchRelayConfig } from '$lib/server/relayData';
-import { relayCloseAt, relayEndError, relayResumeError } from '$lib/domain/relay';
+import { requireMutableEvent } from '$lib/server/events/eventContext';
+import { throwIfNotAdmin } from '$lib/server/auth/keycloak';
+import { fetchLatestRelayPass, fetchRelayConfig } from '$lib/server/relay/relayData';
+import { relayCloseAt, relayEndError, relayResumeError } from '$lib/domain/relay/relay';
 
 /** End the race: unfinished teams become DNF; later passes are ignored. */
 export async function POST(event: RequestEvent): Promise<Response> {

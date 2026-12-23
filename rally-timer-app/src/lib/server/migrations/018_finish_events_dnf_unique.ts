@@ -1,4 +1,4 @@
-import type { Sql } from '../db';
+import type { Sql } from '$lib/server/db';
 
 export async function runMigration(sql: Sql) {
 	// At most one synthetic DNF finish per (stage, tag). Without this, two

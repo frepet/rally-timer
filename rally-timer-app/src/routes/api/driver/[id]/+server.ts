@@ -1,6 +1,6 @@
 import { json, error, type RequestEvent } from '@sveltejs/kit';
-import { sql } from '../../../../lib/server/db';
-import { throwIfNotAdmin } from '../../../../lib/server/keycloak';
+import { sql } from '$lib/server/db';
+import { throwIfNotAdmin } from '$lib/server/auth/keycloak';
 
 export async function PATCH(event: RequestEvent): Promise<Response> {
 	await throwIfNotAdmin(event);

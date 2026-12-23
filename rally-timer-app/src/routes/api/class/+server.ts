@@ -1,7 +1,7 @@
 import { json, error, type RequestEvent } from '@sveltejs/kit';
-import { sql } from '../../../lib/server/db';
-import { throwIfNotAdmin } from '../../../lib/server/keycloak';
-import { classCreateSchema } from '../../../lib/server/schemas';
+import { sql } from '$lib/server/db';
+import { throwIfNotAdmin } from '$lib/server/auth/keycloak';
+import { classCreateSchema } from '$lib/server/schemas';
 
 export async function GET(): Promise<Response> {
 	const rows = await sql`SELECT id, name, start_priority FROM classes ORDER BY name`;

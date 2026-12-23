@@ -1,9 +1,9 @@
-import { assertEventSelection } from '$lib/server/eventSelection';
-import { requireStageEvent } from '$lib/server/eventContext';
+import { assertEventSelection } from '$lib/server/events/eventSelection';
+import { requireStageEvent } from '$lib/server/events/eventContext';
 import { json, error, type RequestEvent } from '@sveltejs/kit';
-import { sql as db } from '../../../../../lib/server/db';
-import { throwIfNotAdmin } from '../../../../../lib/server/keycloak';
-import { emitStageFlow } from '../../../../../lib/server/stageFlow';
+import { sql as db } from '$lib/server/db';
+import { throwIfNotAdmin } from '$lib/server/auth/keycloak';
+import { emitStageFlow } from '$lib/server/realtime/stageFlow';
 
 export async function POST(event: RequestEvent): Promise<Response> {
 	return db.begin(async (tx) => {

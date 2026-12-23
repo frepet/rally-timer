@@ -13,9 +13,9 @@
 		P
 	} from 'flowbite-svelte';
 	import { TrashBinOutline } from 'flowbite-svelte-icons';
-	import { classChipClass } from '../../lib/classColor';
-	import { kcFetch } from '../../lib/kcFetch';
-	import { t } from '../../lib/stores/locale.svelte';
+	import { classChipClass } from '$lib/ui/classColor';
+	import { kcFetch } from '$lib/api/kcFetch';
+	import { t } from '$lib/stores/locale.svelte';
 
 	type ClassItem = { id: number; name: string; start_priority: number; driver_count: number };
 

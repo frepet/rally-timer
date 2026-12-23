@@ -1,8 +1,8 @@
 import { json, error, type RequestEvent } from '@sveltejs/kit';
 import { z } from 'zod';
 import { sql } from '$lib/server/db';
-import { throwIfNotAdmin } from '$lib/server/keycloak';
-import { getEvent } from '$lib/server/eventContext';
+import { throwIfNotAdmin } from '$lib/server/auth/keycloak';
+import { getEvent } from '$lib/server/events/eventContext';
 export async function GET(): Promise<Response> {
 	const [row] = await sql<
 		{ pinned_event_id: number | null }[]

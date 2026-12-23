@@ -1,13 +1,13 @@
-import { assertEventSelection } from '$lib/server/eventSelection';
-import { requireStageEvent } from '$lib/server/eventContext';
+import { assertEventSelection } from '$lib/server/events/eventSelection';
+import { requireStageEvent } from '$lib/server/events/eventContext';
 import { json, error, type RequestEvent } from '@sveltejs/kit';
-import { sql as db } from '../../../../../lib/server/db';
-import { throwIfNotAdmin } from '../../../../../lib/server/keycloak';
-import { loadStartOrder } from '../../../../../lib/server/startOrderQuery';
-import { nextClassBatch } from '../../../../../lib/domain/startOrder';
-import { buildStartSchedule } from '../../../../../lib/domain/startSchedule';
-import { emitStageFlow } from '../../../../../lib/server/stageFlow';
-import { stageStartSchema } from '../../../../../lib/server/schemas';
+import { sql as db } from '$lib/server/db';
+import { throwIfNotAdmin } from '$lib/server/auth/keycloak';
+import { loadStartOrder } from '$lib/server/rally/startOrderQuery';
+import { nextClassBatch } from '$lib/domain/rally/startOrder';
+import { buildStartSchedule } from '$lib/domain/rally/startSchedule';
+import { emitStageFlow } from '$lib/server/realtime/stageFlow';
+import { stageStartSchema } from '$lib/server/schemas';
 
 export async function POST(event: RequestEvent): Promise<Response> {
 	return db.begin(async (tx) => {

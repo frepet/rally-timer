@@ -1,8 +1,8 @@
-import { requireEvent } from '$lib/server/eventContext';
+import { requireEvent } from '$lib/server/events/eventContext';
 import { json, type RequestEvent } from '@sveltejs/kit';
-import { sql } from '../../../../lib/server/db';
-import { fetchClosedHeatResults } from '../../../../lib/server/rallycrossData';
-import { buildOverallLeaderboard } from '../../../../lib/domain/rallycross';
+import { sql } from '$lib/server/db';
+import { fetchClosedHeatResults } from '$lib/server/rallycross/rallycrossData';
+import { buildOverallLeaderboard } from '$lib/domain/rallycross/rallycross';
 
 export async function GET(event: RequestEvent): Promise<Response> {
 	const appEvent = await requireEvent(event.url, 'rallycross');

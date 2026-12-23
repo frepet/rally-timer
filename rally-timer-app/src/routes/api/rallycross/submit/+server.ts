@@ -1,13 +1,13 @@
-import { eventSubmissionError } from '$lib/domain/events';
-import { requireMutableEvent } from '$lib/server/eventContext';
+import { eventSubmissionError } from '$lib/domain/events/events';
+import { requireMutableEvent } from '$lib/server/events/eventContext';
 import { json, error, type RequestEvent } from '@sveltejs/kit';
-import { sql as db } from '../../../../lib/server/db';
-import { throwIfNotAdmin } from '../../../../lib/server/keycloak';
-import { submissions } from '../../../../lib/server/metrics';
-import { submitRallySchema } from '../../../../lib/server/schemas';
-import { fetchClosedHeatResults } from '../../../../lib/server/rallycrossData';
-import { buildRallycrossSubmission } from '../../../../lib/domain/rallycross';
-import { computeRallycrossRatings } from '../../../../lib/domain/ratings';
+import { sql as db } from '$lib/server/db';
+import { throwIfNotAdmin } from '$lib/server/auth/keycloak';
+import { submissions } from '$lib/server/metrics/metrics';
+import { submitRallySchema } from '$lib/server/schemas';
+import { fetchClosedHeatResults } from '$lib/server/rallycross/rallycrossData';
+import { buildRallycrossSubmission } from '$lib/domain/rallycross/rallycross';
+import { computeRallycrossRatings } from '$lib/domain/ratings/ratings';
 
 export async function POST(event: RequestEvent): Promise<Response> {
 	await throwIfNotAdmin(event);

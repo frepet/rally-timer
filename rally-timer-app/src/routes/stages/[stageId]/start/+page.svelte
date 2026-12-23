@@ -3,19 +3,19 @@
 	import { Button, Input, Toggle } from 'flowbite-svelte';
 	import { page } from '$app/stores';
 	import { onMount, onDestroy } from 'svelte';
-	import { kcFetch } from '../../../../lib/kcFetch';
-	import { classChipClass } from '../../../../lib/classColor';
-	import type { BundleResponse } from '../../../../lib/types';
-	import { t } from '../../../../lib/stores/locale.svelte';
-	import { auth } from '../../../../lib/stores/auth.svelte';
+	import { kcFetch } from '$lib/api/kcFetch';
+	import { classChipClass } from '$lib/ui/classColor';
+	import type { BundleResponse } from '$lib/types';
+	import { t } from '$lib/stores/locale.svelte';
+	import { auth } from '$lib/stores/auth.svelte';
 	import {
 		primeAudio,
 		playBeep,
 		getAudioCurrentTime,
 		scheduleBeepAt,
 		closeAudio
-	} from '../../../../lib/beep';
-	import { speak as speakText, primeSpeech } from '../../../../lib/speech';
+	} from '$lib/audio/beep';
+	import { speak as speakText, primeSpeech } from '$lib/audio/speech';
 
 	type ScheduledStart = {
 		driver_id: number;

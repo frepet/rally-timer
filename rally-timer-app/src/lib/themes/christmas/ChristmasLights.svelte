@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
 
-	import { t } from '../../stores/locale.svelte';
+	import { t } from '$lib/stores/locale.svelte';
 
 	// Spruce garland with lingonberries and a string of coloured bulbs. Like a
 	// real light controller it cycles through blink programs; a click starts

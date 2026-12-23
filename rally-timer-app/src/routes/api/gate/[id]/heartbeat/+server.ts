@@ -1,8 +1,8 @@
 import { json, error, type RequestEvent } from '@sveltejs/kit';
 
-import { sql } from '../../../../../lib/server/db';
-import { requireGateCrypto } from '../../../../../lib/server/gateAuth';
-import { gateHeartbeats } from '../../../../../lib/server/metrics';
+import { sql } from '$lib/server/db';
+import { requireGateCrypto } from '$lib/server/auth/gateAuth';
+import { gateHeartbeats } from '$lib/server/metrics/metrics';
 
 export async function POST(event: RequestEvent): Promise<Response> {
 	const { id } = event.params;

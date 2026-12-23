@@ -5,8 +5,8 @@ import {
 	renderHistograms,
 	renderMetrics,
 	snapshotProcess
-} from '$lib/server/metrics';
-import { loadDomainState } from '$lib/server/metricsDb';
+} from '$lib/server/metrics/metrics';
+import { loadDomainState } from '$lib/server/metrics/domainState';
 
 const DB_TIMEOUT_MS = 5000;
 

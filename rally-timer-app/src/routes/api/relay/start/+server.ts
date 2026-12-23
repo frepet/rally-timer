@@ -1,9 +1,9 @@
 import { json, error, type RequestEvent } from '@sveltejs/kit';
 import { sql as db } from '$lib/server/db';
-import { requireMutableEvent } from '$lib/server/eventContext';
-import { throwIfNotAdmin } from '$lib/server/keycloak';
-import { fetchRelayConfig, fetchRelayTeams } from '$lib/server/relayData';
-import { relayResetError, relayStartError } from '$lib/domain/relay';
+import { requireMutableEvent } from '$lib/server/events/eventContext';
+import { throwIfNotAdmin } from '$lib/server/auth/keycloak';
+import { fetchRelayConfig, fetchRelayTeams } from '$lib/server/relay/relayData';
+import { relayResetError, relayStartError } from '$lib/domain/relay/relay';
 
 export async function POST(event: RequestEvent): Promise<Response> {
 	await throwIfNotAdmin(event);

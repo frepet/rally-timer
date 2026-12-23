@@ -1,7 +1,7 @@
 import { json, error, type RequestEvent } from '@sveltejs/kit';
-import { sql } from '../../../../lib/server/db';
-import { throwIfNotAdmin } from '../../../../lib/server/keycloak';
-import { championshipUpdateSchema } from '../../../../lib/server/schemas';
+import { sql } from '$lib/server/db';
+import { throwIfNotAdmin } from '$lib/server/auth/keycloak';
+import { championshipUpdateSchema } from '$lib/server/schemas';
 
 export async function GET(event: RequestEvent): Promise<Response> {
 	const id = event.params.id!;

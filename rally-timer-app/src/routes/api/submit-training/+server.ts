@@ -1,11 +1,11 @@
-import { trainingSubmissionError } from '$lib/domain/events';
-import { buildTrainingLeaderboard } from '$lib/domain/training';
-import { requireMutableEvent } from '$lib/server/eventContext';
+import { trainingSubmissionError } from '$lib/domain/events/events';
+import { buildTrainingLeaderboard } from '$lib/domain/training/training';
+import { requireMutableEvent } from '$lib/server/events/eventContext';
 import { sql as db } from '$lib/server/db';
-import { throwIfNotAdmin } from '$lib/server/keycloak';
-import { submissions } from '$lib/server/metrics';
+import { throwIfNotAdmin } from '$lib/server/auth/keycloak';
+import { submissions } from '$lib/server/metrics/metrics';
 import { submitRallySchema } from '$lib/server/schemas';
-import { fetchTrainingConfig, fetchTrainingDriverInputs } from '$lib/server/trainingData';
+import { fetchTrainingConfig, fetchTrainingDriverInputs } from '$lib/server/training/trainingData';
 import { error, json, type RequestEvent } from '@sveltejs/kit';
 
 export async function POST(event: RequestEvent): Promise<Response> {

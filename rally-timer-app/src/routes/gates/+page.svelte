@@ -13,12 +13,12 @@
 	} from 'flowbite-svelte';
 	import { DotsVerticalOutline, TrashBinOutline } from 'flowbite-svelte-icons';
 	import { SvelteSet } from 'svelte/reactivity';
-	import { kcFetch } from '../../lib/kcFetch';
-	import { auth } from '../../lib/stores/auth.svelte';
-	import { t } from '../../lib/stores/locale.svelte';
-	import { playBeep, closeAudio } from '../../lib/beep';
-	import { eventTypeChipClass } from '$lib/domain/eventPresentation';
-	import type { EventType } from '$lib/domain/events';
+	import { kcFetch } from '$lib/api/kcFetch';
+	import { auth } from '$lib/stores/auth.svelte';
+	import { t } from '$lib/stores/locale.svelte';
+	import { playBeep, closeAudio } from '$lib/audio/beep';
+	import { eventTypeChipClass } from '$lib/domain/events/eventPresentation';
+	import type { EventType } from '$lib/domain/events/events';
 
 	type Gate = {
 		id: string;

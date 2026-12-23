@@ -1,4 +1,4 @@
-import { requireStageEvent } from '$lib/server/eventContext';
+import { requireStageEvent } from '$lib/server/events/eventContext';
 import type { BundleResponse } from '$lib/types';
 import type { PageServerLoad } from './$types';
 export const load: PageServerLoad = async ({ params, fetch }) => {

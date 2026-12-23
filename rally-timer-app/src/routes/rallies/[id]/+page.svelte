@@ -3,21 +3,21 @@
 	import { page } from '$app/state';
 	import { Button, Input } from 'flowbite-svelte';
 	import { EditOutline } from 'flowbite-svelte-icons';
-	import { kcFetch } from '../../../lib/kcFetch';
-	import { auth } from '../../../lib/stores/auth.svelte';
-	import RallyResults from '../../../lib/RallyResults.svelte';
-	import RallycrossLeaderboard from '../../../lib/RallycrossLeaderboard.svelte';
-	import TrainingResults from '../../../lib/TrainingResults.svelte';
-	import { buildStageData } from '../../../lib/domain/submittedRally';
-	import { buildRallyRows } from '../../../lib/domain/summary';
-	import { computeRallyRatings } from '../../../lib/domain/ratings';
+	import { kcFetch } from '$lib/api/kcFetch';
+	import { auth } from '$lib/stores/auth.svelte';
+	import RallyResults from '$lib/features/rally/RallyResults.svelte';
+	import RallycrossLeaderboard from '$lib/features/rallycross/RallycrossLeaderboard.svelte';
+	import TrainingResults from '$lib/features/training/TrainingResults.svelte';
+	import { buildStageData } from '$lib/domain/rally/submittedRally';
+	import { buildRallyRows } from '$lib/domain/rally/summary';
+	import { computeRallyRatings } from '$lib/domain/ratings/ratings';
 	import {
 		isRallycrossSubmission,
 		buildRxDisplayFromSubmission,
 		applyRxRatings
-	} from '../../../lib/domain/rallycrossDisplay';
-	import type { TrainingDriverResult } from '../../../lib/domain/training';
-	import { t } from '../../../lib/stores/locale.svelte';
+	} from '$lib/domain/rallycross/rallycrossDisplay';
+	import type { TrainingDriverResult } from '$lib/domain/training/training';
+	import { t } from '$lib/stores/locale.svelte';
 
 	type Championship = { id: string; name: string };
 	type DriverRatingEntry = {

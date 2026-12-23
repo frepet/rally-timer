@@ -1,9 +1,9 @@
-import { assertEventSelection } from '$lib/server/eventSelection';
-import { requireHeatEvent } from '$lib/server/eventContext';
+import { assertEventSelection } from '$lib/server/events/eventSelection';
+import { requireHeatEvent } from '$lib/server/events/eventContext';
 import { json, error, type RequestEvent } from '@sveltejs/kit';
-import { sql as db } from '../../../../../../lib/server/db';
-import { throwIfNotAdmin } from '../../../../../../lib/server/keycloak';
-import { buildHeatLeaderboard, type HeatEntry } from '../../../../../../lib/domain/rallycross';
+import { sql as db } from '$lib/server/db';
+import { throwIfNotAdmin } from '$lib/server/auth/keycloak';
+import { buildHeatLeaderboard, type HeatEntry } from '$lib/domain/rallycross/rallycross';
 
 export async function POST(event: RequestEvent): Promise<Response> {
 	return db.begin(async (tx) => {

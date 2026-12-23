@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
 
-	import { t } from '../../stores/locale.svelte';
+	import { t } from '$lib/stores/locale.svelte';
 
 	// A little winter scene along the very top of the page. Every now and then
 	// the Christmas express chugs across it; clicking the scene calls it early.

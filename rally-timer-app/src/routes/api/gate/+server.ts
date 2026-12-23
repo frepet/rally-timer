@@ -1,7 +1,7 @@
 import { json, error, type RequestEvent } from '@sveltejs/kit';
-import { sql } from '../../../lib/server/db';
-import { registerGate } from '../../../lib/server/gateAuth';
-import { gateRegisterSchema } from '../../../lib/server/schemas';
+import { sql } from '$lib/server/db';
+import { registerGate } from '$lib/server/auth/gateAuth';
+import { gateRegisterSchema } from '$lib/server/schemas';
 
 export async function GET(): Promise<Response> {
 	const gates = await sql`

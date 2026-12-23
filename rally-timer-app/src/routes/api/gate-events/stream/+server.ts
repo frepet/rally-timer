@@ -1,6 +1,6 @@
 import type { RequestHandler } from '@sveltejs/kit';
-import { requireEvent } from '$lib/server/eventContext';
-import { addGateEventListener } from '../../../../lib/server/gateEvents';
+import { requireEvent } from '$lib/server/events/eventContext';
+import { addGateEventListener } from '$lib/server/realtime/gateEvents';
 
 export const GET: RequestHandler = async ({ url }) => {
 	const eventId = url.searchParams.has('event_id') ? (await requireEvent(url)).id : null;

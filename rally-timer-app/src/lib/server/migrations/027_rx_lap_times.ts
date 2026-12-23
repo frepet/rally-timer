@@ -1,4 +1,4 @@
-import type { Sql } from '../db';
+import type { Sql } from '$lib/server/db';
 
 // Every lap a driver drove in a submitted rallycross heat, out lap first, so the
 // results page can show lap counts and median laps after submission.

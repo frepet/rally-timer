@@ -1,8 +1,8 @@
-import { assertEventSelection } from '$lib/server/eventSelection';
-import { requireStageEvent } from '$lib/server/eventContext';
+import { assertEventSelection } from '$lib/server/events/eventSelection';
+import { requireStageEvent } from '$lib/server/events/eventContext';
 import { json, error, type RequestEvent } from '@sveltejs/kit';
-import { sql } from '../../../../../lib/server/db';
-import { loadStartOrder } from '../../../../../lib/server/startOrderQuery';
+import { sql } from '$lib/server/db';
+import { loadStartOrder } from '$lib/server/rally/startOrderQuery';
 
 export async function GET(event: RequestEvent): Promise<Response> {
 	const appEvent = await requireStageEvent(Number(event.params.id));

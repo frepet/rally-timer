@@ -9,11 +9,14 @@
 		StarOutline,
 		StarSolid
 	} from 'flowbite-svelte-icons';
-	import { kcFetch } from '../../lib/kcFetch';
-	import { auth } from '../../lib/stores/auth.svelte';
-	import { t } from '../../lib/stores/locale.svelte';
-	import { groupStandingsByClass } from '../../lib/domain/standings';
-	import { championshipRounds, type ChampionshipEvent } from '../../lib/domain/championshipEvents';
+	import { kcFetch } from '$lib/api/kcFetch';
+	import { auth } from '$lib/stores/auth.svelte';
+	import { t } from '$lib/stores/locale.svelte';
+	import { groupStandingsByClass } from '$lib/domain/championship/standings';
+	import {
+		championshipRounds,
+		type ChampionshipEvent
+	} from '$lib/domain/championship/championshipEvents';
 
 	type Championship = { id: string; name: string; created_at: number; is_default: boolean };
 	type StandingRow = {

@@ -1,10 +1,10 @@
-import { assertEventSelection } from '$lib/server/eventSelection';
-import { assignGate, releaseGate } from '$lib/server/eventGates';
-import { requireStageEvent } from '$lib/server/eventContext';
+import { assertEventSelection } from '$lib/server/events/eventSelection';
+import { assignGate, releaseGate } from '$lib/server/gates/eventGates';
+import { requireStageEvent } from '$lib/server/events/eventContext';
 import { json, error, type RequestEvent } from '@sveltejs/kit';
-import { sql as db } from '../../../../../lib/server/db';
-import { throwIfNotAdmin } from '../../../../../lib/server/keycloak';
-import { dnfPenaltyMs } from '../../../../../lib/domain/dnfPenalties';
+import { sql as db } from '$lib/server/db';
+import { throwIfNotAdmin } from '$lib/server/auth/keycloak';
+import { dnfPenaltyMs } from '$lib/domain/rally/dnfPenalties';
 
 export async function POST(event: RequestEvent): Promise<Response> {
 	return db.begin(async (tx) => {

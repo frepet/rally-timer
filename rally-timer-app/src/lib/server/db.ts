@@ -31,37 +31,37 @@ export const sql: Sql = new Proxy((() => {}) as unknown as Sql, {
 	}
 });
 
-import { runMigration as run000 } from './migrations/000_initial_schema';
-import { runMigration as run001 } from './migrations/001_class_crud';
-import { runMigration as run002 } from './migrations/002_class_start_priority';
-import { runMigration as run003 } from './migrations/003_pages';
-import { runMigration as run004 } from './migrations/004_drop_leaderboard_views';
-import { runMigration as run005 } from './migrations/005_stage_is_closed';
-import { runMigration as run006 } from './migrations/006_finish_events_penalty';
-import { runMigration as run007 } from './migrations/007_rallycross';
-import { runMigration as run008 } from './migrations/008_rallycross_heats';
-import { runMigration as run009 } from './migrations/009_rallycross_manual_position';
-import { runMigration as run010 } from './migrations/010_rx_best_lap_in_submission';
-import { runMigration as run011 } from './migrations/011_gate_events_unique_timestamp';
-import { runMigration as run012 } from './migrations/012_training';
-import { runMigration as run013 } from './migrations/013_settings';
-import { runMigration as run014 } from './migrations/014_driver_rating';
-import { runMigration as run015 } from './migrations/015_stage_order';
-import { runMigration as run016 } from './migrations/016_drop_stage_time_views';
-import { runMigration as run017 } from './migrations/017_gate_token';
-import { runMigration as run018 } from './migrations/018_finish_events_dnf_unique';
-import { runMigration as run019 } from './migrations/019_gate_enrollment';
-import { runMigration as run020 } from './migrations/020_drop_gate_token';
-import { runMigration as run021 } from './migrations/021_start_events_stage_ts_index';
-import { runMigration as run022 } from './migrations/022_championship_default';
-import { runMigration as run023 } from './migrations/023_synthetic_finish';
+import { runMigration as run000 } from '$lib/server/migrations/000_initial_schema';
+import { runMigration as run001 } from '$lib/server/migrations/001_class_crud';
+import { runMigration as run002 } from '$lib/server/migrations/002_class_start_priority';
+import { runMigration as run003 } from '$lib/server/migrations/003_pages';
+import { runMigration as run004 } from '$lib/server/migrations/004_drop_leaderboard_views';
+import { runMigration as run005 } from '$lib/server/migrations/005_stage_is_closed';
+import { runMigration as run006 } from '$lib/server/migrations/006_finish_events_penalty';
+import { runMigration as run007 } from '$lib/server/migrations/007_rallycross';
+import { runMigration as run008 } from '$lib/server/migrations/008_rallycross_heats';
+import { runMigration as run009 } from '$lib/server/migrations/009_rallycross_manual_position';
+import { runMigration as run010 } from '$lib/server/migrations/010_rx_best_lap_in_submission';
+import { runMigration as run011 } from '$lib/server/migrations/011_gate_events_unique_timestamp';
+import { runMigration as run012 } from '$lib/server/migrations/012_training';
+import { runMigration as run013 } from '$lib/server/migrations/013_settings';
+import { runMigration as run014 } from '$lib/server/migrations/014_driver_rating';
+import { runMigration as run015 } from '$lib/server/migrations/015_stage_order';
+import { runMigration as run016 } from '$lib/server/migrations/016_drop_stage_time_views';
+import { runMigration as run017 } from '$lib/server/migrations/017_gate_token';
+import { runMigration as run018 } from '$lib/server/migrations/018_finish_events_dnf_unique';
+import { runMigration as run019 } from '$lib/server/migrations/019_gate_enrollment';
+import { runMigration as run020 } from '$lib/server/migrations/020_drop_gate_token';
+import { runMigration as run021 } from '$lib/server/migrations/021_start_events_stage_ts_index';
+import { runMigration as run022 } from '$lib/server/migrations/022_championship_default';
+import { runMigration as run023 } from '$lib/server/migrations/023_synthetic_finish';
 
-import { runMigration as run024 } from './migrations/024_events';
-import { runMigration as run025 } from './migrations/025_training_submissions';
-import { runMigration as run026 } from './migrations/026_rx_heat_position';
-import { runMigration as run027 } from './migrations/027_rx_lap_times';
-import { runMigration as run028 } from './migrations/028_relay';
-import { runMigration as run029 } from './migrations/029_site_theme';
+import { runMigration as run024 } from '$lib/server/migrations/024_events';
+import { runMigration as run025 } from '$lib/server/migrations/025_training_submissions';
+import { runMigration as run026 } from '$lib/server/migrations/026_rx_heat_position';
+import { runMigration as run027 } from '$lib/server/migrations/027_rx_lap_times';
+import { runMigration as run028 } from '$lib/server/migrations/028_relay';
+import { runMigration as run029 } from '$lib/server/migrations/029_site_theme';
 
 const MIGRATIONS: Array<[name: string, run: (tx: Sql) => Promise<void>]> = [
 	['000_initial_schema', run000],

@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { untrack } from 'svelte';
-	import { kcFetch } from '../../lib/kcFetch';
+	import { kcFetch } from '$lib/api/kcFetch';
 	import type { PageProps } from './$types';
 	import {
 		Button,
@@ -19,8 +19,8 @@
 		P
 	} from 'flowbite-svelte';
 	import { TrashBinOutline } from 'flowbite-svelte-icons';
-	import { auth } from '../../lib/stores/auth.svelte';
-	import { t } from '../../lib/stores/locale.svelte';
+	import { auth } from '$lib/stores/auth.svelte';
+	import { t } from '$lib/stores/locale.svelte';
 
 	type Driver = {
 		id: number;

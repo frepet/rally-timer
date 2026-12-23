@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { Badge } from 'flowbite-svelte';
-	import { classChipClass } from '$lib/classColor';
-	import { formatMs } from '$lib/results';
+	import { classChipClass } from '$lib/ui/classColor';
+	import { formatMs } from '$lib/domain/common/results';
 	import { t } from '$lib/stores/locale.svelte';
 	import type { PageData } from './$types';
 

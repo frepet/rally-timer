@@ -1,8 +1,8 @@
 import { json, error } from '@sveltejs/kit';
 import type { RequestEvent } from './$types';
-import { sql } from '../../../../lib/server/db';
-import { throwIfNotAdmin } from '../../../../lib/server/keycloak';
-import { pageUpdateSchema } from '../../../../lib/server/schemas';
+import { sql } from '$lib/server/db';
+import { throwIfNotAdmin } from '$lib/server/auth/keycloak';
+import { pageUpdateSchema } from '$lib/server/schemas';
 
 export async function GET({ params }: RequestEvent): Promise<Response> {
 	const [row] = await sql`SELECT content FROM pages WHERE slug = ${params.slug}`;

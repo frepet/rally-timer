@@ -1,4 +1,4 @@
-import type { Sql } from '../db';
+import type { Sql } from '$lib/server/db';
 
 // Site-wide seasonal theme, toggled by an admin. 'default' is the original look.
 export async function runMigration(sql: Sql) {

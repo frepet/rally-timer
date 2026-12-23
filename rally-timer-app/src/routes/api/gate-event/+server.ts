@@ -1,12 +1,12 @@
 import { json, error, type RequestEvent } from '@sveltejs/kit';
-import { sql } from '../../../lib/server/db';
-import { requireGateCrypto } from '../../../lib/server/gateAuth';
-import { gateEventSchema } from '../../../lib/server/schemas';
-import { emitGateEvent } from '../../../lib/server/gateEvents';
-import { log } from '../../../lib/server/log';
-import { gatePasses, gatePassRssi } from '../../../lib/server/metrics';
-import { captureGatePass } from '$lib/server/eventGates';
-import { autoCloseHeats } from '$lib/server/heatAutoClose';
+import { sql } from '$lib/server/db';
+import { requireGateCrypto } from '$lib/server/auth/gateAuth';
+import { gateEventSchema } from '$lib/server/schemas';
+import { emitGateEvent } from '$lib/server/realtime/gateEvents';
+import { log } from '$lib/server/log';
+import { gatePasses, gatePassRssi } from '$lib/server/metrics/metrics';
+import { captureGatePass } from '$lib/server/gates/eventGates';
+import { autoCloseHeats } from '$lib/server/rallycross/heatAutoClose';
 
 export async function POST(event: RequestEvent): Promise<Response> {
 	let rawBody: string;

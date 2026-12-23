@@ -1,9 +1,9 @@
-import { requireMutableEvent } from '$lib/server/eventContext';
+import { requireMutableEvent } from '$lib/server/events/eventContext';
 import { json, type RequestEvent } from '@sveltejs/kit';
-import { sql as db } from '../../../lib/server/db';
-import { throwIfNotAdmin } from '../../../lib/server/keycloak';
-import { findMissingStarts } from '../../../lib/domain/missingStarts';
-import { dnfPenaltyMs } from '../../../lib/domain/dnfPenalties';
+import { sql as db } from '$lib/server/db';
+import { throwIfNotAdmin } from '$lib/server/auth/keycloak';
+import { findMissingStarts } from '$lib/domain/rally/missingStarts';
+import { dnfPenaltyMs } from '$lib/domain/rally/dnfPenalties';
 
 export async function POST(event: RequestEvent): Promise<Response> {
 	return db.begin(async (tx) => {

@@ -1,8 +1,8 @@
-import { requireEvent, requireMutableEvent } from '$lib/server/eventContext';
+import { requireEvent, requireMutableEvent } from '$lib/server/events/eventContext';
 import { json, error, type RequestEvent } from '@sveltejs/kit';
-import { sql as db } from '../../../lib/server/db';
-import { throwIfNotAdmin } from '../../../lib/server/keycloak';
-import { countStageEvents } from '../../../lib/domain/stage';
+import { sql as db } from '$lib/server/db';
+import { throwIfNotAdmin } from '$lib/server/auth/keycloak';
+import { countStageEvents } from '$lib/domain/rally/stage';
 
 export async function GET(event: RequestEvent): Promise<Response> {
 	const appEvent = await requireEvent(event.url, 'rally');

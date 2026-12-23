@@ -6,19 +6,19 @@
 	import { page } from '$app/state';
 	import { Button, Input } from 'flowbite-svelte';
 	import { BarsOutline, CloseOutline, EditOutline } from 'flowbite-svelte-icons';
-	import DarkModeToggle from '../lib/components/DarkModeToggle.svelte';
-	import LanguageSwitcher from '../lib/components/LanguageSwitcher.svelte';
-	import ThemeToggle from '../lib/components/ThemeToggle.svelte';
-	import AdventCandles from '../lib/themes/christmas/AdventCandles.svelte';
-	import ChristmasGreeting from '../lib/themes/christmas/ChristmasGreeting.svelte';
-	import ChristmasLights from '../lib/themes/christmas/ChristmasLights.svelte';
-	import ChristmasTrain from '../lib/themes/christmas/ChristmasTrain.svelte';
-	import Snowfall from '../lib/themes/christmas/Snowfall.svelte';
-	import Tomte from '../lib/themes/christmas/Tomte.svelte';
+	import DarkModeToggle from '$lib/features/site/DarkModeToggle.svelte';
+	import LanguageSwitcher from '$lib/features/site/LanguageSwitcher.svelte';
+	import ThemeToggle from '$lib/features/site/ThemeToggle.svelte';
+	import AdventCandles from '$lib/themes/christmas/AdventCandles.svelte';
+	import ChristmasGreeting from '$lib/themes/christmas/ChristmasGreeting.svelte';
+	import ChristmasLights from '$lib/themes/christmas/ChristmasLights.svelte';
+	import ChristmasTrain from '$lib/themes/christmas/ChristmasTrain.svelte';
+	import Snowfall from '$lib/themes/christmas/Snowfall.svelte';
+	import Tomte from '$lib/themes/christmas/Tomte.svelte';
 	import { untrack } from 'svelte';
-	import { auth, initKeycloak, login, logout } from '../lib/stores/auth.svelte';
-	import { kcFetch } from '../lib/kcFetch';
-	import { initLocale, t } from '../lib/stores/locale.svelte';
+	import { auth, initKeycloak, login, logout } from '$lib/stores/auth.svelte';
+	import { kcFetch } from '$lib/api/kcFetch';
+	import { initLocale, t } from '$lib/stores/locale.svelte';
 
 	let { children, data } = $props();
 

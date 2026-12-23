@@ -1,11 +1,11 @@
-import { requireEvent, requireMutableEvent } from '$lib/server/eventContext';
-import { assignGate, releaseEventGates } from '$lib/server/eventGates';
+import { requireEvent, requireMutableEvent } from '$lib/server/events/eventContext';
+import { assignGate, releaseEventGates } from '$lib/server/gates/eventGates';
 import { json, error, type RequestEvent } from '@sveltejs/kit';
-import { sql as db } from '../../../lib/server/db';
-import { trainingConfigSchema } from '../../../lib/server/schemas';
-import { throwIfNotAdmin } from '../../../lib/server/keycloak';
-import { buildTrainingLeaderboard } from '../../../lib/domain/training';
-import { fetchTrainingConfig, fetchTrainingDriverInputs } from '../../../lib/server/trainingData';
+import { sql as db } from '$lib/server/db';
+import { trainingConfigSchema } from '$lib/server/schemas';
+import { throwIfNotAdmin } from '$lib/server/auth/keycloak';
+import { buildTrainingLeaderboard } from '$lib/domain/training/training';
+import { fetchTrainingConfig, fetchTrainingDriverInputs } from '$lib/server/training/trainingData';
 
 export async function GET(event: RequestEvent): Promise<Response> {
 	const appEvent = await requireEvent(event.url, 'training');

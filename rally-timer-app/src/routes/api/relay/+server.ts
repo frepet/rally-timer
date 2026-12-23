@@ -1,11 +1,11 @@
 import { json, error, type RequestEvent } from '@sveltejs/kit';
 import { sql as db } from '$lib/server/db';
-import { requireEvent, requireMutableEvent } from '$lib/server/eventContext';
-import { assignGate, releaseEventGates } from '$lib/server/eventGates';
-import { throwIfNotAdmin } from '$lib/server/keycloak';
-import { fetchRelayConfig, loadRelayRace } from '$lib/server/relayData';
+import { requireEvent, requireMutableEvent } from '$lib/server/events/eventContext';
+import { assignGate, releaseEventGates } from '$lib/server/gates/eventGates';
+import { throwIfNotAdmin } from '$lib/server/auth/keycloak';
+import { fetchRelayConfig, loadRelayRace } from '$lib/server/relay/relayData';
 import { relayConfigSchema } from '$lib/server/schemas';
-import { relayConfigChangeError } from '$lib/domain/relay';
+import { relayConfigChangeError } from '$lib/domain/relay/relay';
 
 export async function GET(event: RequestEvent): Promise<Response> {
 	const appEvent = await requireEvent(event.url, 'relay');

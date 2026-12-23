@@ -13,10 +13,10 @@
 	} from 'flowbite-svelte';
 	import { TrashBinOutline } from 'flowbite-svelte-icons';
 	import type { PageProps } from './$types';
-	import { kcFetch } from '../../../../lib/kcFetch';
-	import { rssiDeltaText } from '../../../../lib/domain/rssi';
-	import { rssiDeltaClass } from '../../../../lib/rssiColor';
-	import { t } from '../../../../lib/stores/locale.svelte';
+	import { kcFetch } from '$lib/api/kcFetch';
+	import { rssiDeltaText } from '$lib/domain/common/rssi';
+	import { rssiDeltaClass } from '$lib/ui/rssiColor';
+	import { t } from '$lib/stores/locale.svelte';
 
 	let { data }: PageProps = $props();
 
