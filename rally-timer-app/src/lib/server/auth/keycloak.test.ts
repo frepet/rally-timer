@@ -2,8 +2,9 @@ import { beforeEach, describe, expect, it, type Mock, vi } from 'vitest';
 import type { RequestEvent } from '@sveltejs/kit';
 import { jwtVerify } from 'jose';
 
+import { DEFAULT_CLIENT_ID } from '$lib/auth/keycloakDefaults';
+
 import {
-	DEFAULT_CLIENT_ID,
 	getBearer,
 	getClientId,
 	hasClientRole,

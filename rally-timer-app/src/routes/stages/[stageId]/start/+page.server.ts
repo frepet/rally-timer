@@ -1,8 +1,11 @@
 import { requireStageEvent } from '$lib/server/events/eventContext';
+import { requireId } from '$lib/server/http/params';
 
-import type { PageServerLoad } from './$types';
-
-export const load: PageServerLoad = async ({ params }) => {
-	const event = await requireStageEvent(Number(params.stageId));
-	return { eventId: event.id };
-};
+export async function load({
+	params
+}: {
+	params: { stageId: string };
+}): Promise<{ eventId: number }> {
+	const { id: eventId } = await requireStageEvent(requireId(params.stageId));
+	return { eventId };
+}

@@ -5,6 +5,7 @@
 	import { eventApiUrl } from '$lib/api/eventUrl';
 	import { kcFetch } from '$lib/api/kcFetch';
 	import { startLiveRefresh } from '$lib/api/liveRefresh';
+	import type { RallyBundle } from '$lib/contracts/rally';
 	import type { AppEvent } from '$lib/domain/events/events';
 	import { buildLiveStages } from '$lib/domain/rally/liveStages';
 	import { buildRallyRows } from '$lib/domain/rally/rallyRows';
@@ -18,7 +19,6 @@
 	import RelayResults from '$lib/features/relay/RelayResults.svelte';
 	import TrainingResults from '$lib/features/training/TrainingResults.svelte';
 	import { t } from '$lib/stores/locale.svelte';
-	import type { BundleResponse } from '$lib/types';
 
 	let { event }: { event: AppEvent } = $props();
 	const activeView = $derived(event.type);
@@ -41,7 +41,7 @@
 	let trainingConfig = $state<TrainingConfig>({ gate_id: null, drivers: [] });
 	let relay = $state<{ required_laps: number; race: RelayRace } | null>(null);
 
-	let bundle = $state<BundleResponse>({
+	let bundle = $state<RallyBundle>({
 		drivers: [],
 		stages: [],
 		start_events: [],

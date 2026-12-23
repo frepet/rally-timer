@@ -2,7 +2,12 @@ import { beforeEach, expect, it, type Mock, vi } from 'vitest';
 
 import { sql, type Sql } from '$lib/server/db';
 
-import { getEvent, requireEvent, requireMutableEvent, requireStageEvent } from './eventContext';
+import {
+	lockEvent,
+	requireEvent,
+	requireMutableEvent,
+	requireMutableStageEvent
+} from './eventContext';
 
 vi.mock('$lib/server/db', () => ({ sql: vi.fn() }));
 const query = sql as unknown as Mock;
@@ -22,17 +27,17 @@ it('rejects wrong event type and locked mutations', async () => {
 	).rejects.toMatchObject({ status: 400 });
 	query.mockResolvedValue([{ ...row, is_locked: true }]);
 	await expect(
-		requireMutableEvent(new URL('https://example.test/?event_id=1'))
+		requireMutableEvent(new URL('https://example.test/?event_id=1'), 'rally', sql)
 	).rejects.toMatchObject({ status: 409 });
 });
 it('derives event from stage and validates event lock', async () => {
 	query
 		.mockResolvedValueOnce([{ event_id: 1 }])
 		.mockResolvedValueOnce([{ ...row, is_locked: true }]);
-	await expect(requireStageEvent(7, true)).rejects.toMatchObject({ status: 409 });
+	await expect(requireMutableStageEvent(7, sql)).rejects.toMatchObject({ status: 409 });
 });
 it('takes row lock within a transaction to serialize submission and writes', async () => {
 	const tx = vi.fn().mockResolvedValue([row]);
-	expect((await getEvent(1, tx as unknown as Sql)).created_at).toBe(123);
+	expect((await lockEvent(1, tx as unknown as Sql)).created_at).toBe(123);
 	expect(tx.mock.calls[0][0].join('?')).toContain('FOR UPDATE');
 });

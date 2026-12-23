@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { kcFetch } from '$lib/api/kcFetch';
 	import { t } from '$lib/stores/locale.svelte';
-	import type { SiteTheme } from '$lib/types';
+	import type { SiteTheme } from '$lib/themes/siteTheme';
 
 	// Admin-only switch for the site-wide seasonal theme (stored in settings).
 	let { theme, onchange }: { theme: SiteTheme; onchange: (theme: SiteTheme) => void } = $props();

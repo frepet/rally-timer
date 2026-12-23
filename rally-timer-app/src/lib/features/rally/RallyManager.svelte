@@ -12,6 +12,7 @@
 
 	import { eventApiUrl } from '$lib/api/eventUrl';
 	import { kcFetch as authenticatedFetch } from '$lib/api/kcFetch';
+	import type { RallyBundle } from '$lib/contracts/rally';
 	import { formatMs } from '$lib/domain/common/duration';
 	import { eventReadyToSubmit } from '$lib/domain/events/eventRules';
 	import { participantIdsAfterToggle } from '$lib/domain/events/participants';
@@ -20,7 +21,6 @@
 	import GateOptions from '$lib/features/gates/GateOptions.svelte';
 	import { auth } from '$lib/stores/auth.svelte';
 	import { t } from '$lib/stores/locale.svelte';
-	import type { BundleResponse } from '$lib/types';
 
 	let {
 		eventId,
@@ -57,7 +57,7 @@
 	let stageGateSelect = $state<Record<number, string>>({});
 	let closeStageStatus = $state<Record<number, string>>({});
 	let allDrivers = $state<Driver[]>([]);
-	let bundle = $state<BundleResponse>({
+	let bundle = $state<RallyBundle>({
 		drivers: [],
 		stages: [],
 		start_events: [],

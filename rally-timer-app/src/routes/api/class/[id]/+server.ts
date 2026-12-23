@@ -1,56 +1,37 @@
 import { error, json, type RequestEvent } from '@sveltejs/kit';
 
 import { throwIfNotAdmin } from '$lib/server/auth/keycloak';
-import { sql } from '$lib/server/db';
-import { classUpdateSchema } from '$lib/server/schemas';
+import { deleteClass, updateClass } from '$lib/server/drivers/classQueries';
+import { readBody } from '$lib/server/http/body';
+import { requireId } from '$lib/server/http/params';
+import { isPgError, PG_FOREIGN_KEY_VIOLATION, PG_UNIQUE_VIOLATION } from '$lib/server/pgErrors';
+import { classUpdateSchema } from '$lib/server/schemas/drivers';
+
+const NOT_FOUND = 'Class not found';
 
 export async function PATCH(event: RequestEvent): Promise<Response> {
 	await throwIfNotAdmin(event);
-	const id = Number(event.params.id);
-	if (!Number.isInteger(id) || id <= 0) throw error(400, 'Invalid id');
-
-	let body: unknown;
+	const id = requireId(event.params.id);
+	const update = await readBody(event, classUpdateSchema);
 	try {
-		body = await event.request.json();
-	} catch {
-		throw error(400, 'Invalid JSON');
-	}
-	const parsed = classUpdateSchema.safeParse(body);
-	if (!parsed.success) return json({ errors: parsed.error.flatten() }, { status: 400 });
-
-	try {
-		const [row] = await sql`
-			UPDATE classes
-			SET
-				name = ${parsed.data.name},
-				start_priority = COALESCE(${parsed.data.start_priority ?? null}, start_priority)
-			WHERE id = ${id}
-			RETURNING id, name, start_priority
-		`;
-		if (!row) throw error(404, 'Class not found');
-		return json(row);
+		const updated = await updateClass(id, update);
+		if (!updated) throw error(404, NOT_FOUND);
+		return json(updated);
 	} catch (e) {
-		if (e instanceof Error && 'code' in e && (e as { code: string }).code === '23505') {
+		if (isPgError(e, PG_UNIQUE_VIOLATION))
 			throw error(409, 'A class with that name already exists');
-		}
 		throw e;
 	}
 }
 
 export async function DELETE(event: RequestEvent): Promise<Response> {
 	await throwIfNotAdmin(event);
-	const id = Number(event.params.id);
-	if (!Number.isInteger(id) || id <= 0) throw error(400, 'Invalid id');
-
 	try {
-		const result = await sql`DELETE FROM classes WHERE id = ${id}`;
-		if (result.count === 0) throw error(404, 'Class not found');
+		if (!(await deleteClass(requireId(event.params.id)))) throw error(404, NOT_FOUND);
 		return new Response(null, { status: 204 });
 	} catch (e) {
-		// drivers.class_id is ON DELETE RESTRICT — surface a conflict instead of a 500
-		if (e instanceof Error && 'code' in e && (e as { code: string }).code === '23503') {
+		if (isPgError(e, PG_FOREIGN_KEY_VIOLATION))
 			throw error(409, 'Class has drivers and cannot be deleted');
-		}
 		throw e;
 	}
 }

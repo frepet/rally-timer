@@ -1,7 +1,7 @@
 import type { Handle, HandleServerError } from '@sveltejs/kit';
 
-import { runMigrations } from '$lib/server/db';
 import { log } from '$lib/server/log';
+import { runMigrations } from '$lib/server/migrate';
 
 // Started lazily on the first request (not at module import) so that building
 // the app never requires a database. All requests wait for migrations.

@@ -13,9 +13,9 @@
 		scheduleBeepAt
 	} from '$lib/audio/beep';
 	import { primeSpeech, speak as speakText } from '$lib/audio/speech';
+	import type { RallyBundle } from '$lib/contracts/rally';
 	import { auth } from '$lib/stores/auth.svelte';
 	import { t } from '$lib/stores/locale.svelte';
-	import type { BundleResponse } from '$lib/types';
 	import { classChipClass } from '$lib/ui/classColor';
 
 	type ScheduledStart = {
@@ -224,7 +224,7 @@
 	async function loadMeta() {
 		const bundleRes = await kcFetch(`/api/bundle?event_id=${data.eventId}`);
 		if (!bundleRes.ok) return;
-		const bundle = (await bundleRes.json()) as BundleResponse;
+		const bundle = (await bundleRes.json()) as RallyBundle;
 		stageName = bundle.stages.find((s) => s.id === stageId)?.name ?? `#${stageId}`;
 	}
 

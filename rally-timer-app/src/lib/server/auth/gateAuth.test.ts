@@ -72,35 +72,35 @@ describe('requireGateCrypto', () => {
 	const body = '{"epc":"AABBCCDD"}';
 
 	it('passes for accepted gate with valid sig', async () => {
-		const gate = { public_key: testPublicKeyPem, status: 'accepted' };
+		const gate = { public_key: testPublicKeyPem, status: 'accepted' } as const;
 		const event = makeSignedEvt(testKeyPair.privateKey, NOW, body);
 
 		await expect(requireGateCrypto(event, gate, body)).resolves.toBeUndefined();
 	});
 
 	it('throws 403 for gate with no public_key', async () => {
-		const gate = { public_key: null, status: 'accepted' };
+		const gate = { public_key: null, status: 'accepted' } as const;
 		const event = makeSignedEvt(testKeyPair.privateKey, NOW, body);
 
 		await expect(requireGateCrypto(event, gate, body)).rejects.toMatchObject({ status: 403 });
 	});
 
 	it('throws 403 for pending gate even with valid sig', async () => {
-		const gate = { public_key: testPublicKeyPem, status: 'pending' };
+		const gate = { public_key: testPublicKeyPem, status: 'pending' } as const;
 		const event = makeSignedEvt(testKeyPair.privateKey, NOW, body);
 
 		await expect(requireGateCrypto(event, gate, body)).rejects.toMatchObject({ status: 403 });
 	});
 
 	it('throws 403 for rejected gate even with valid sig', async () => {
-		const gate = { public_key: testPublicKeyPem, status: 'rejected' };
+		const gate = { public_key: testPublicKeyPem, status: 'rejected' } as const;
 		const event = makeSignedEvt(testKeyPair.privateKey, NOW, body);
 
 		await expect(requireGateCrypto(event, gate, body)).rejects.toMatchObject({ status: 403 });
 	});
 
 	it('throws 401 for stale timestamp (>60s old)', async () => {
-		const gate = { public_key: testPublicKeyPem, status: 'accepted' };
+		const gate = { public_key: testPublicKeyPem, status: 'accepted' } as const;
 		const staleTs = NOW - 61_000;
 		const event = makeSignedEvt(testKeyPair.privateKey, staleTs, body);
 
@@ -108,7 +108,7 @@ describe('requireGateCrypto', () => {
 	});
 
 	it('throws 401 for future timestamp (>60s ahead)', async () => {
-		const gate = { public_key: testPublicKeyPem, status: 'accepted' };
+		const gate = { public_key: testPublicKeyPem, status: 'accepted' } as const;
 		const futureTs = NOW + 61_000;
 		const event = makeSignedEvt(testKeyPair.privateKey, futureTs, body);
 
@@ -116,7 +116,7 @@ describe('requireGateCrypto', () => {
 	});
 
 	it('throws 401 for missing signature header', async () => {
-		const gate = { public_key: testPublicKeyPem, status: 'accepted' };
+		const gate = { public_key: testPublicKeyPem, status: 'accepted' } as const;
 		const event = {
 			request: {
 				headers: new Headers({ 'x-gate-timestamp': String(NOW) })

@@ -20,6 +20,7 @@ import { POST } from '../../../routes/api/gate-sync/+server';
 //           any query naming gate_events (also via JOIN, e.g. FROM gate_event_events
 //           JOIN gate_events) -> linked passes; honours `timestamp <= ${x}` and a
 //           string[] tag filter
+//           FROM gate_event_events WHERE gate_event_id -> the event the pass was linked to
 //           FROM gate_assignments / events / gates -> fixed rows for the capture path
 // A read that mixes gate_events with a rallycross table, or matches nothing,
 // is recorded as unsupported and throws, so a misrouted lookup can never
@@ -94,13 +95,22 @@ const fx = vi.hoisted(() => {
 			if (rallycross && db.failRallycrossLookups) throw new Error('rallycross lookup failed');
 			if (/\brallycross_heat_entries\b/.test(q))
 				return [
-					{ driver_id: 1, tag: 'TAG-A', ts_ms: START_MS, dnf: false },
-					{ driver_id: 2, tag: 'TAG-B', ts_ms: START_MS, dnf: false },
-					{ driver_id: 3, tag: 'TAG-C', ts_ms: START_MS, dnf: true }
-				];
+					{ driver_id: 1, tag: 'TAG-A', dnf: false },
+					{ driver_id: 2, tag: 'TAG-B', dnf: false },
+					{ driver_id: 3, tag: 'TAG-C', dnf: true }
+				].map((e) => ({
+					...e,
+					driver_name: e.tag,
+					class_name: 'A',
+					ts_ms: START_MS,
+					dnf_time_ms: null,
+					manual_position: null
+				}));
 			if (/\brallycross_heats\b/.test(q)) return db.heat.closed_at === null ? [{ ...db.heat }] : [];
 			if (/\brallycross\b/.test(q)) return [{ event_id: EVENT_ID, gate_id: GATE, cooldown_ms: 0 }];
 
+			if (/\bFROM gate_event_events WHERE gate_event_id\b/.test(q))
+				return db.links.filter((l) => l.gate_event_id === values[0]);
 			if (/\bgate_events\b/.test(q)) {
 				const upTo = boundAfter(strings, values, /timestamp\s*<=\s*$/);
 				const tags = values.find(
@@ -132,7 +142,9 @@ vi.mock('$lib/server/db', () => ({
 	})
 }));
 vi.mock('$lib/server/auth/gateAuth', () => ({ requireGateCrypto: vi.fn(async () => undefined) }));
-vi.mock('$lib/server/realtime/gateEvents', () => ({ emitGateEvent: vi.fn(async () => undefined) }));
+vi.mock('$lib/server/realtime/channels', () => ({
+	gatePassChannel: { send: vi.fn(async () => undefined) }
+}));
 
 const { GATE, db } = fx;
 

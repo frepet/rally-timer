@@ -1,135 +1,52 @@
-import { error, json, type RequestEvent } from '@sveltejs/kit';
+import { json, type RequestEvent } from '@sveltejs/kit';
 
 import { requireGateCrypto } from '$lib/server/auth/gateAuth';
-import { sql } from '$lib/server/db';
-import { captureGatePass } from '$lib/server/gates/eventGates';
+import { fetchGateCredentials, touchGates } from '$lib/server/gates/gateQueries';
+import { handleStoredPasses, type StoredPass, storePass } from '$lib/server/gates/passIngestion';
+import { readSignedBody } from '$lib/server/http/body';
 import { log } from '$lib/server/log';
-import { gatePasses, gatePassRssi } from '$lib/server/metrics/metrics';
-import { autoCloseHeats, type StoredPass } from '$lib/server/rallycross/heatAutoClose';
-import { emitGateEvent } from '$lib/server/realtime/gateEvents';
-import { gateSyncSchema } from '$lib/server/schemas';
+import { countUnknownGatePass } from '$lib/server/metrics/appMetrics';
+import { gateSyncSchema } from '$lib/server/schemas/gates';
 
+/**
+ * Receives a batch of gate passes. The gate drops the batch when the answer is
+ * 200 and sends it again otherwise.
+ */
 export async function POST(event: RequestEvent): Promise<Response> {
-	let rawBody: string;
-	try {
-		rawBody = await event.request.text();
-	} catch {
-		throw error(400, 'Could not read request body');
-	}
+	const { text, body } = await readSignedBody(event, gateSyncSchema);
+	const gateIds = [...new Set(body.events.map((pass) => pass.gate_id))];
+	const gates = await fetchGateCredentials(gateIds);
+	// A 401 or 403 must reject the whole batch, so this comes before any pass
+	// is stored. In practice a batch is always from one gate.
+	for (const gate of gates.values()) await requireGateCrypto(event, gate, text);
 
-	let bodyJson: unknown;
-	try {
-		bodyJson = JSON.parse(rawBody);
-	} catch {
-		throw error(400, 'Invalid JSON');
-	}
-
-	const parsed = gateSyncSchema.safeParse(bodyJson);
-	if (!parsed.success) return json({ errors: parsed.error.flatten() }, { status: 400 });
-
-	const { events } = parsed.data;
-	const now = Date.now();
-
-	// Resolve every distinct gate once (avoids a per-event SELECT) and
-	// authenticate up front: a 401/403 must reject the whole batch.
-	const gateIds = [...new Set(events.map((e) => e.gate_id))];
-	const gateRows = gateIds.length
-		? await sql<
-				{
-					id: string;
-					stage_id: number | null;
-					public_key: string | null;
-					status: string;
-				}[]
-			>`
-				SELECT id, stage_id, public_key, status FROM gates WHERE id = ANY(${gateIds})
-			`
-		: [];
-	const gates = new Map(gateRows.map((g) => [g.id, g]));
-
-	// Authenticate each gate via Ed25519. In practice a batch is always from
-	// one gate, so the signature covers its own events.
-	for (const gate of gateRows) {
-		await requireGateCrypto(event, gate, rawBody);
-	}
-
-	let stored = 0;
-	let finishAdded = 0;
-	let skipped = 0; // events for gates we don't know — permanent, reader can drop
-	let failed = 0; // transient errors — reader must retry
-	const emit: Parameters<typeof emitGateEvent>[0][] = [];
-	const newPasses: StoredPass[] = [];
-
-	for (const evt of events) {
-		const gate = gates.get(evt.gate_id);
-		if (!gate) {
+	const stored: StoredPass[] = [];
+	let skipped = 0; // from gates we don't know; sending them again won't help
+	let failed = 0; // the gate must send these again
+	for (const pass of body.events) {
+		if (!gates.has(pass.gate_id)) {
 			skipped++;
-			gatePasses.inc({ gate_id: 'unknown', result: 'unknown_gate' });
+			countUnknownGatePass();
 			continue;
 		}
 		try {
-			const passId = await sql.begin(async (tx) => {
-				const tsql = tx as unknown as typeof sql;
-				const [row] = await tsql<{ id: number }[]>`
-					INSERT INTO gate_events (gate_id, tag, timestamp, rssi, synced_at)
-					VALUES (${evt.gate_id}, ${evt.tag}, ${evt.timestamp_ms}, ${evt.rssi ?? null}, ${now})
-					ON CONFLICT (gate_id, tag, timestamp) DO NOTHING
-					RETURNING id
-				`;
-				if (!row) return null;
-				if (await captureGatePass(tsql, evt.gate_id, row.id, evt.timestamp_ms, evt.tag))
-					finishAdded++;
-				return row.id;
-			});
-			const inserted = passId !== null;
-			gatePasses.inc({ gate_id: evt.gate_id, result: inserted ? 'stored' : 'duplicate' });
-			if (inserted) {
-				stored++;
-				newPasses.push({
-					id: passId,
-					gate_id: evt.gate_id,
-					tag: evt.tag,
-					timestamp_ms: evt.timestamp_ms
-				});
-				if (evt.rssi != null) gatePassRssi.observe({ gate_id: evt.gate_id }, evt.rssi);
-				emit.push({
-					gate_id: evt.gate_id,
-					tag: evt.tag,
-					rssi: evt.rssi ?? null,
-					timestamp_ms: evt.timestamp_ms
-				});
-			}
+			const storedPass = await storePass(pass);
+			if (storedPass) stored.push(storedPass);
 		} catch (e) {
 			failed++;
-			gatePasses.inc({ gate_id: evt.gate_id, result: 'failed' });
-			log.error('gate-sync event insert failed', { gate_id: evt.gate_id, error: String(e) });
+			log.error('Gate pass insert failed', { gate_id: pass.gate_id, error: String(e) });
 		}
 	}
+	if (stored.length > 0) await touchGates(gateIds);
+	await handleStoredPasses(stored);
 
-	// Best effort: a failure here must not fail the batch, or the gate would
-	// resend it forever.
-	if (newPasses.length > 0) {
-		try {
-			await autoCloseHeats(newPasses);
-		} catch (e) {
-			log.error('gate-sync heat auto-close failed', {
-				error: String(e),
-				stack: e instanceof Error ? e.stack : undefined
-			});
-		}
-	}
-
-	if (stored > 0) {
-		await sql`UPDATE gates SET last_seen = ${now} WHERE id = ANY(${gateIds})`;
-		for (const e of emit) {
-			try {
-				await emitGateEvent(e);
-			} catch (err) {
-				log.warn('gate-sync NOTIFY failed', { error: String(err) });
-			}
-		}
-	}
-
-	const status = failed > 0 ? 500 : 200;
-	return json({ stored, finish_added: finishAdded, skipped, failed }, { status });
+	return json(
+		{
+			stored: stored.length,
+			finish_added: stored.filter((pass) => pass.finishAdded).length,
+			skipped,
+			failed
+		},
+		{ status: failed > 0 ? 500 : 200 }
+	);
 }

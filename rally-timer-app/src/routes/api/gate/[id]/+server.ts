@@ -1,81 +1,42 @@
 import { error, json, type RequestEvent } from '@sveltejs/kit';
 
-import { registerGate } from '$lib/server/auth/gateAuth';
 import { throwIfNotAdmin } from '$lib/server/auth/keycloak';
-import { sql } from '$lib/server/db';
-import { requireStageEvent } from '$lib/server/events/eventContext';
-import { assignGate, releaseGate } from '$lib/server/gates/eventGates';
-import { gateAssignSchema, gateRegisterSchema } from '$lib/server/schemas';
+import type { Sql } from '$lib/server/db';
+import { requireMutableStageEvent } from '$lib/server/events/eventContext';
+import { assignGate, releaseFromCurrentEvent } from '$lib/server/gates/gateAssignments';
+import { deleteGate, renameGate, setGateStatus } from '$lib/server/gates/gateQueries';
+import { readBody } from '$lib/server/http/body';
+import { gateUpdateSchema } from '$lib/server/schemas/gates';
+import { inTransaction } from '$lib/server/transaction';
 
-export async function POST(event: RequestEvent): Promise<Response> {
-	let body: unknown;
-	try {
-		body = await event.request.json();
-	} catch {
-		throw error(400, 'Invalid JSON');
-	}
-	const parsed = gateRegisterSchema.safeParse(body);
-	if (!parsed.success) return json({ errors: parsed.error.flatten() }, { status: 400 });
+/** Older gates register here instead of on the collection. */
+export { POST } from '../+server';
 
-	return registerGate(event, parsed.data);
+function requireGateId({ params }: RequestEvent): string {
+	if (!params.id) throw error(400, 'Missing gate id');
+	return params.id;
+}
+
+/** Connects the gate to a stage; null disconnects it from whatever it serves. */
+async function moveGate(tx: Sql, gateId: string, stageId: number | null): Promise<void> {
+	if (stageId === null) return releaseFromCurrentEvent(tx, gateId);
+	const { id: eventId } = await requireMutableStageEvent(stageId, tx);
+	await assignGate(tx, gateId, eventId, stageId);
 }
 
 export async function PATCH(event: RequestEvent): Promise<Response> {
 	await throwIfNotAdmin(event);
-	const { id } = event.params;
-	if (!id) throw error(400, 'Missing gate id');
-
-	let body: unknown;
-	try {
-		body = await event.request.json();
-	} catch {
-		throw error(400, 'Invalid JSON');
-	}
-	const parsed = gateAssignSchema.safeParse(body);
-	if (!parsed.success) return json({ errors: parsed.error.flatten() }, { status: 400 });
-
-	const { stage_id, name, status } = parsed.data;
-
-	if (stage_id !== undefined)
-		await sql.begin(async (transaction) => {
-			const tx = transaction as unknown as typeof sql;
-			if (stage_id !== null) {
-				const owner = await requireStageEvent(stage_id, true, tx);
-				await assignGate(tx, id, owner.id, stage_id);
-			} else {
-				const [current] = await tx<
-					{ event_id: number }[]
-				>`SELECT event_id FROM gate_assignments WHERE gate_id=${id} AND released_at IS NULL`;
-				if (current) await releaseGate(tx, id, current.event_id);
-			}
-		});
-	if (name !== undefined) {
-		await sql`UPDATE gates SET name = ${name} WHERE id = ${id}`;
-	}
-	if (status !== undefined) {
-		await sql`UPDATE gates SET status = ${status} WHERE id = ${id}`;
-	}
-
+	const id = requireGateId(event);
+	const { stage_id, name, status } = await readBody(event, gateUpdateSchema);
+	if (stage_id !== undefined) await inTransaction((tx) => moveGate(tx, id, stage_id));
+	if (name !== undefined) await renameGate(id, name);
+	if (status !== undefined) await setGateStatus(id, status);
 	return json({ id, updated: true });
 }
 
 export async function DELETE(event: RequestEvent): Promise<Response> {
 	await throwIfNotAdmin(event);
-	const { id } = event.params;
-	if (!id) throw error(400, 'Missing gate id');
-
-	await sql.begin(async (transaction) => {
-		const tx = transaction as unknown as typeof sql;
-		// Gate mutex prevents a new assignment appearing between validation and deletion.
-		await tx`SELECT id FROM gates WHERE id=${id} FOR UPDATE`;
-		const active =
-			await tx`SELECT id FROM gate_assignments WHERE gate_id=${id} AND released_at IS NULL`;
-		if (active.length) throw error(409, 'Disconnect this gate before deleting it');
-		const history =
-			await tx`SELECT ge.id FROM gate_events ge JOIN gate_event_events gee ON gee.gate_event_id=ge.id WHERE ge.gate_id=${id} LIMIT 1`;
-		if (history.length)
-			throw error(409, 'This gate has saved event results; reject the gate instead of deleting it');
-		await tx`DELETE FROM gates WHERE id=${id}`;
-	});
+	const id = requireGateId(event);
+	await inTransaction((tx) => deleteGate(tx, id));
 	return json({ deleted: true });
 }

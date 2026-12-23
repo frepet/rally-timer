@@ -1,22 +1,15 @@
 import { error, json, type RequestEvent } from '@sveltejs/kit';
 
 import { throwIfNotAdmin } from '$lib/server/auth/keycloak';
-import { sql } from '$lib/server/db';
 import { requireEvent } from '$lib/server/events/eventContext';
-import { idParam } from '$lib/server/schemas';
+import { requireId } from '$lib/server/http/params';
+import { removeTrainingPass } from '$lib/server/training/trainingQueries';
 
+/** Removes the lap that ends with this gate pass. */
 export async function DELETE(event: RequestEvent): Promise<Response> {
 	await throwIfNotAdmin(event);
-	const appEvent = await requireEvent(event.url, 'training');
-
-	const parsed = idParam.safeParse(event.params.id);
-	if (!parsed.success) throw error(400, 'Invalid id');
-	const id = parsed.data;
-
-	const [row] = await sql<{ id: number }[]>`
-		DELETE FROM gate_event_events WHERE gate_event_id = ${id} AND event_id = ${appEvent.id} RETURNING gate_event_id AS id
-	`;
-	if (!row) throw error(404, 'Event not found');
-
+	const { id: eventId } = await requireEvent(event.url, 'training');
+	if (!(await removeTrainingPass(eventId, requireId(event.params.id))))
+		throw error(404, 'Event not found');
 	return json({ deleted: true });
 }

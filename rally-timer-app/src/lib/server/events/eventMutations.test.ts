@@ -11,8 +11,16 @@ vi.mock('$lib/server/db', () => {
 	return { sql };
 });
 vi.mock('$lib/server/auth/keycloak', () => ({ throwIfNotAdmin: vi.fn() }));
-vi.mock('./eventContext', () => ({ requireStageEvent: m.stage }));
-vi.mock('$lib/server/gates/eventGates', () => ({ releaseGate: m.release, assignGate: m.assign }));
+vi.mock('./eventContext', () => ({
+	requireStageEvent: vi.fn(),
+	requireHeatEvent: vi.fn(),
+	requireMutableHeatEvent: vi.fn(),
+	requireMutableStageEvent: m.stage
+}));
+vi.mock('$lib/server/gates/gateAssignments', () => ({
+	releaseGate: m.release,
+	assignGate: m.assign
+}));
 const request = {
 	params: { id: '9' },
 	url: new URL('http://localhost/api/stage/9/close?event_id=42')

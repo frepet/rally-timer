@@ -1,23 +1,16 @@
 import { error, json, type RequestEvent } from '@sveltejs/kit';
 
 import { requireGateCrypto } from '$lib/server/auth/gateAuth';
-import { sql } from '$lib/server/db';
-import { gateHeartbeats } from '$lib/server/metrics/metrics';
+import { fetchGateCredentials, touchGates } from '$lib/server/gates/gateQueries';
+import { gateHeartbeats } from '$lib/server/metrics/appMetrics';
 
 export async function POST(event: RequestEvent): Promise<Response> {
-	const { id } = event.params;
-	if (!id) throw error(400, 'Missing gate id');
-
-	const [gate] = await sql<{ public_key: string | null; status: string }[]>`
-		SELECT public_key, status FROM gates WHERE id = ${id}
-	`;
+	const id = event.params.id ?? '';
+	const gate = (await fetchGateCredentials([id])).get(id);
 	if (!gate) throw error(404, 'Gate not registered');
-
 	await requireGateCrypto(event, gate, '');
 
-	const now = Date.now();
-	await sql`UPDATE gates SET last_seen = ${now} WHERE id = ${id}`;
+	await touchGates([id]);
 	gateHeartbeats.inc({ gate_id: id });
-
 	return json({ ok: true });
 }

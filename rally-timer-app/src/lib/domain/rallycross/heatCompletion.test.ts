@@ -1,62 +1,48 @@
-import { expect, it } from 'vitest';
+import { describe, expect, it } from 'vitest';
 
-import { heatIsComplete } from './heatCompletion';
+import type { HeatEntry } from './heat';
+import { heatCompletedAt } from './heatCompletion';
 
-it('waits for every racing driver to finish required laps', () => {
-	const entries = [
-		{ tag: 'a', ts_ms: 100, dnf: false },
-		{ tag: 'b', ts_ms: 100, dnf: false }
-	];
-	expect(heatIsComplete(entries, [{ tag: 'a', timestamp: 200 }], 1, 0)).toBe(false);
-	expect(
-		heatIsComplete(
-			entries,
-			[
-				{ tag: 'a', timestamp: 200 },
-				{ tag: 'b', timestamp: 300 }
-			],
-			1,
-			0
-		)
-	).toBe(true);
-});
-it('ignores DNF entries and passes before driver start', () => {
-	expect(
-		heatIsComplete(
-			[
-				{ tag: 'a', ts_ms: 100, dnf: false },
-				{ tag: 'b', ts_ms: 100, dnf: true }
-			],
-			[{ tag: 'a', timestamp: 90 }],
-			1,
-			0
-		)
-	).toBe(false);
-	expect(
-		heatIsComplete(
-			[
-				{ tag: 'a', ts_ms: 100, dnf: false },
-				{ tag: 'b', ts_ms: 100, dnf: true }
-			],
-			[{ tag: 'a', timestamp: 200 }],
-			1,
-			0
-		)
-	).toBe(true);
-});
-it('completes once every racing driver has crossed the line after the leader finished', () => {
-	const entries = [
-		{ tag: 'leader', ts_ms: 100, dnf: false },
-		{ tag: 'lapped', ts_ms: 100, dnf: false }
-	];
-	const leaderDone = [
-		{ tag: 'leader', timestamp: 200 },
-		{ tag: 'leader', timestamp: 300 },
-		{ tag: 'leader', timestamp: 400 }, // 3/3 laps: flag falls at 400
-		{ tag: 'lapped', timestamp: 250 }
-	];
-	expect(heatIsComplete(entries, leaderDone, 3, 0)).toBe(false);
-	expect(heatIsComplete(entries, [...leaderDone, { tag: 'lapped', timestamp: 450 }], 3, 0)).toBe(
-		true
-	);
+const NO_COOLDOWN = 0;
+
+function entry(tag: string, passes: number[], dnf = false): HeatEntry {
+	return {
+		driver_id: tag.charCodeAt(0),
+		driver_name: tag,
+		class_id: 1,
+		class_name: 'A',
+		tag,
+		ts_ms: 100,
+		dnf,
+		dnf_time_ms: null,
+		passes,
+		manual_position: null
+	};
+}
+
+describe('heatCompletedAt', () => {
+	it('waits for every racing driver to finish the required laps', () => {
+		expect(heatCompletedAt([entry('a', [200]), entry('b', [])], 1, NO_COOLDOWN)).toBeNull();
+		expect(heatCompletedAt([entry('a', [200]), entry('b', [300])], 1, NO_COOLDOWN)).toBe(300);
+	});
+
+	it('does not wait for drivers who are out', () => {
+		expect(heatCompletedAt([entry('a', [200]), entry('b', [], true)], 1, NO_COOLDOWN)).toBe(200);
+	});
+
+	it('is not complete when nobody is racing', () => {
+		expect(heatCompletedAt([], 1, NO_COOLDOWN)).toBeNull();
+		expect(heatCompletedAt([entry('a', [200], true)], 1, NO_COOLDOWN)).toBeNull();
+	});
+
+	it('lets lapped drivers finish at their next pass after the leader', () => {
+		const leader = entry('a', [200, 300, 400]); // 3/3 laps: the flag falls at 400
+		expect(heatCompletedAt([leader, entry('b', [250])], 3, NO_COOLDOWN)).toBeNull();
+		expect(heatCompletedAt([leader, entry('b', [250, 450])], 3, NO_COOLDOWN)).toBe(450);
+	});
+
+	it('uses the completing pass, not later ones', () => {
+		const entries = [entry('a', [200, 900]), entry('b', [300])];
+		expect(heatCompletedAt(entries, 1, NO_COOLDOWN)).toBe(300);
+	});
 });

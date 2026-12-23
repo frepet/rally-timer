@@ -1,7 +1,8 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { fetchClosedHeatResults } from '$lib/server/rallycross/rallycrossData';
-import { fetchTrainingDriverInputs } from '$lib/server/training/trainingData';
+import { sql } from '$lib/server/db';
+import { fetchClosedHeatResults } from '$lib/server/rallycross/heatResultQueries';
+import { fetchTrainingDriverInputs } from '$lib/server/training/trainingQueries';
 
 const m = vi.hoisted(() => ({ sql: vi.fn() }));
 vi.mock('$lib/server/db', () => ({ sql: m.sql }));
@@ -20,10 +21,7 @@ describe('saved event timing after gate release', () => {
 				class_name: 'A'
 			}
 		]);
-		const result = await fetchTrainingDriverInputs(
-			{ gate_id: null, cooldown_ms: 100, started_at: 1 },
-			42
-		);
+		const result = await fetchTrainingDriverInputs({ started_at: 1 }, 42);
 		expect(result[0].passes).toHaveLength(1);
 		const query = m.sql.mock.calls[0];
 		expect(query[0].join('')).toContain('gate_event_events');
@@ -52,7 +50,7 @@ describe('saved event timing after gate release', () => {
 				];
 			return [{ tag: 'car', timestamp: 2000 }];
 		});
-		const result = await fetchClosedHeatResults({ gate_id: null, cooldown_ms: 100 }, 42);
+		const result = await fetchClosedHeatResults(42, 100, sql);
 		expect(result[0].finished).toBe(true);
 		const passes = m.sql.mock.calls.find((c) => c[0].join('').includes('FROM gate_events'));
 		expect(passes![0].join('')).toContain('gate_event_events');

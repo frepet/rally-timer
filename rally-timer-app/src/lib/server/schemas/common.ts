@@ -1,0 +1,25 @@
+import { z } from 'zod';
+
+import { MINUTE_MS } from '$lib/domain/common/duration';
+
+const MAX_TAG_LENGTH = 50;
+const MAX_COOLDOWN_MS = 10 * MINUTE_MS;
+
+/** A database id, as a JSON number or as text from a URL. */
+export const idParam = z
+	.union([z.number().int().positive(), z.string().regex(/^[1-9]\d*$/)])
+	.transform(Number);
+
+export const uuidParam = z.uuid();
+
+/** Text that must hold something other than whitespace; stored without it at the ends. */
+export function requiredText(maxLength: number): z.ZodString {
+	return z.string().trim().min(1).max(maxLength);
+}
+
+export const tagText = requiredText(MAX_TAG_LENGTH);
+
+export const cooldownMs = z.number().int().nonnegative().max(MAX_COOLDOWN_MS);
+
+/** The gate that times an event; null disconnects the current one. */
+export const eventGateId = uuidParam.nullable();

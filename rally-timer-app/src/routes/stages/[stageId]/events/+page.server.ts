@@ -1,12 +1,16 @@
+import type { RallyBundle } from '$lib/contracts/rally';
 import { requireStageEvent } from '$lib/server/events/eventContext';
-import type { BundleResponse } from '$lib/types';
+import { requireId } from '$lib/server/http/params';
+import { fetchRallyBundle } from '$lib/server/rally/bundleQueries';
 
-import type { PageServerLoad } from './$types';
+interface StageEventsPage {
+	stageId: number;
+	eventId: number;
+	bundle: RallyBundle;
+}
 
-export const load: PageServerLoad = async ({ params, fetch }) => {
-	const stageId = Number(params.stageId);
-	const event = await requireStageEvent(stageId);
-	const response = await fetch(`/api/bundle?event_id=${event.id}`);
-	const bundle: BundleResponse = await response.json();
-	return { stageId, eventId: event.id, bundle };
-};
+export async function load({ params }: { params: { stageId: string } }): Promise<StageEventsPage> {
+	const stageId = requireId(params.stageId);
+	const { id: eventId } = await requireStageEvent(stageId);
+	return { stageId, eventId, bundle: await fetchRallyBundle(eventId) };
+}

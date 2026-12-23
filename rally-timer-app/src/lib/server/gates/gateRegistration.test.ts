@@ -1,26 +1,31 @@
-import { expect, it, type Mock, vi } from 'vitest';
-import type { RequestEvent } from '@sveltejs/kit';
+import { beforeEach, expect, it, vi } from 'vitest';
 
-import { registerGate } from '$lib/server/auth/gateAuth';
-import { sql } from '$lib/server/db';
+import { registerGate } from './gateRegistration';
 
-vi.mock('$lib/server/db', () => ({ sql: vi.fn() }));
+const m = vi.hoisted(() => ({ sql: vi.fn() }));
+vi.mock('$lib/server/db', () => ({ sql: m.sql }));
+
+const registration = {
+	id: 'ce728083-32ee-4d99-b97c-437f8300971f',
+	name: 'Gate-ce728083',
+	public_key: 'test-public-key'
+};
+
+beforeEach(() => m.sql.mockReset());
 
 it('does not overwrite an admin-edited gate name on re-registration', async () => {
-	const mockedSql = sql as unknown as Mock;
-	mockedSql.mockReset();
-	mockedSql.mockResolvedValueOnce([{ id: 'ce728083-32ee-4d99-b97c-437f8300971f' }]);
-	mockedSql.mockResolvedValueOnce([]);
-	mockedSql.mockResolvedValueOnce([{ status: 'accepted' }]);
+	m.sql.mockResolvedValueOnce([{ status: 'accepted' }]);
 
-	const response = await registerGate({} as RequestEvent, {
-		id: 'ce728083-32ee-4d99-b97c-437f8300971f',
-		name: 'Gate-ce728083',
-		public_key: 'test-public-key'
-	});
-
-	expect(response.status).toBe(200);
-	const update = mockedSql.mock.calls[1]?.[0].join('?') ?? '';
+	expect(await registerGate(registration)).toEqual({ created: false, status: 'accepted' });
+	expect(m.sql).toHaveBeenCalledTimes(1);
+	const update = m.sql.mock.calls[0][0].join('?');
 	expect(update).toMatch(/UPDATE gates SET/);
 	expect(update).not.toMatch(/\bname\s*=/);
+});
+
+it('adds an unknown gate as pending', async () => {
+	m.sql.mockResolvedValueOnce([]).mockResolvedValueOnce([{ status: 'pending' }]);
+
+	expect(await registerGate(registration)).toEqual({ created: true, status: 'pending' });
+	expect(m.sql.mock.calls[1][0].join('?')).toMatch(/INSERT INTO gates/);
 });

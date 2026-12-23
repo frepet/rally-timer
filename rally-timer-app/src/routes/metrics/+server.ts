@@ -1,20 +1,15 @@
-import { loadDomainState } from '$lib/server/metrics/domainState';
-import {
-	family,
-	renderCounters,
-	renderDomainState,
-	renderHistograms,
-	renderMetrics,
-	snapshotProcess
-} from '$lib/server/metrics/metrics';
+import { renderAppMetrics } from '$lib/server/metrics/appMetrics';
+import { loadDomainState, renderDomainMetrics } from '$lib/server/metrics/domainMetrics';
+import { renderProcessMetrics, snapshotProcess } from '$lib/server/metrics/processMetrics';
+import { family } from '$lib/server/metrics/prometheus';
 
 const DB_TIMEOUT_MS = 5000;
 
-// Scraped by Prometheus (ServiceMonitor in fph-cluster). A database failure
-// must not fail the scrape: `up` means the app and its mesh path work, and
-// rally_timer_db_up reports Postgres separately.
-export async function GET(): Promise<Response> {
-	let body = renderMetrics(snapshotProcess()) + renderCounters() + renderHistograms();
+function databaseUp(up: boolean): string {
+	return family('rally_timer_db_up', 'gauge', 'Postgres reachable.', [{ value: up ? 1 : 0 }]);
+}
+
+async function databaseMetrics(): Promise<string> {
 	try {
 		const state = await Promise.race([
 			loadDomainState(),
@@ -22,12 +17,18 @@ export async function GET(): Promise<Response> {
 				setTimeout(() => reject(new Error('timeout')), DB_TIMEOUT_MS).unref()
 			)
 		]);
-		body +=
-			renderDomainState(state) +
-			family('rally_timer_db_up', 'gauge', 'Postgres reachable.', [{ value: 1 }]);
+		return renderDomainMetrics(state) + databaseUp(true);
 	} catch {
-		body += family('rally_timer_db_up', 'gauge', 'Postgres reachable.', [{ value: 0 }]);
+		return databaseUp(false);
 	}
+}
+
+// Scraped by Prometheus (ServiceMonitor in fph-cluster). A database failure
+// must not fail the scrape: `up` means the app and its mesh path work, and
+// rally_timer_db_up reports Postgres separately.
+export async function GET(): Promise<Response> {
+	const body =
+		renderProcessMetrics(snapshotProcess()) + renderAppMetrics() + (await databaseMetrics());
 	return new Response(body, {
 		headers: { 'content-type': 'text/plain; version=0.0.4; charset=utf-8' }
 	});

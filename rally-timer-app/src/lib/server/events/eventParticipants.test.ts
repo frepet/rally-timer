@@ -15,7 +15,10 @@ vi.mock('$lib/server/db', () => {
 	return { sql };
 });
 vi.mock('$lib/server/auth/keycloak', () => ({ throwIfNotAdmin: vi.fn() }));
-vi.mock('./eventContext', () => ({ requireStageEvent: m.context, requireMutableEvent: m.context }));
+vi.mock('./eventContext', () => ({
+	requireMutableStageEvent: m.context,
+	requireMutableEvent: m.context
+}));
 function req(body: unknown): RequestEvent {
 	return {
 		url: new URL('http://localhost/?event_id=42'),
@@ -24,8 +27,9 @@ function req(body: unknown): RequestEvent {
 }
 describe('participant admission', () => {
 	it('rejects a manual start for a driver outside the event', async () => {
-		const res = await start(req({ stage_id: 1, driver_id: 99 }));
-		expect(res.status).toBe(400);
+		await expect(start(req({ stage_id: 1, driver_id: 99 }))).rejects.toMatchObject({
+			status: 400
+		});
 	});
 	it('rejects a heat containing a driver outside the event', async () => {
 		await expect(heat(req({ driver_ids: [99] }))).rejects.toMatchObject({ status: 400 });

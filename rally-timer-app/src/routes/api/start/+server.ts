@@ -1,34 +1,27 @@
-import { json, type RequestEvent } from '@sveltejs/kit';
+import { error, json, type RequestEvent } from '@sveltejs/kit';
 
 import { throwIfNotAdmin } from '$lib/server/auth/keycloak';
-import { sql as db } from '$lib/server/db';
-import { requireStageEvent } from '$lib/server/events/eventContext';
+import { requireMutableStageEvent } from '$lib/server/events/eventContext';
 import { assertEventSelection } from '$lib/server/events/eventSelection';
-import { startEventCreateSchema } from '$lib/server/schemas';
+import { areParticipants } from '$lib/server/events/participantQueries';
+import { readBody } from '$lib/server/http/body';
+import { insertStarts } from '$lib/server/rally/timingRecords';
+import { startCreateSchema } from '$lib/server/schemas/rally';
+import { inTransaction } from '$lib/server/transaction';
 
-// Create a single start_event. The stage start flow schedules the whole field
-// via POST /api/stage/[id]/start; this collection endpoint is for inserting an
-// individual start (manual correction / test fixtures) at an explicit time.
+/**
+ * Adds a single start by hand. The start page schedules whole classes through
+ * `POST /api/stage/[id]/start` instead.
+ */
 export async function POST(event: RequestEvent): Promise<Response> {
-	return db.begin(async (tx) => {
-		const sql = tx as unknown as typeof db;
-		await throwIfNotAdmin(event);
-
-		const parsed = startEventCreateSchema.safeParse(await event.request.json());
-		if (!parsed.success) return json({ errors: parsed.error.flatten() }, { status: 400 });
-		const { stage_id, driver_id, ts_ms } = parsed.data;
-		const appEvent = await requireStageEvent(stage_id, true, sql);
-		assertEventSelection(event.url, appEvent.id);
-		const [participant] =
-			await sql`SELECT driver_id FROM event_participants WHERE event_id = ${appEvent.id} AND driver_id = ${driver_id}`;
-		if (!participant) return json({ error: 'Driver is not an event participant' }, { status: 400 });
-
-		const [row] = await sql`
-		INSERT INTO start_events (stage_id, driver_id, ts_ms)
-		VALUES (${stage_id}, ${driver_id}, ${ts_ms ?? Date.now()})
-		RETURNING id, stage_id, driver_id, ts_ms
-	`;
-
-		return json(row, { status: 201 });
+	await throwIfNotAdmin(event);
+	const { stage_id, driver_id, ts_ms = Date.now() } = await readBody(event, startCreateSchema);
+	const [start] = await inTransaction(async (tx) => {
+		const { id: eventId } = await requireMutableStageEvent(stage_id, tx);
+		assertEventSelection(event.url, eventId);
+		if (!(await areParticipants(tx, eventId, [driver_id])))
+			throw error(400, 'Driver is not an event participant');
+		return insertStarts(tx, [{ stage_id, driver_id, ts_ms }]);
 	});
+	return json(start, { status: 201 });
 }

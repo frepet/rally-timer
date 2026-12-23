@@ -1,35 +1,15 @@
-import { error, json, type RequestEvent } from '@sveltejs/kit';
+import { json, type RequestEvent } from '@sveltejs/kit';
 
 import { throwIfNotAdmin } from '$lib/server/auth/keycloak';
-import { sql as db } from '$lib/server/db';
-import { requireHeatEvent } from '$lib/server/events/eventContext';
-import { assertEventSelection } from '$lib/server/events/eventSelection';
+import { requestedMutableHeat } from '$lib/server/events/nestedResource';
+import { startHeat } from '$lib/server/rallycross/heatLifecycle';
+import { inTransaction } from '$lib/server/transaction';
 
 export async function POST(event: RequestEvent): Promise<Response> {
-	return db.begin(async (tx) => {
-		const sql = tx as unknown as typeof db;
-		await throwIfNotAdmin(event);
-		const appEvent = await requireHeatEvent(Number(event.params.id), true, sql);
-		assertEventSelection(event.url, appEvent.id);
-		const heatId = Number(event.params.id);
-		if (!heatId) throw error(400, 'Invalid heat id');
-
-		const [heat] = await sql<{ id: number; started_at: number | null }[]>`
-		SELECT id, started_at FROM rallycross_heats WHERE id = ${heatId}
-	`;
-		if (!heat) throw error(404, 'Värmelopp hittades inte');
-		if (heat.started_at !== null) throw error(409, 'Värmeloppet är redan startat');
-
-		const [cfg] = await sql`SELECT gate_id FROM rallycross WHERE event_id = ${appEvent.id}`;
-		if (!cfg?.gate_id) throw error(409, 'Assign a gate before starting');
-		const active =
-			await sql`SELECT id FROM rallycross_heats WHERE event_id = ${appEvent.id} AND started_at IS NOT NULL AND closed_at IS NULL`;
-		if (active.length) throw error(409, 'Close the active heat first');
-		const now = Date.now();
-		await sql`UPDATE rallycross_heats SET started_at = ${now} WHERE id = ${heatId}`;
-		await sql`UPDATE rallycross_heat_entries SET ts_ms = ${now} WHERE heat_id = ${heatId}`;
-		await sql`UPDATE rallycross SET started_at = ${now} WHERE event_id = ${appEvent.id} AND started_at IS NULL`;
-
-		return json({ started_at: now });
+	await throwIfNotAdmin(event);
+	const startedAt = await inTransaction(async (tx) => {
+		const heat = await requestedMutableHeat(event, tx);
+		return startHeat(tx, heat.eventId, heat.id);
 	});
+	return json({ started_at: startedAt });
 }

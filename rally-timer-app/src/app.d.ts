@@ -4,7 +4,10 @@ declare global {
 	namespace App {
 		interface Error {
 			message: string;
+			/** Finds the logged details of an unexpected error. */
 			id?: string;
+			/** What was wrong with the request body, per field. */
+			errors?: { formErrors: string[]; fieldErrors: Record<string, string[] | undefined> };
 		}
 		// interface Locals {}
 		// interface PageData {}
