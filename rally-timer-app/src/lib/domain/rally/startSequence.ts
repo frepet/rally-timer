@@ -11,6 +11,8 @@ export type StartSequence<S extends TimedStarter, R extends Starter> = {
 	lastStarted: S | null;
 	/** The class that waits for someone to press Start, once the previous one has left. */
 	waitingClass: R[];
+	/** Nobody is left to start. */
+	noMoreDrivers: boolean;
 };
 
 /**
@@ -37,7 +39,8 @@ export function startSequenceAt<S extends TimedStarter, R extends Starter>(
 		lastStarted,
 		waitingClass: classIsWaiting
 			? remaining.filter((driver) => driver.class_id === nextClassId)
-			: []
+			: [],
+		noMoreDrivers: upcoming.length === 0 && remaining.length === 0
 	};
 }
 

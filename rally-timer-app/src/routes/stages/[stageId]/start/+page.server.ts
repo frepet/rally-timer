@@ -1,11 +1,11 @@
-import { requireStageEvent } from '$lib/server/events/eventContext';
 import { requireId } from '$lib/server/http/params';
+import { fetchStageName } from '$lib/server/rally/stageQueries';
 
-export async function load({
+import type { PageServerLoad } from './$types';
+
+export const load: PageServerLoad = async ({
 	params
-}: {
-	params: { stageId: string };
-}): Promise<{ eventId: number }> {
-	const { id: eventId } = await requireStageEvent(requireId(params.stageId));
-	return { eventId };
-}
+}): Promise<{ stageId: number; stageName: string }> => {
+	const stageId = requireId(params.stageId);
+	return { stageId, stageName: await fetchStageName(stageId) };
+};

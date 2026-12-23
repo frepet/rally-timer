@@ -1,6 +1,7 @@
 <script lang="ts">
 	import type { Gate } from '$lib/contracts/gates';
 	import { gateLabel, isGateOnline } from '$lib/domain/gates/gateStatus';
+	import { auth } from '$lib/stores/auth.svelte';
 	import { t } from '$lib/stores/locale.svelte';
 	import { UserAction } from '$lib/ui/userAction.svelte';
 
@@ -29,12 +30,12 @@
 	<span class="text-xs text-surface-500 dark:text-surface-400"
 		>{online ? t.gateOnline : t.gateOffline}</span
 	>
-	<button
-		type="button"
-		class="ml-0.5 text-surface-400 hover:text-red-500"
-		onclick={confirmDisconnect}
-		disabled={disconnect.running}
-		aria-label={t.disconnectGateTitle}
-		title={t.disconnectGateTitle}>×</button
-	>
+	{#if auth.isAdmin}<button
+			type="button"
+			class="ml-0.5 text-surface-400 hover:text-red-500"
+			onclick={confirmDisconnect}
+			disabled={disconnect.running}
+			aria-label={t.disconnectGateTitle}
+			title={t.disconnectGateTitle}>×</button
+		>{/if}
 </span>

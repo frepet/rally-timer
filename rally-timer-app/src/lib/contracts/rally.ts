@@ -39,7 +39,7 @@ export type StageTimingEvent = {
 	kind: 'start' | 'finish';
 	id: number;
 	timestamp: number;
-	/** Set for starts; a finish is only known by its tag. */
+	/** Null for a finish with a tag that no driver has. */
 	driver_name: string | null;
 	tag: string;
 	rssi: number | null;

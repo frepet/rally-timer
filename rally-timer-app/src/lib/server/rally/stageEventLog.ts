@@ -14,13 +14,14 @@ export async function fetchStageEventLog(stageId: number): Promise<StageTimingEv
 
 		UNION ALL
 
-		SELECT 'finish' AS kind, fe.id, fe.timestamp, NULL AS driver_name, fe.tag,
+		SELECT 'finish' AS kind, fe.id, fe.timestamp, d.name AS driver_name, fe.tag,
 		       (
 		         SELECT ge.rssi FROM gate_events ge
 		         WHERE ge.tag = fe.tag AND ge.timestamp = fe.timestamp
 		         ORDER BY ge.id LIMIT 1
 		       ) AS rssi
 		FROM finish_events fe
+		LEFT JOIN drivers d ON d.tag = fe.tag
 		WHERE fe.stage_id = ${stageId}
 
 		ORDER BY timestamp, kind, id

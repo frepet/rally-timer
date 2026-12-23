@@ -1,256 +1,71 @@
 <script lang="ts">
-	import { onDestroy, onMount } from 'svelte';
-	import {
-		Badge,
-		Button,
-		P,
-		Table,
-		TableBody,
-		TableBodyCell,
-		TableBodyRow,
-		TableHead,
-		TableHeadCell
-	} from 'flowbite-svelte';
-	import { TrashBinOutline } from 'flowbite-svelte-icons';
-
-	import { kcFetch } from '$lib/api/kcFetch';
-	import { rssiDeltaText } from '$lib/domain/common/rssi';
+	import { startPolling } from '$lib/api/polling';
+	import type { Gate } from '$lib/contracts/gates';
+	import type { StageTimingEvent } from '$lib/contracts/rally';
+	import ConnectedGate from '$lib/features/gates/ConnectedGate.svelte';
+	import { fetchGates } from '$lib/features/gates/gateActions';
+	import { fetchStageEvents } from '$lib/features/stage-events/stageEventActions';
+	import StageEventRow from '$lib/features/stage-events/StageEventRow.svelte';
+	import { auth } from '$lib/stores/auth.svelte';
 	import { t } from '$lib/stores/locale.svelte';
-	import { rssiDeltaClass } from '$lib/ui/rssiColor';
 
-	import type { PageProps } from './$types';
+	import type { PageData } from './$types';
 
-	let { data }: PageProps = $props();
+	/** Every start and finish of a stage, to correct what the gate got wrong. */
+	let { data }: { data: PageData } = $props();
 
-	type UnifiedEvent = {
-		kind: 'start' | 'finish';
-		id: number;
-		timestamp: number;
-		driver_name?: string | null;
-		tag?: string | null;
-		rssi?: number | null;
-		rssi_delta?: number | null;
-	};
+	/** Null until loaded. */
+	let events = $state.raw<StageTimingEvent[] | null>(null);
+	let gates = $state.raw<Gate[] | null>(null);
+	const stageGates = $derived(gates?.filter((gate) => gate.stage_id === data.stageId));
 
-	type Gate = {
-		id: string;
-		name: string | null;
-		last_seen: number;
-		stage_id: number | null;
-		stage_name: string | null;
-	};
-
-	let events = $state<UnifiedEvent[]>([]);
-	let gates = $state<Gate[]>([]);
-	let editingKey = $state<string | null>(null);
-	let editTs = $state<string>('');
-
-	function keyOf(e: UnifiedEvent) {
-		return `${e.kind}:${e.id}`;
+	async function loadEvents(): Promise<void> {
+		events = await fetchStageEvents(data.stageId);
+	}
+	async function loadGates(): Promise<void> {
+		gates = await fetchGates();
 	}
 
-	function fmtMs(ms: number): string {
-		const dt = new Date(ms);
-		const pad = (n: number, len = 2) => String(n).padStart(len, '0');
-		return (
-			`${dt.getFullYear()}-${pad(dt.getMonth() + 1)}-${pad(dt.getDate())} ` +
-			`${pad(dt.getHours())}:${pad(dt.getMinutes())}:${pad(dt.getSeconds())}.${pad(dt.getMilliseconds(), 3)}`
-		);
-	}
-
-	function epochToDatetimeLocal(ms: number): string {
-		const dt = new Date(ms);
-		const pad = (n: number, len = 2) => String(n).padStart(len, '0');
-		return (
-			`${dt.getFullYear()}-${pad(dt.getMonth() + 1)}-${pad(dt.getDate())}T` +
-			`${pad(dt.getHours())}:${pad(dt.getMinutes())}:${pad(dt.getSeconds())}.${pad(dt.getMilliseconds(), 3)}`
-		);
-	}
-	function fmtKind(k: UnifiedEvent['kind']): string {
-		return k === 'start' ? t.kindStart : t.kindFinish;
-	}
-
-	async function kcFetchJSON<T>(url: string, init?: RequestInit): Promise<T> {
-		const res = await kcFetch(url, init);
-		if (!res.ok) throw new Error(await res.text());
-		return res.json();
-	}
-
-	async function loadEvents() {
-		if (editingKey) return;
-		events = await kcFetchJSON<UnifiedEvent[]>(`/api/stage/${data.stageId}/events`);
-	}
-
-	async function loadGates() {
-		gates = await kcFetchJSON<Gate[]>('/api/gate');
-	}
-
-	async function unassignGate(gate: Gate) {
-		if (!confirm(t.unassignGateFromStageConfirm(gate.name ?? gate.id))) return;
-		await kcFetchJSON(`/api/gate/${gate.id}`, {
-			method: 'PATCH',
-			headers: { 'content-type': 'application/json' },
-			body: JSON.stringify({ stage_id: null })
-		});
-		await loadGates();
-	}
-
-	function startEdit(e: UnifiedEvent) {
-		editingKey = keyOf(e);
-		editTs = epochToDatetimeLocal(e.timestamp);
-	}
-	function cancelEdit() {
-		editingKey = null;
-		editTs = '';
-	}
-
-	function endpointFor(kind: UnifiedEvent['kind'], id: number): string {
-		return kind === 'start' ? `/api/start/${id}` : `/api/finish/${id}`;
-	}
-
-	async function saveEdit(ev: UnifiedEvent) {
-		const parsed = new Date(editTs).getTime();
-		if (!Number.isFinite(parsed)) {
-			alert(t.invalidDatetime);
-			return;
-		}
-		await kcFetchJSON(endpointFor(ev.kind, ev.id), {
-			method: 'PATCH',
-			headers: { 'content-type': 'application/json' },
-			body: JSON.stringify({ timestamp: parsed })
-		});
-		cancelEdit();
-		await loadEvents();
-	}
-
-	async function deleteEvent(ev: UnifiedEvent) {
-		if (!confirm(t.deleteEventConfirm(fmtKind(ev.kind), ev.id))) return;
-		await kcFetch(endpointFor(ev.kind, ev.id), { method: 'DELETE' });
-		await loadEvents();
-	}
-
-	function isOnline(gate: Gate): boolean {
-		return Date.now() - gate.last_seen < 30000;
-	}
-
-	function driverFromTag(tag: string | null | undefined) {
-		return data.bundle.drivers.find((d) => d.rfid_tag === tag)?.name ?? '—';
-	}
-
-	const stageName = $derived(
-		data.bundle.stages.find((s) => s.id === data.stageId)?.name ?? `#${data.stageId}`
-	);
-
-	let poller: number | null = null;
-	onMount(async () => {
-		await Promise.all([loadEvents(), loadGates()]);
-		poller = window.setInterval(async () => {
-			await loadGates();
-		}, 5000);
+	$effect(() => {
+		loadEvents();
 	});
-	onDestroy(() => {
-		if (poller) clearInterval(poller);
-	});
-
-	const assignedGates = $derived(gates.filter((g) => g.stage_id === data.stageId));
+	$effect(() => startPolling(loadGates));
 </script>
 
 <div class="page">
 	<section class="panel panel-body">
-		<div class="mb-4">
-			<h2 class="panel-title">{t.eventsForStage(stageName)}</h2>
-		</div>
-
-		{#if assignedGates.length}
-			<div class="mb-4 flex flex-wrap gap-2">
-				{#each assignedGates as g (g.id)}
-					<div
-						class="flex items-center gap-1 rounded-full bg-blue-100 px-3 py-1 text-sm dark:bg-blue-900"
-					>
-						<span class="font-medium">{g.name ?? g.id.slice(0, 8)}</span>
-						{#if isOnline(g)}
-							<Badge color="green" class="ml-1">{t.gateOnline}</Badge>
-						{:else}
-							<Badge color="gray" class="ml-1">{t.gateOffline}</Badge>
-						{/if}
-						<button
-							class="ml-1 text-red-500 hover:text-red-700"
-							onclick={() => unassignGate(g)}
-							title={t.disconnectGateTitle}>×</button
-						>
-					</div>
-				{/each}
-			</div>
-		{:else}
-			<P class="mb-4 text-sm text-yellow-600 dark:text-yellow-400">
-				{t.noGateAssignedWarning}
-			</P>
-		{/if}
-
-		<Table hoverable>
-			<TableHead>
-				<TableHeadCell>{t.typeHeader}</TableHeadCell>
-				<TableHeadCell>{t.timestampHeader}</TableHeadCell>
-				<TableHeadCell>{t.epochHeader}</TableHeadCell>
-				<TableHeadCell>{t.driverTagHeader}</TableHeadCell>
-				<TableHeadCell>{t.rssiHeader}</TableHeadCell>
-				<TableHeadCell class="flex justify-end">{t.actions}</TableHeadCell>
-			</TableHead>
-			<TableBody>
-				{#each events as e (keyOf(e))}
-					<TableBodyRow>
-						<TableBodyCell class="font-medium">{fmtKind(e.kind)}</TableBodyCell>
-
-						<TableBodyCell>
-							{#if editingKey === keyOf(e)}
-								<input
-									type="datetime-local"
-									step="0.001"
-									bind:value={editTs}
-									aria-label={t.timestampAriaLabel}
-									class="rounded border border-gray-300 bg-white px-2 py-1 text-sm dark:border-gray-600 dark:bg-gray-700"
-								/>
-							{:else}
-								{fmtMs(e.timestamp)}
-							{/if}
-						</TableBodyCell>
-
-						<TableBodyCell class="font-mono">{e.timestamp}</TableBodyCell>
-
-						<TableBodyCell>
-							{#if e.kind === 'start'}
-								{e.driver_name ?? '—'}
-							{:else}
-								{driverFromTag(e.tag)} ({e.tag})
-							{/if}
-						</TableBodyCell>
-
-						<TableBodyCell class="font-mono">
-							{#if e.rssi != null}{e.rssi} dBm{#if e.rssi_delta != null}&nbsp;(<span
-										class={rssiDeltaClass(e.rssi_delta)}>{rssiDeltaText(e.rssi_delta)}</span
-									>){/if}{:else}—{/if}
-						</TableBodyCell>
-
-						<TableBodyCell class="flex justify-end gap-2">
-							{#if editingKey === keyOf(e)}
-								<Button size="xs" onclick={() => saveEdit(e)}>{t.save}</Button>
-								<Button size="xs" color="light" onclick={cancelEdit}>{t.cancel}</Button>
-							{:else}
-								<Button size="xs" color="alternative" onclick={() => startEdit(e)}>{t.edit}</Button>
-								<Button size="xs" color="red" onclick={() => deleteEvent(e)}
-									><TrashBinOutline size="xs" /></Button
-								>
-							{/if}
-						</TableBodyCell>
-					</TableBodyRow>
-				{/each}
-
-				{#if !events.length}
-					<TableBodyRow>
-						<TableBodyCell colspan={6} class="opacity-70">{t.noEventsYet}</TableBodyCell>
-					</TableBodyRow>
+		<h1 class="panel-title mb-4">{t.eventsForStage(data.stageName)}</h1>
+		<div class="mb-4 flex flex-wrap gap-2">
+			{#each stageGates as gate (gate.id)}
+				<ConnectedGate {gate} ondisconnected={loadGates} />
+			{:else}
+				{#if stageGates}
+					<p class="text-sm text-amber-700 dark:text-amber-300">{t.noGateAssignedWarning}</p>
 				{/if}
-			</TableBody>
-		</Table>
+			{/each}
+		</div>
+		<div class="overflow-x-auto">
+			<table class="data-table">
+				<thead>
+					<tr>
+						<th>{t.eventKindHeader}</th>
+						<th>{t.timestampHeader}</th>
+						<th>{t.epochHeader}</th>
+						<th>{t.driverTagHeader}</th>
+						<th>{t.rssiHeader}</th>
+						{#if auth.isAdmin}<th class="text-right">{t.actions}</th>{/if}
+					</tr>
+				</thead>
+				<tbody>
+					{#each events as event (`${event.kind}:${event.id}`)}
+						<StageEventRow {event} onchanged={loadEvents} />
+					{:else}
+						{#if events}
+							<tr><td colspan={6} class="opacity-70">{t.noStageEvents}</td></tr>
+						{/if}
+					{/each}
+				</tbody>
+			</table>
+		</div>
 	</section>
 </div>

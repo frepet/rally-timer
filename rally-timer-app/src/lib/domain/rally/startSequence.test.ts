@@ -40,7 +40,9 @@ describe('startSequenceAt', () => {
 	});
 
 	it('has no waiting class when everyone has started', () => {
-		expect(startSequenceAt([start(1, 1, 1000)], [], 2000).waitingClass).toEqual([]);
+		const sequence = startSequenceAt([start(1, 1, 1000)], [], 2000);
+		expect(sequence.waitingClass).toEqual([]);
+		expect(sequence.noMoreDrivers).toBe(true);
 	});
 });
 

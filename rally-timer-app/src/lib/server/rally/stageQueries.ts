@@ -1,3 +1,5 @@
+import { error } from '@sveltejs/kit';
+
 import type { StageFinisher, StageSummary } from '$lib/contracts/rally';
 import { sql, type Sql } from '$lib/server/db';
 import { releaseEventGates, releaseGate } from '$lib/server/gates/gateAssignments';
@@ -13,6 +15,12 @@ export async function listStages(eventId: number): Promise<StageSummary[]> {
 		WHERE s.event_id = ${eventId}
 		ORDER BY s.id
 	`;
+}
+
+export async function fetchStageName(stageId: number): Promise<string> {
+	const [stage] = await sql<SavedStage[]>`SELECT id, name FROM stages WHERE id = ${stageId}`;
+	if (!stage) throw error(404, 'Stage not found');
+	return stage.name;
 }
 
 export async function createStage(tx: Sql, eventId: number, name: string): Promise<SavedStage> {

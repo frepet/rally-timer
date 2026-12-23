@@ -3,13 +3,10 @@ export const sv = {
 	eventsForStage: (name: string) => `Händelser för ${name}`,
 	noGateAssignedWarning:
 		'Ingen grind tilldelad. Tilldela en grind från Sträckor-sidan för att ta emot RFID-händelser automatiskt.',
-	typeHeader: 'Typ',
 	timestampHeader: 'Tidsstämpel (lokal)',
 	epochHeader: 'Epoch ms',
 	driverTagHeader: 'Förare (tagg)',
 	rssiHeader: 'RSSI',
-	timestampAriaLabel: 'Tidsstämpel',
-	noEventsYet: 'Inga händelser än.',
 	invalidDatetime: 'Ogiltigt datum/tid.',
 	deleteEventConfirm: (kind: string, id: number) => `Ta bort ${kind} #${id}?`,
 	kindFinish: 'Mål',
@@ -20,7 +17,6 @@ export const sv = {
 	nextClassLabel: 'Nästa klass:',
 	classDoneWaitingForStart: 'Klassen klar — tryck Start för nästa klass',
 	nextClassPreview: 'Nästa klass',
-	remainingLabel: 'kvar',
 	noMoreDrivers: 'Inga fler förare',
 	upNext: 'Näst på tur',
 	startOrder: 'Startordning',
@@ -39,7 +35,10 @@ export const sv = {
 	speechNoMoreDrivers: 'Inga fler förare',
 	speechStageStarted: 'Sträckan startad',
 	speechStageStopped: 'Sträckan stoppad',
-	speechRxFinished: (name: string, position: number) => `${name}, plats ${position}`
+	speechRxFinished: (name: string, position: number) => `${name}, plats ${position}`,
+	noStageEvents: 'Inga händelser än.',
+	eventKindHeader: 'Typ',
+	driversRemaining: (n: number) => `${n} kvar`
 };
 
 export const en: typeof sv = {
@@ -47,13 +46,10 @@ export const en: typeof sv = {
 	eventsForStage: (name: string) => `Events for ${name}`,
 	noGateAssignedWarning:
 		'No gate assigned. Assign a gate from the Stages page to receive RFID events automatically.',
-	typeHeader: 'Type',
 	timestampHeader: 'Timestamp (local)',
 	epochHeader: 'Epoch ms',
 	driverTagHeader: 'Driver (tag)',
 	rssiHeader: 'RSSI',
-	timestampAriaLabel: 'Timestamp',
-	noEventsYet: 'No events yet.',
 	invalidDatetime: 'Invalid date/time.',
 	deleteEventConfirm: (kind: string, id: number) => `Delete ${kind} #${id}?`,
 	kindFinish: 'Finish',
@@ -64,7 +60,6 @@ export const en: typeof sv = {
 	nextClassLabel: 'Next class:',
 	classDoneWaitingForStart: 'Class done — press Start for the next class',
 	nextClassPreview: 'Next class',
-	remainingLabel: 'remaining',
 	noMoreDrivers: 'No more drivers',
 	upNext: 'Up next',
 	startOrder: 'Start order',
@@ -83,5 +78,8 @@ export const en: typeof sv = {
 	speechNoMoreDrivers: 'No more drivers',
 	speechStageStarted: 'Stage started',
 	speechStageStopped: 'Stage stopped',
-	speechRxFinished: (name: string, position: number) => `${name}, position ${position}`
+	speechRxFinished: (name: string, position: number) => `${name}, position ${position}`,
+	noStageEvents: 'No events yet.',
+	eventKindHeader: 'Type',
+	driversRemaining: (n: number) => `${n} remaining`
 };
