@@ -1,8 +1,8 @@
-import { describe, it, expect } from 'vitest';
+import { describe, expect, it } from 'vitest';
 import type { RequestEvent } from '@sveltejs/kit';
 import crypto from 'node:crypto';
 
-import { verifyGateSignature, requireGateCrypto } from './gateAuth';
+import { requireGateCrypto, verifyGateSignature } from './gateAuth';
 
 // ---------------------------------------------------------------------------
 // Ed25519 / SEC C1 enrollment tests

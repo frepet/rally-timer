@@ -1,6 +1,7 @@
 import { error } from '@sveltejs/kit';
-import { sql, type Sql } from '$lib/server/db';
+
 import type { AppEvent, EventType } from '$lib/domain/events/events';
+import { sql, type Sql } from '$lib/server/db';
 
 export async function getEvent(id: number, tx: Sql = sql): Promise<AppEvent> {
 	if (!Number.isSafeInteger(id) || id <= 0) throw error(400, 'Invalid event id');

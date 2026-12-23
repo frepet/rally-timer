@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { MIN_RSSI_SAMPLES, meanRssi, rssiDelta, rssiDeltaLevel, rssiDeltaText } from './rssi';
+import { meanRssi, MIN_RSSI_SAMPLES, rssiDelta, rssiDeltaLevel, rssiDeltaText } from './rssi';
 
 describe('meanRssi', () => {
 	it('averages the reads that have a value', () => {

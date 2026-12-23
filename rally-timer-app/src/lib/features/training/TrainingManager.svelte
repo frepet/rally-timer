@@ -1,21 +1,24 @@
 <script lang="ts">
-	import { gateChoices, eventApiUrl } from '$lib/domain/events/eventPresentation';
 	import { SvelteSet } from 'svelte/reactivity';
+	import { Badge, Button, Input, Modal, Select } from 'flowbite-svelte';
+	import { RefreshOutline } from 'flowbite-svelte-icons';
+
+	import { kcFetch as authenticatedFetch } from '$lib/api/kcFetch';
+	import { startLiveRefresh } from '$lib/api/liveRefresh';
+	import { closeAudio, playBeep } from '$lib/audio/beep';
+	import { eventApiUrl, gateChoices } from '$lib/domain/events/eventPresentation';
+	import type { TrainingDriverResult } from '$lib/domain/training/training';
+	import GateMoveDialog, { type GateMoveRequest } from '$lib/features/gates/GateMoveDialog.svelte';
+	import GateOptions from '$lib/features/gates/GateOptions.svelte';
+	import { auth } from '$lib/stores/auth.svelte';
+	import { t } from '$lib/stores/locale.svelte';
+
+	import TrainingResults from './TrainingResults.svelte';
+
 	let { eventId, onsubmitted }: { eventId: number; onsubmitted: () => void } = $props();
 	function kcFetch(url: string, init?: RequestInit): Promise<Response> {
 		return authenticatedFetch(eventApiUrl(url, eventId), init);
 	}
-	import { Button, Input, Select, Modal, Badge } from 'flowbite-svelte';
-	import GateOptions from '$lib/features/gates/GateOptions.svelte';
-	import GateMoveDialog, { type GateMoveRequest } from '$lib/features/gates/GateMoveDialog.svelte';
-	import { RefreshOutline } from 'flowbite-svelte-icons';
-	import { kcFetch as authenticatedFetch } from '$lib/api/kcFetch';
-	import { startLiveRefresh } from '$lib/api/liveRefresh';
-	import { auth } from '$lib/stores/auth.svelte';
-	import { t } from '$lib/stores/locale.svelte';
-	import { playBeep, closeAudio } from '$lib/audio/beep';
-	import type { TrainingDriverResult } from '$lib/domain/training/training';
-	import TrainingResults from './TrainingResults.svelte';
 
 	type Gate = {
 		id: string;

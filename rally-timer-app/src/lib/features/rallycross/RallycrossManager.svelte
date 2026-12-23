@@ -1,10 +1,40 @@
 <script lang="ts">
+	import { Badge, Button, Checkbox, Input, Modal, Select, Toggle } from 'flowbite-svelte';
 	import {
+		AwardOutline,
+		EyeOutline,
+		PlayOutline,
+		RefreshOutline,
+		StopOutline,
+		TrashBinOutline
+	} from 'flowbite-svelte-icons';
+	import { SvelteSet } from 'svelte/reactivity';
+
+	import { kcFetch as authenticatedFetch } from '$lib/api/kcFetch';
+	import { startLiveRefresh } from '$lib/api/liveRefresh';
+	import { getAudioCurrentTime, primeAudio, scheduleBeepAt } from '$lib/audio/beep';
+	import { primeSpeech, speak } from '$lib/audio/speech';
+	import { formatMs } from '$lib/domain/common/results';
+	import {
+		eventApiUrl,
 		eventReadyToSubmit,
 		gateChoices,
-		eventApiUrl,
 		participantIdsAfterToggle
 	} from '$lib/domain/events/eventPresentation';
+	import {
+		getHeatResults,
+		type HeatResult,
+		type OverallResult
+	} from '$lib/domain/rallycross/rallycross';
+	import { buildRxDisplay, newFinishers } from '$lib/domain/rallycross/rallycrossDisplay';
+	import GateMoveDialog, { type GateMoveRequest } from '$lib/features/gates/GateMoveDialog.svelte';
+	import GateOptions from '$lib/features/gates/GateOptions.svelte';
+	import { auth } from '$lib/stores/auth.svelte';
+	import { t } from '$lib/stores/locale.svelte';
+	import { classChipClass } from '$lib/ui/classColor';
+
+	import RallycrossLeaderboard from './RallycrossLeaderboard.svelte';
+
 	let {
 		eventId,
 		eventName,
@@ -13,33 +43,6 @@
 	function kcFetch(url: string, init?: RequestInit): Promise<Response> {
 		return authenticatedFetch(eventApiUrl(url, eventId), init);
 	}
-	import { Button, Input, Select, Badge, Modal, Toggle, Checkbox } from 'flowbite-svelte';
-	import GateOptions from '$lib/features/gates/GateOptions.svelte';
-	import GateMoveDialog, { type GateMoveRequest } from '$lib/features/gates/GateMoveDialog.svelte';
-	import {
-		RefreshOutline,
-		AwardOutline,
-		PlayOutline,
-		StopOutline,
-		TrashBinOutline,
-		EyeOutline
-	} from 'flowbite-svelte-icons';
-	import { SvelteSet } from 'svelte/reactivity';
-	import { classChipClass } from '$lib/ui/classColor';
-	import { kcFetch as authenticatedFetch } from '$lib/api/kcFetch';
-	import { startLiveRefresh } from '$lib/api/liveRefresh';
-	import { primeAudio, getAudioCurrentTime, scheduleBeepAt } from '$lib/audio/beep';
-	import { speak, primeSpeech } from '$lib/audio/speech';
-	import { auth } from '$lib/stores/auth.svelte';
-	import { formatMs } from '$lib/domain/common/results';
-	import { t } from '$lib/stores/locale.svelte';
-	import {
-		getHeatResults,
-		type OverallResult,
-		type HeatResult
-	} from '$lib/domain/rallycross/rallycross';
-	import { buildRxDisplay, newFinishers } from '$lib/domain/rallycross/rallycrossDisplay';
-	import RallycrossLeaderboard from './RallycrossLeaderboard.svelte';
 
 	type Gate = {
 		id: string;

@@ -3,9 +3,9 @@
 	import { CheckOutline, ChevronDownOutline, SearchOutline } from 'flowbite-svelte-icons';
 
 	import {
+		type DisplayEvent,
 		eventTypeChipClass,
-		filterEvents,
-		type DisplayEvent
+		filterEvents
 	} from '$lib/domain/events/eventPresentation';
 	import { getLocale, t } from '$lib/stores/locale.svelte';
 

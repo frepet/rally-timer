@@ -1,10 +1,10 @@
 <script lang="ts">
 	import { ChevronLeftOutline, ChevronRightOutline } from 'flowbite-svelte-icons';
 
-	import { dragScroll } from '$lib/ui/dragScroll';
-	import { stepStage } from '$lib/domain/rally/stagePicker';
 	import type { StageStatus } from '$lib/domain/common/results';
+	import { stepStage } from '$lib/domain/rally/stagePicker';
 	import { t } from '$lib/stores/locale.svelte';
+	import { dragScroll } from '$lib/ui/dragScroll';
 
 	let {
 		stages,

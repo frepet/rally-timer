@@ -1,9 +1,9 @@
-import { sql as db } from '$lib/server/db';
 import {
 	buildHeatLeaderboard,
 	type HeatEntry,
 	type HeatResult
 } from '$lib/domain/rallycross/rallycross';
+import { sql as db } from '$lib/server/db';
 
 type HeatRow = {
 	id: number;

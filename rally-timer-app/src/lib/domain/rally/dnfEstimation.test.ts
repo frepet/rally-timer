@@ -1,4 +1,5 @@
-import { describe, it, expect } from 'vitest';
+import { describe, expect, it } from 'vitest';
+
 import { estimateDnfTime } from './dnfEstimation';
 
 const r = (driver_tag: string, stage_id: number, elapsed_ms: number) => ({

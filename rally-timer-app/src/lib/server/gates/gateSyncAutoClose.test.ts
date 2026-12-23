@@ -1,6 +1,9 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { RequestEvent } from '@sveltejs/kit';
 
+import { POST as postGateEvent } from '../../../routes/api/gate-event/+server';
+import { POST } from '../../../routes/api/gate-sync/+server';
+
 // Real gate clients (uhf-gate sync_worker) upload every pass in batches via
 // POST /api/gate-sync, so rallycross heat auto-close must happen there too —
 // not only on the single-pass /api/gate-event endpoint.
@@ -130,9 +133,6 @@ vi.mock('$lib/server/db', () => ({
 }));
 vi.mock('$lib/server/auth/gateAuth', () => ({ requireGateCrypto: vi.fn(async () => undefined) }));
 vi.mock('$lib/server/realtime/gateEvents', () => ({ emitGateEvent: vi.fn(async () => undefined) }));
-
-import { POST as postGateEvent } from '../../../routes/api/gate-event/+server';
-import { POST } from '../../../routes/api/gate-sync/+server';
 
 const { GATE, db } = fx;
 

@@ -1,11 +1,12 @@
 import { error } from '@sveltejs/kit';
-import type { Sql } from '$lib/server/db';
-import { getEvent } from '$lib/server/events/eventContext';
+
 import {
 	assignmentAt,
-	gateAssignmentError,
-	type GateAssignment
+	type GateAssignment,
+	gateAssignmentError
 } from '$lib/domain/gates/gateOwnership';
+import type { Sql } from '$lib/server/db';
+import { getEvent } from '$lib/server/events/eventContext';
 
 export async function assignGate(
 	tx: Sql,

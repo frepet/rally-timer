@@ -1,25 +1,26 @@
 import { describe, expect, it } from 'vitest';
+
 import {
 	buildRelayRace,
 	lapsUntilFinish,
 	pickTeamColor,
+	RELAY_TEAM_COLORS,
 	relayCloseAt,
 	relayConfigChangeError,
 	relayEndError,
 	relayFlagMs,
+	type RelayPass,
 	relayResetError,
 	relayResumeError,
+	type RelayRules,
+	type RelayStanding,
 	relayStartBlocker,
 	relayStartError,
 	relayStatus,
 	relayTeamDeleteError,
+	type RelayTeamInput,
 	teamTimeline,
-	unassignedDrivers,
-	RELAY_TEAM_COLORS,
-	type RelayPass,
-	type RelayRules,
-	type RelayStanding,
-	type RelayTeamInput
+	unassignedDrivers
 } from './relay';
 
 const S = 1000; // seconds → ms

@@ -1,7 +1,10 @@
 import { beforeEach, expect, it, vi } from 'vitest';
+
 import type { Sql } from '$lib/server/db';
-vi.mock('$lib/server/db', () => ({ sql: vi.fn() }));
+
 import { assignGate, captureGatePass, releaseGate } from './eventGates';
+
+vi.mock('$lib/server/db', () => ({ sql: vi.fn() }));
 const event = { id: 1, type: 'rally', name: 'A', created_at: 1, is_locked: false };
 let queries: string[];
 let locked = false;

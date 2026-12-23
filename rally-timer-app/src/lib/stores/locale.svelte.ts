@@ -1,4 +1,4 @@
-import { sv, en } from '$lib/i18n';
+import { en, sv } from '$lib/i18n';
 
 export type Locale = 'sv' | 'en';
 

@@ -1,11 +1,12 @@
-import { assertEventSelection } from '$lib/server/events/eventSelection';
-import { requireStageEvent } from '$lib/server/events/eventContext';
-import { json, error, type RequestEvent } from '@sveltejs/kit';
-import { sql as db } from '$lib/server/db';
-import { throwIfNotAdmin } from '$lib/server/auth/keycloak';
-import { loadStartOrder } from '$lib/server/rally/startOrderQuery';
+import { error, json, type RequestEvent } from '@sveltejs/kit';
+
 import { nextClassBatch } from '$lib/domain/rally/startOrder';
 import { buildStartSchedule } from '$lib/domain/rally/startSchedule';
+import { throwIfNotAdmin } from '$lib/server/auth/keycloak';
+import { sql as db } from '$lib/server/db';
+import { requireStageEvent } from '$lib/server/events/eventContext';
+import { assertEventSelection } from '$lib/server/events/eventSelection';
+import { loadStartOrder } from '$lib/server/rally/startOrderQuery';
 import { emitStageFlow } from '$lib/server/realtime/stageFlow';
 import { stageStartSchema } from '$lib/server/schemas';
 

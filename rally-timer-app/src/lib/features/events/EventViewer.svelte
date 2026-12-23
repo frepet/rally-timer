@@ -1,18 +1,21 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
 	import { Button } from 'flowbite-svelte';
-	import { startLiveRefresh } from '$lib/api/liveRefresh';
 	import { goto } from '$app/navigation';
+
 	import { kcFetch } from '$lib/api/kcFetch';
-	import { auth } from '$lib/stores/auth.svelte';
-	import { t } from '$lib/stores/locale.svelte';
+	import { startLiveRefresh } from '$lib/api/liveRefresh';
 	import {
 		chooseHomepageEvent,
-		sortEvents,
-		type DisplayEvent
+		type DisplayEvent,
+		sortEvents
 	} from '$lib/domain/events/eventPresentation';
+	import { auth } from '$lib/stores/auth.svelte';
+	import { t } from '$lib/stores/locale.svelte';
+
 	import EventCombobox from './EventCombobox.svelte';
 	import EventResults from './EventResults.svelte';
+
 	let { eventId = null }: { eventId?: number | null } = $props();
 	let events = $state<DisplayEvent[]>([]);
 	let pinnedId = $state<number | null>(null);

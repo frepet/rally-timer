@@ -1,12 +1,14 @@
 import { describe, expect, it } from 'vitest';
+
 import {
+	type AppEvent,
 	eventDeleteError,
 	eventLockError,
 	eventSubmissionError,
 	selectHomepageEvent,
-	trainingSubmissionError,
-	type AppEvent
+	trainingSubmissionError
 } from './events';
+
 const event = (id: number, type: AppEvent['type'] = 'rally', created_at = id): AppEvent => ({
 	id,
 	type,

@@ -1,4 +1,5 @@
 import { sql } from '$lib/server/db';
+
 import type { DomainState } from './metrics';
 
 export async function loadDomainState(): Promise<DomainState> {

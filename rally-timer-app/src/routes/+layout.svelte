@@ -1,11 +1,10 @@
 <script lang="ts">
-	import { onMount } from 'svelte';
-	import '../app.css';
-	import '$lib/themes/christmas/christmas.css';
+	import { onMount, untrack } from 'svelte';
 	import { env } from '$env/dynamic/public';
 	import { page } from '$app/state';
 	import { Button, Input } from 'flowbite-svelte';
 	import { BarsOutline, CloseOutline, EditOutline } from 'flowbite-svelte-icons';
+
 	import DarkModeToggle from '$lib/features/site/DarkModeToggle.svelte';
 	import LanguageSwitcher from '$lib/features/site/LanguageSwitcher.svelte';
 	import ThemeToggle from '$lib/features/site/ThemeToggle.svelte';
@@ -15,10 +14,12 @@
 	import ChristmasTrain from '$lib/themes/christmas/ChristmasTrain.svelte';
 	import Snowfall from '$lib/themes/christmas/Snowfall.svelte';
 	import Tomte from '$lib/themes/christmas/Tomte.svelte';
-	import { untrack } from 'svelte';
 	import { auth, initKeycloak, login, logout } from '$lib/stores/auth.svelte';
 	import { kcFetch } from '$lib/api/kcFetch';
 	import { initLocale, t } from '$lib/stores/locale.svelte';
+	import '$lib/themes/christmas/christmas.css';
+
+	import '../app.css';
 
 	let { children, data } = $props();
 

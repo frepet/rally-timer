@@ -1,6 +1,6 @@
-import { describe, it, expect } from 'vitest';
+import { describe, expect, it } from 'vitest';
 
-import { formatMs, formatDuration, assignPositionsAndDeltas } from './results';
+import { assignPositionsAndDeltas, formatDuration, formatMs } from './results';
 
 describe('formatMs', () => {
 	it('renders m:ss.cc', () => {

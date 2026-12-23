@@ -1,11 +1,11 @@
-import { requireStageEvent } from '$lib/server/events/eventContext';
-import { sql } from '$lib/server/db';
+import { buildStageTimes } from '$lib/domain/rally/rallySubmission';
 import {
 	computeStartOrder,
 	type StartOrderDriver,
 	type StartOrderEntry
 } from '$lib/domain/rally/startOrder';
-import { buildStageTimes } from '$lib/domain/rally/rallySubmission';
+import { sql } from '$lib/server/db';
+import { requireStageEvent } from '$lib/server/events/eventContext';
 
 /**
  * Compute the start order for a stage: every active driver that has no

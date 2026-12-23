@@ -1,9 +1,11 @@
-import { assertEventSelection } from '$lib/server/events/eventSelection';
-import { requireStageEvent } from '$lib/server/events/eventContext';
 import { json } from '@sveltejs/kit';
-import type { RequestEvent } from './$types';
-import { sql } from '$lib/server/db';
+
 import { meanRssi, rssiDelta } from '$lib/domain/common/rssi';
+import { sql } from '$lib/server/db';
+import { requireStageEvent } from '$lib/server/events/eventContext';
+import { assertEventSelection } from '$lib/server/events/eventSelection';
+
+import type { RequestEvent } from './$types';
 
 export async function GET(event: RequestEvent) {
 	const appEvent = await requireStageEvent(Number(event.params.id));

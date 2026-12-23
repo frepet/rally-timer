@@ -1,4 +1,5 @@
 import { error, type RequestHandler } from '@sveltejs/kit';
+
 import { addStageFlowListener } from '$lib/server/realtime/stageFlow';
 
 export const GET: RequestHandler = ({ params }) => {

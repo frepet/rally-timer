@@ -1,26 +1,28 @@
 <script lang="ts">
 	import { untrack } from 'svelte';
-	import { kcFetch } from '$lib/api/kcFetch';
-	import type { PageProps } from './$types';
 	import {
+		Badge,
 		Button,
+		Input,
+		P,
+		Select,
+		TabItem,
 		Table,
+		TableBody,
+		TableBodyCell,
+		TableBodyRow,
 		TableHead,
 		TableHeadCell,
-		TableBody,
-		TableBodyRow,
-		TableBodyCell,
-		Input,
-		Select,
-		Toggle,
-		Badge,
 		Tabs,
-		TabItem,
-		P
+		Toggle
 	} from 'flowbite-svelte';
 	import { TrashBinOutline } from 'flowbite-svelte-icons';
+
+	import { kcFetch } from '$lib/api/kcFetch';
 	import { auth } from '$lib/stores/auth.svelte';
 	import { t } from '$lib/stores/locale.svelte';
+
+	import type { PageProps } from './$types';
 
 	type Driver = {
 		id: number;

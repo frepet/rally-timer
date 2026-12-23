@@ -1,19 +1,20 @@
-import { describe, it, expect } from 'vitest';
+import { describe, expect, it } from 'vitest';
+
 import {
+	buildHeatLeaderboard,
+	buildOverallLeaderboard,
 	buildRallycrossLeaderboard,
+	buildRallycrossSubmission,
 	computeDriverResult,
+	computeHeatPoints,
 	computeHeatResult,
 	computeLaps,
 	filterByCooldown,
-	buildHeatLeaderboard,
-	buildOverallLeaderboard,
-	computeHeatPoints,
-	suggestNextHeatGroups,
-	buildRallycrossSubmission,
 	getHeatResults,
 	type HeatEntry,
 	type HeatResult,
-	type OverallResult
+	type OverallResult,
+	suggestNextHeatGroups
 } from './rallycross';
 
 // ---------------------------------------------------------------------------

@@ -1,4 +1,5 @@
-import { describe, it, expect } from 'vitest';
+import { describe, expect, it } from 'vitest';
+
 import { aggregateRallyResults, compareRallyDrivers, type RallyStageRow } from './rallyResults';
 
 function row(overrides: Partial<RallyStageRow> & { driver_uuid: string }): RallyStageRow {

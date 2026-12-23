@@ -1,22 +1,24 @@
 <script lang="ts">
-	import { onMount, onDestroy } from 'svelte';
+	import { onDestroy, onMount } from 'svelte';
 	import {
-		Table,
-		TableHead,
-		TableHeadCell,
-		TableBody,
-		TableBodyRow,
-		TableBodyCell,
+		Badge,
 		Button,
 		P,
-		Badge
+		Table,
+		TableBody,
+		TableBodyCell,
+		TableBodyRow,
+		TableHead,
+		TableHeadCell
 	} from 'flowbite-svelte';
 	import { TrashBinOutline } from 'flowbite-svelte-icons';
-	import type { PageProps } from './$types';
+
 	import { kcFetch } from '$lib/api/kcFetch';
 	import { rssiDeltaText } from '$lib/domain/common/rssi';
-	import { rssiDeltaClass } from '$lib/ui/rssiColor';
 	import { t } from '$lib/stores/locale.svelte';
+	import { rssiDeltaClass } from '$lib/ui/rssiColor';
+
+	import type { PageProps } from './$types';
 
 	let { data }: PageProps = $props();
 

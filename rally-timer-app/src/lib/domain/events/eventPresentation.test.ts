@@ -1,11 +1,15 @@
 import { describe, expect, it } from 'vitest';
+
 import {
 	chooseHomepageEvent,
+	eventApiUrl,
+	eventReadyToSubmit,
 	filterEvents,
-	sortEvents,
+	gateChoices,
 	participantIdsAfterToggle,
-	eventApiUrl
+	sortEvents
 } from './eventPresentation';
+
 const events = [
 	{ id: 1, created_at: 10, name: 'A', type: 'rally' as const, is_locked: false },
 	{ id: 2, created_at: 20, name: 'B', type: 'rally' as const, is_locked: false }
@@ -42,7 +46,6 @@ describe('event presentation', () => {
 	});
 });
 
-import { gateChoices } from './eventPresentation';
 it('lists gates held elsewhere with who holds them, skipping the target stage', () => {
 	const gates = [
 		{ id: 'free', stage_id: null, assigned_event_id: null },
@@ -68,7 +71,6 @@ it('lists gates held elsewhere with who holds them, skipping the target stage', 
 	expect(gateChoices(gates, 2).free.map((g) => g.id)).toEqual(['free', 'training']);
 });
 
-import { eventReadyToSubmit } from './eventPresentation';
 it('only offers submission after every stage closes and all event gates release', () => {
 	expect(eventReadyToSubmit([], false)).toBe(false);
 	expect(eventReadyToSubmit([{ closed_at: null }], false)).toBe(false);

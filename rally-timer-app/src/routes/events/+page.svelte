@@ -2,14 +2,16 @@
 	import { onMount } from 'svelte';
 	import { Button, Input, Select } from 'flowbite-svelte';
 	import { goto } from '$app/navigation';
+
 	import { kcFetch } from '$lib/api/kcFetch';
-	import { t } from '$lib/stores/locale.svelte';
-	import { auth } from '$lib/stores/auth.svelte';
 	import {
+		type DisplayEvent,
 		eventTypeChipClass,
-		sortEvents,
-		type DisplayEvent
+		sortEvents
 	} from '$lib/domain/events/eventPresentation';
+	import { auth } from '$lib/stores/auth.svelte';
+	import { t } from '$lib/stores/locale.svelte';
+
 	let events = $state<DisplayEvent[]>([]);
 	let name = $state('');
 	let type = $state<DisplayEvent['type']>('rally');

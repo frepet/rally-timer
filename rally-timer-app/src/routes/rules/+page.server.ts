@@ -1,6 +1,7 @@
 import { error } from '@sveltejs/kit';
-import { sql } from '$lib/server/db';
 import { marked } from 'marked';
+
+import { sql } from '$lib/server/db';
 
 export async function load() {
 	const [row] = await sql`SELECT content FROM pages WHERE slug = 'rules'`;

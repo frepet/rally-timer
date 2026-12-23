@@ -1,13 +1,14 @@
-import {
-	compareBestTotals,
-	heatElapsedMs,
-	heatResultComparator,
-	type OverallResult,
-	type HeatResult
-} from './rallycross';
 import { positionToPoints } from '$lib/domain/common/scoring';
 import { computeRallycrossRatings } from '$lib/domain/ratings/ratings';
 import { medianOf } from '$lib/domain/training/training';
+
+import {
+	compareBestTotals,
+	heatElapsedMs,
+	type HeatResult,
+	heatResultComparator,
+	type OverallResult
+} from './rallycross';
 
 export type RxHeatEntryDisplay = {
 	driver_uuid: string | null;

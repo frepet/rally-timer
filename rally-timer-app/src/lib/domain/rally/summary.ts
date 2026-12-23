@@ -1,5 +1,3 @@
-import { calculateStageTime } from './timing';
-import { compareRallyDrivers } from './rallyResults';
 import {
 	assignPositionsAndDeltas,
 	type DisplayRallyRow,
@@ -7,6 +5,9 @@ import {
 	type StageData,
 	type StageStatus
 } from '$lib/domain/common/results';
+
+import { compareRallyDrivers } from './rallyResults';
+import { calculateStageTime } from './timing';
 
 export type SummaryDriver = {
 	id: number;

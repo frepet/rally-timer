@@ -1,23 +1,25 @@
 <script lang="ts">
-	import { Button, Input, Select, Badge, Modal, Toggle } from 'flowbite-svelte';
-	import GateOptions from '$lib/features/gates/GateOptions.svelte';
-	import GateMoveDialog, { type GateMoveRequest } from '$lib/features/gates/GateMoveDialog.svelte';
-	import { PlayOutline, StopOutline, TrashBinOutline, RefreshOutline } from 'flowbite-svelte-icons';
+	import { Badge, Button, Input, Modal, Select, Toggle } from 'flowbite-svelte';
+	import { PlayOutline, RefreshOutline, StopOutline, TrashBinOutline } from 'flowbite-svelte-icons';
+
+	import { kcFetch as authenticatedFetch } from '$lib/api/kcFetch';
+	import { startLiveRefresh } from '$lib/api/liveRefresh';
+	import { getAudioCurrentTime, primeAudio, scheduleBeepAt } from '$lib/audio/beep';
 	import {
-		gateChoices,
 		eventApiUrl,
+		gateChoices,
 		participantIdsAfterToggle
 	} from '$lib/domain/events/eventPresentation';
 	import {
 		pickTeamColor,
+		type RelayRace,
 		relayStartBlocker,
-		unassignedDrivers,
-		type RelayRace
+		unassignedDrivers
 	} from '$lib/domain/relay/relay';
-	import { kcFetch as authenticatedFetch } from '$lib/api/kcFetch';
-	import { startLiveRefresh } from '$lib/api/liveRefresh';
-	import { primeAudio, getAudioCurrentTime, scheduleBeepAt } from '$lib/audio/beep';
+	import GateMoveDialog, { type GateMoveRequest } from '$lib/features/gates/GateMoveDialog.svelte';
+	import GateOptions from '$lib/features/gates/GateOptions.svelte';
 	import { t } from '$lib/stores/locale.svelte';
+
 	import RelayResults from './RelayResults.svelte';
 
 	let { eventId }: { eventId: number } = $props();

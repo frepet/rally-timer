@@ -1,7 +1,8 @@
-import { json, error, type RequestEvent } from '@sveltejs/kit';
+import { error, json, type RequestEvent } from '@sveltejs/kit';
 import { z } from 'zod';
-import { sql } from '$lib/server/db';
+
 import { throwIfNotAdmin } from '$lib/server/auth/keycloak';
+import { sql } from '$lib/server/db';
 
 const createDriverSchema = z.object({
 	name: z

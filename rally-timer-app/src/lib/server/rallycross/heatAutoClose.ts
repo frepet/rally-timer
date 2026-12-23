@@ -1,5 +1,4 @@
 import { heatIsComplete } from '$lib/domain/rallycross/heatCompletion';
-
 import { sql } from '$lib/server/db';
 
 /** A gate pass that was just stored (duplicates excluded). */

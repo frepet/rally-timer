@@ -1,5 +1,9 @@
 import { describe, expect, it, vi } from 'vitest';
 import type { RequestEvent } from '@sveltejs/kit';
+
+import { POST as heat } from '../../../routes/api/rallycross/heat/+server';
+import { POST as start } from '../../../routes/api/start/+server';
+
 const m = vi.hoisted(() => ({
 	query: vi.fn(async () => []),
 	context: vi.fn(async () => ({ id: 42 }))
@@ -12,8 +16,6 @@ vi.mock('$lib/server/db', () => {
 });
 vi.mock('$lib/server/auth/keycloak', () => ({ throwIfNotAdmin: vi.fn() }));
 vi.mock('./eventContext', () => ({ requireStageEvent: m.context, requireMutableEvent: m.context }));
-import { POST as start } from '../../../routes/api/start/+server';
-import { POST as heat } from '../../../routes/api/rallycross/heat/+server';
 function req(body: unknown): RequestEvent {
 	return {
 		url: new URL('http://localhost/?event_id=42'),

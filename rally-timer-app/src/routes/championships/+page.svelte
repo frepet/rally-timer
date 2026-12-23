@@ -1,22 +1,23 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
 	import { page } from '$app/state';
-	import { Button, Select, Input, P, Modal, Tabs, TabItem } from 'flowbite-svelte';
+	import { Button, Input, Modal, P, Select, TabItem, Tabs } from 'flowbite-svelte';
 	import {
-		TrashBinOutline,
-		PlusOutline,
 		PenOutline,
+		PlusOutline,
 		StarOutline,
-		StarSolid
+		StarSolid,
+		TrashBinOutline
 	} from 'flowbite-svelte-icons';
+
 	import { kcFetch } from '$lib/api/kcFetch';
+	import {
+		type ChampionshipEvent,
+		championshipRounds
+	} from '$lib/domain/championship/championshipEvents';
+	import { groupStandingsByClass } from '$lib/domain/championship/standings';
 	import { auth } from '$lib/stores/auth.svelte';
 	import { t } from '$lib/stores/locale.svelte';
-	import { groupStandingsByClass } from '$lib/domain/championship/standings';
-	import {
-		championshipRounds,
-		type ChampionshipEvent
-	} from '$lib/domain/championship/championshipEvents';
 
 	type Championship = { id: string; name: string; created_at: number; is_default: boolean };
 	type StandingRow = {

@@ -1,4 +1,3 @@
-import { sql as db } from '$lib/server/db';
 import {
 	buildRelayRace,
 	type RelayPass,
@@ -6,6 +5,7 @@ import {
 	type RelayRules,
 	type RelayTeamInput
 } from '$lib/domain/relay/relay';
+import { sql as db } from '$lib/server/db';
 
 export type RelayConfig = {
 	gate_id: string | null;

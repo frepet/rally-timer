@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { championshipRounds, type ChampionshipEvent } from './championshipEvents';
+
+import { type ChampionshipEvent, championshipRounds } from './championshipEvents';
 
 const event = (id: string, event_type: ChampionshipEvent['event_type']): ChampionshipEvent => ({
 	id,

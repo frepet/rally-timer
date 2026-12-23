@@ -1,7 +1,8 @@
-import { json, error, type RequestEvent } from '@sveltejs/kit';
-import { sql } from '$lib/server/db';
+import { error, json, type RequestEvent } from '@sveltejs/kit';
 import { z } from 'zod';
+
 import { throwIfNotAdmin } from '$lib/server/auth/keycloak';
+import { sql } from '$lib/server/db';
 
 const renameSchema = z.object({ name: z.string().trim().min(1).max(200) });
 

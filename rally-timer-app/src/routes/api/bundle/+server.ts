@@ -1,6 +1,7 @@
-import { requireEvent } from '$lib/server/events/eventContext';
 import { json, type RequestEvent } from '@sveltejs/kit';
+
 import { sql } from '$lib/server/db';
+import { requireEvent } from '$lib/server/events/eventContext';
 
 export async function GET(event: RequestEvent): Promise<Response> {
 	const appEvent = await requireEvent(event.url, 'rally');

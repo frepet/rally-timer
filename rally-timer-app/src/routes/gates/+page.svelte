@@ -1,24 +1,25 @@
 <script lang="ts">
-	import { onMount, onDestroy, tick } from 'svelte';
+	import { onDestroy, onMount, tick } from 'svelte';
 	import {
-		Table,
-		TableHead,
-		TableHeadCell,
-		TableBody,
-		TableBodyRow,
-		TableBodyCell,
 		Badge,
 		Button,
-		P
+		P,
+		Table,
+		TableBody,
+		TableBodyCell,
+		TableBodyRow,
+		TableHead,
+		TableHeadCell
 	} from 'flowbite-svelte';
 	import { DotsVerticalOutline, TrashBinOutline } from 'flowbite-svelte-icons';
 	import { SvelteSet } from 'svelte/reactivity';
+
 	import { kcFetch } from '$lib/api/kcFetch';
-	import { auth } from '$lib/stores/auth.svelte';
-	import { t } from '$lib/stores/locale.svelte';
-	import { playBeep, closeAudio } from '$lib/audio/beep';
+	import { closeAudio, playBeep } from '$lib/audio/beep';
 	import { eventTypeChipClass } from '$lib/domain/events/eventPresentation';
 	import type { EventType } from '$lib/domain/events/events';
+	import { auth } from '$lib/stores/auth.svelte';
+	import { t } from '$lib/stores/locale.svelte';
 
 	type Gate = {
 		id: string;

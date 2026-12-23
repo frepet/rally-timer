@@ -1,7 +1,10 @@
-import { beforeEach, expect, it, vi, type Mock } from 'vitest';
-vi.mock('$lib/server/db', () => ({ sql: vi.fn() }));
+import { beforeEach, expect, it, type Mock, vi } from 'vitest';
+
 import { sql, type Sql } from '$lib/server/db';
-import { requireEvent, requireMutableEvent, requireStageEvent, getEvent } from './eventContext';
+
+import { getEvent, requireEvent, requireMutableEvent, requireStageEvent } from './eventContext';
+
+vi.mock('$lib/server/db', () => ({ sql: vi.fn() }));
 const query = sql as unknown as Mock;
 const row = { id: 1, type: 'rally', name: 'A', created_at: '123', is_locked: false };
 beforeEach(() => query.mockReset());

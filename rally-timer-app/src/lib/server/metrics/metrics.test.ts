@@ -3,8 +3,8 @@ import { beforeEach, describe, expect, it } from 'vitest';
 import {
 	family,
 	gateHeartbeats,
-	gatePassRssi,
 	gatePasses,
+	gatePassRssi,
 	renderCounters,
 	renderDomainState,
 	renderHistograms,

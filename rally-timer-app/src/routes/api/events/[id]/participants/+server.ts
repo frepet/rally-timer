@@ -1,8 +1,10 @@
-import { json, error, type RequestEvent } from '@sveltejs/kit';
+import { error, json, type RequestEvent } from '@sveltejs/kit';
 import { z } from 'zod';
-import { sql, type Sql } from '$lib/server/db';
+
 import { throwIfNotAdmin } from '$lib/server/auth/keycloak';
+import { sql, type Sql } from '$lib/server/db';
 import { getEvent } from '$lib/server/events/eventContext';
+
 export async function GET({ params }: RequestEvent) {
 	const event = await getEvent(Number(params.id));
 	const drivers =

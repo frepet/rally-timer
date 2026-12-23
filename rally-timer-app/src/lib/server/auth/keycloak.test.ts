@@ -1,6 +1,17 @@
-import { describe, it, expect, vi, beforeEach } from 'vitest';
-import type { Mock } from 'vitest';
+import { beforeEach, describe, expect, it, type Mock, vi } from 'vitest';
 import type { RequestEvent } from '@sveltejs/kit';
+import { jwtVerify } from 'jose';
+
+import {
+	DEFAULT_CLIENT_ID,
+	getBearer,
+	getClientId,
+	hasClientRole,
+	hasRealmRole,
+	type KCPayload,
+	requireAdmin,
+	verifyJwt
+} from './keycloak';
 
 const publicEnv = vi.hoisted((): Record<string, string | undefined> => ({}));
 vi.mock('$env/dynamic/public', () => ({ env: publicEnv }));
@@ -9,18 +20,6 @@ vi.mock('jose', () => ({
 	createRemoteJWKSet: () => ({}),
 	jwtVerify: vi.fn()
 }));
-
-import { jwtVerify } from 'jose';
-import {
-	verifyJwt,
-	hasRealmRole,
-	hasClientRole,
-	getBearer,
-	requireAdmin,
-	DEFAULT_CLIENT_ID,
-	getClientId,
-	type KCPayload
-} from './keycloak';
 
 const CLIENT_ID = DEFAULT_CLIENT_ID;
 

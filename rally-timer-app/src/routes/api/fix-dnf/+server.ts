@@ -1,10 +1,11 @@
-import { assertEventSelection } from '$lib/server/events/eventSelection';
-import { requireStageEvent } from '$lib/server/events/eventContext';
-import { json, error, type RequestEvent } from '@sveltejs/kit';
+import { error, json, type RequestEvent } from '@sveltejs/kit';
 import { z } from 'zod';
-import { sql as db } from '$lib/server/db';
-import { throwIfNotAdmin } from '$lib/server/auth/keycloak';
+
 import { estimateDnfTime } from '$lib/domain/rally/dnfEstimation';
+import { throwIfNotAdmin } from '$lib/server/auth/keycloak';
+import { sql as db } from '$lib/server/db';
+import { requireStageEvent } from '$lib/server/events/eventContext';
+import { assertEventSelection } from '$lib/server/events/eventSelection';
 
 const fixDnfSchema = z.object({
 	driver_tag: z.string().min(1).max(50),

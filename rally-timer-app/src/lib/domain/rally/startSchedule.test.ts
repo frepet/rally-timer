@@ -1,6 +1,7 @@
-import { describe, it, expect } from 'vitest';
-import { buildStartSchedule } from './startSchedule';
+import { describe, expect, it } from 'vitest';
+
 import type { StartOrderEntry } from './startOrder';
+import { buildStartSchedule } from './startSchedule';
 
 function entry(overrides: Partial<StartOrderEntry> & { id: number }): StartOrderEntry {
 	return {

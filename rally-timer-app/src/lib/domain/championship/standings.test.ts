@@ -1,6 +1,8 @@
-import { describe, it, expect } from 'vitest';
-import { calculateStandings, groupStandingsByClass, type DriverStanding } from './standings';
+import { describe, expect, it } from 'vitest';
+
 import { positionToPoints } from '$lib/domain/common/scoring';
+
+import { calculateStandings, type DriverStanding, groupStandingsByClass } from './standings';
 
 const standing = (driver_name: string, class_name: string, total_points = 0): DriverStanding => ({
 	driver_uuid: `uuid-${driver_name}`,

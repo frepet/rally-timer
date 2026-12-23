@@ -1,7 +1,8 @@
-import { requireEvent } from '$lib/server/events/eventContext';
-import { json, error, type RequestEvent } from '@sveltejs/kit';
-import { sql } from '$lib/server/db';
+import { error, json, type RequestEvent } from '@sveltejs/kit';
+
 import { throwIfNotAdmin } from '$lib/server/auth/keycloak';
+import { sql } from '$lib/server/db';
+import { requireEvent } from '$lib/server/events/eventContext';
 import { idParam } from '$lib/server/schemas';
 
 export async function DELETE(event: RequestEvent): Promise<Response> {

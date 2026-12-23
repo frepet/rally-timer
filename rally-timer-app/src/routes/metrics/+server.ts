@@ -1,3 +1,4 @@
+import { loadDomainState } from '$lib/server/metrics/domainState';
 import {
 	family,
 	renderCounters,
@@ -6,7 +7,6 @@ import {
 	renderMetrics,
 	snapshotProcess
 } from '$lib/server/metrics/metrics';
-import { loadDomainState } from '$lib/server/metrics/domainState';
 
 const DB_TIMEOUT_MS = 5000;
 

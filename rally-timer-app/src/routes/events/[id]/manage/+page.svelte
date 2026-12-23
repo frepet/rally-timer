@@ -9,14 +9,16 @@
 	} from 'flowbite-svelte-icons';
 	import { goto } from '$app/navigation';
 	import { page } from '$app/state';
+
 	import { kcFetch } from '$lib/api/kcFetch';
-	import { t } from '$lib/stores/locale.svelte';
-	import { auth } from '$lib/stores/auth.svelte';
 	import type { DisplayEvent } from '$lib/domain/events/eventPresentation';
 	import RalliesManager from '$lib/features/rally/RallyManager.svelte';
 	import RallycrossManager from '$lib/features/rallycross/RallycrossManager.svelte';
-	import TrainingManager from '$lib/features/training/TrainingManager.svelte';
 	import RelayManager from '$lib/features/relay/RelayManager.svelte';
+	import TrainingManager from '$lib/features/training/TrainingManager.svelte';
+	import { auth } from '$lib/stores/auth.svelte';
+	import { t } from '$lib/stores/locale.svelte';
+
 	let event = $state<DisplayEvent | null>(null);
 	let error = $state('');
 	let saving = $state(false);

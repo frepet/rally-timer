@@ -1,9 +1,11 @@
-import { json, error, type RequestEvent } from '@sveltejs/kit';
+import { error, json, type RequestEvent } from '@sveltejs/kit';
 import { z } from 'zod';
-import { sql, type Sql } from '$lib/server/db';
-import { throwIfNotAdmin } from '$lib/server/auth/keycloak';
-import { getEvent } from '$lib/server/events/eventContext';
+
 import { eventDeleteError, eventLockError } from '$lib/domain/events/events';
+import { throwIfNotAdmin } from '$lib/server/auth/keycloak';
+import { sql, type Sql } from '$lib/server/db';
+import { getEvent } from '$lib/server/events/eventContext';
+
 const patchSchema = z.object({
 	name: z.string().trim().min(1).max(200).optional(),
 	is_locked: z.boolean().optional()

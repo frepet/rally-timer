@@ -3,19 +3,20 @@
 	import { SvelteMap } from 'svelte/reactivity';
 	import {
 		Button,
-		Table,
-		TableHead,
-		TableHeadCell,
-		TableBody,
-		TableBodyRow,
-		TableBodyCell,
 		Input,
-		P
+		P,
+		Table,
+		TableBody,
+		TableBodyCell,
+		TableBodyRow,
+		TableHead,
+		TableHeadCell
 	} from 'flowbite-svelte';
 	import { TrashBinOutline } from 'flowbite-svelte-icons';
-	import { classChipClass } from '$lib/ui/classColor';
+
 	import { kcFetch } from '$lib/api/kcFetch';
 	import { t } from '$lib/stores/locale.svelte';
+	import { classChipClass } from '$lib/ui/classColor';
 
 	type ClassItem = { id: number; name: string; start_priority: number; driver_count: number };
 

@@ -1,13 +1,13 @@
-import { describe, it, expect } from 'vitest';
+import { describe, expect, it } from 'vitest';
 
+import type { HeatResult, OverallResult } from './rallycross';
 import {
+	applyRxRatings,
 	buildRxDisplay,
 	buildRxDisplayFromSubmission,
-	applyRxRatings,
 	isRallycrossSubmission,
 	newFinishers
 } from './rallycrossDisplay';
-import type { HeatResult, OverallResult } from './rallycross';
 
 function heatResult(partial: Partial<HeatResult> & { driver_name: string }): HeatResult {
 	return {

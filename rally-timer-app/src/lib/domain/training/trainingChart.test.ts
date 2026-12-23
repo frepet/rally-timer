@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+
 import type { TrainingDriverResult, TrainingLap } from './training';
 import {
 	buildTrackDevelopment,

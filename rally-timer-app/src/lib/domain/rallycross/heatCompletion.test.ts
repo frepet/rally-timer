@@ -1,5 +1,7 @@
 import { expect, it } from 'vitest';
+
 import { heatIsComplete } from './heatCompletion';
+
 it('waits for every racing driver to finish required laps', () => {
 	const entries = [
 		{ tag: 'a', ts_ms: 100, dnf: false },

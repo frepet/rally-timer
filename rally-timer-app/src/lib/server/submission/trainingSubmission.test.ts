@@ -1,6 +1,8 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import type { RequestEvent } from '@sveltejs/kit';
 
+import { POST } from '../../../routes/api/submit-training/+server';
+
 const championshipId = '5e245b8a-62c2-4b94-adad-806b1cd5cd15';
 const m = vi.hoisted(() => ({ queries: [] as string[], locked: false }));
 
@@ -54,8 +56,6 @@ vi.mock('$lib/server/db', () => {
 	return { sql };
 });
 vi.mock('$lib/server/auth/keycloak', () => ({ throwIfNotAdmin: vi.fn() }));
-
-import { POST } from '../../../routes/api/submit-training/+server';
 
 function request(): RequestEvent {
 	return {

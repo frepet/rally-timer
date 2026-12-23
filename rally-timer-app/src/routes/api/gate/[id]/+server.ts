@@ -1,10 +1,11 @@
-import { json, error, type RequestEvent } from '@sveltejs/kit';
-import { sql } from '$lib/server/db';
-import { assignGate, releaseGate } from '$lib/server/gates/eventGates';
-import { requireStageEvent } from '$lib/server/events/eventContext';
+import { error, json, type RequestEvent } from '@sveltejs/kit';
+
 import { registerGate } from '$lib/server/auth/gateAuth';
 import { throwIfNotAdmin } from '$lib/server/auth/keycloak';
-import { gateRegisterSchema, gateAssignSchema } from '$lib/server/schemas';
+import { sql } from '$lib/server/db';
+import { requireStageEvent } from '$lib/server/events/eventContext';
+import { assignGate, releaseGate } from '$lib/server/gates/eventGates';
+import { gateAssignSchema, gateRegisterSchema } from '$lib/server/schemas';
 
 export async function POST(event: RequestEvent): Promise<Response> {
 	let body: unknown;

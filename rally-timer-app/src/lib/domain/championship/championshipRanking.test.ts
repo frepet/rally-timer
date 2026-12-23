@@ -1,10 +1,12 @@
-import { describe, it, expect } from 'vitest';
+import { describe, expect, it } from 'vitest';
+
+import type { RallyDriverResult } from '$lib/domain/rally/rallyResults';
+
 import {
+	type ChampionshipResultRow,
 	rankChampionshipResults,
-	rankRallyResultsByClass,
-	type ChampionshipResultRow
+	rankRallyResultsByClass
 } from './championshipRanking';
-import { type RallyDriverResult } from '$lib/domain/rally/rallyResults';
 
 function row(overrides: Partial<RallyDriverResult> & { driver_name: string }): RallyDriverResult {
 	return {

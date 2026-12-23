@@ -1,9 +1,9 @@
-import { assertEventSelection } from '$lib/server/events/eventSelection';
-import { requireStageEvent } from '$lib/server/events/eventContext';
-import { json, error, type RequestEvent } from '@sveltejs/kit';
+import { error, json, type RequestEvent } from '@sveltejs/kit';
 
-import { sql as db } from '$lib/server/db';
 import { throwIfNotAdmin } from '$lib/server/auth/keycloak';
+import { sql as db } from '$lib/server/db';
+import { requireStageEvent } from '$lib/server/events/eventContext';
+import { assertEventSelection } from '$lib/server/events/eventSelection';
 import { finishUpdateSchema } from '$lib/server/schemas';
 
 export async function DELETE(event: RequestEvent): Promise<Response> {

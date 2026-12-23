@@ -1,12 +1,12 @@
 <script lang="ts">
-	import { classChipClass } from '$lib/ui/classColor';
 	import { formatMs } from '$lib/domain/common/results';
 	import type {
-		RxStandingDisplay,
 		RxHeatDisplay,
-		RxHeatEntryDisplay
+		RxHeatEntryDisplay,
+		RxStandingDisplay
 	} from '$lib/domain/rallycross/rallycrossDisplay';
 	import { t } from '$lib/stores/locale.svelte';
+	import { classChipClass } from '$lib/ui/classColor';
 
 	let {
 		standings,

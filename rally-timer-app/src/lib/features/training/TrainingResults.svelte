@@ -1,11 +1,12 @@
 <script lang="ts">
-	import { classChipClass } from '$lib/ui/classColor';
 	import { formatMs } from '$lib/domain/common/results';
-	import { t } from '$lib/stores/locale.svelte';
-	import { auth } from '$lib/stores/auth.svelte';
 	import { bestLapNumber, type TrainingDriverResult } from '$lib/domain/training/training';
-	import TrainingLapList from './TrainingLapList.svelte';
+	import { auth } from '$lib/stores/auth.svelte';
+	import { t } from '$lib/stores/locale.svelte';
+	import { classChipClass } from '$lib/ui/classColor';
+
 	import TrainingLapChart from './TrainingLapChart.svelte';
+	import TrainingLapList from './TrainingLapList.svelte';
 
 	type Props = {
 		drivers: TrainingDriverResult[];

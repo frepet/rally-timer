@@ -1,9 +1,9 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
 
-	import { daysUntilChristmasEve } from './calendar';
-
 	import { t } from '$lib/stores/locale.svelte';
+
+	import { daysUntilChristmasEve } from './calendar';
 
 	let daysLeft = $state(daysUntilChristmasEve(new Date()));
 

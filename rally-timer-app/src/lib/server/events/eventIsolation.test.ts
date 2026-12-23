@@ -1,12 +1,14 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import type { RequestEvent } from '@sveltejs/kit';
+
+import { GET } from '../../../routes/api/bundle/+server';
+
 const mocks = vi.hoisted(() => ({
 	sql: vi.fn(async () => []),
 	requireEvent: vi.fn(async () => ({ id: 42, type: 'rally', is_locked: false }))
 }));
 vi.mock('$lib/server/db', () => ({ sql: mocks.sql }));
 vi.mock('./eventContext', () => ({ requireEvent: mocks.requireEvent }));
-import { GET } from '../../../routes/api/bundle/+server';
 describe('event bundle isolation', () => {
 	beforeEach(() => vi.clearAllMocks());
 	it('requires an explicit event and binds it to every workspace query', async () => {

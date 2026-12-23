@@ -1,10 +1,29 @@
 <script lang="ts">
+	import { Badge, Button, Input, Modal, Select, Toggle } from 'flowbite-svelte';
 	import {
+		AwardOutline,
+		DotsVerticalOutline,
+		EditOutline,
+		PlayOutline,
+		RefreshOutline,
+		TrashBinOutline
+	} from 'flowbite-svelte-icons';
+	import { SvelteSet } from 'svelte/reactivity';
+
+	import { kcFetch as authenticatedFetch } from '$lib/api/kcFetch';
+	import { formatMs } from '$lib/domain/common/results';
+	import {
+		eventApiUrl,
 		eventReadyToSubmit,
 		gateChoices,
-		eventApiUrl,
 		participantIdsAfterToggle
 	} from '$lib/domain/events/eventPresentation';
+	import GateMoveDialog, { type GateMoveRequest } from '$lib/features/gates/GateMoveDialog.svelte';
+	import GateOptions from '$lib/features/gates/GateOptions.svelte';
+	import { auth } from '$lib/stores/auth.svelte';
+	import { t } from '$lib/stores/locale.svelte';
+	import type { BundleResponse } from '$lib/types';
+
 	let {
 		eventId,
 		eventName,
@@ -13,23 +32,6 @@
 	function kcFetch(url: string, init?: RequestInit): Promise<Response> {
 		return authenticatedFetch(eventApiUrl(url, eventId), init);
 	}
-	import { Button, Input, Select, Badge, Modal, Toggle } from 'flowbite-svelte';
-	import GateOptions from '$lib/features/gates/GateOptions.svelte';
-	import GateMoveDialog, { type GateMoveRequest } from '$lib/features/gates/GateMoveDialog.svelte';
-	import {
-		TrashBinOutline,
-		DotsVerticalOutline,
-		EditOutline,
-		PlayOutline,
-		AwardOutline,
-		RefreshOutline
-	} from 'flowbite-svelte-icons';
-	import { SvelteSet } from 'svelte/reactivity';
-	import { kcFetch as authenticatedFetch } from '$lib/api/kcFetch';
-	import { auth } from '$lib/stores/auth.svelte';
-	import { t } from '$lib/stores/locale.svelte';
-	import { formatMs } from '$lib/domain/common/results';
-	import type { BundleResponse } from '$lib/types';
 
 	type Stage = { id: number; name: string; event_count: number; is_closed: boolean };
 	type Gate = {

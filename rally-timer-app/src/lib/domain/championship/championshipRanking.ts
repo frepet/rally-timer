@@ -1,10 +1,10 @@
-import { buildRxDisplayFromSubmission } from '$lib/domain/rallycross/rallycrossDisplay';
 import {
 	aggregateRallyResults,
 	compareRallyDrivers,
 	type RallyDriverResult,
 	type RallyStageRow
 } from '$lib/domain/rally/rallyResults';
+import { buildRxDisplayFromSubmission } from '$lib/domain/rallycross/rallycrossDisplay';
 
 export type { RallyDriverResult };
 

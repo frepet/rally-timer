@@ -1,10 +1,10 @@
-import { expect, it, vi, type Mock } from 'vitest';
+import { expect, it, type Mock, vi } from 'vitest';
 import type { RequestEvent } from '@sveltejs/kit';
 
-vi.mock('$lib/server/db', () => ({ sql: vi.fn() }));
-
-import { sql } from '$lib/server/db';
 import { registerGate } from '$lib/server/auth/gateAuth';
+import { sql } from '$lib/server/db';
+
+vi.mock('$lib/server/db', () => ({ sql: vi.fn() }));
 
 it('does not overwrite an admin-edited gate name on re-registration', async () => {
 	const mockedSql = sql as unknown as Mock;

@@ -1,6 +1,7 @@
-import { requireEvent } from '$lib/server/events/eventContext';
 import { json, type RequestEvent } from '@sveltejs/kit';
+
 import { sql } from '$lib/server/db';
+import { requireEvent } from '$lib/server/events/eventContext';
 import { fetchLiveHeat } from '$lib/server/rallycross/rallycrossData';
 
 export async function GET(event: RequestEvent): Promise<Response> {

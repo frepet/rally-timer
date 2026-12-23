@@ -1,5 +1,6 @@
-import { describe, it, expect } from 'vitest';
-import { buildStageData, buildRallyRows } from './summary';
+import { describe, expect, it } from 'vitest';
+
+import { buildRallyRows, buildStageData } from './summary';
 
 // Minimal fixture helpers
 const driver = (

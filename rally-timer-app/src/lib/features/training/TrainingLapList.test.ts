@@ -1,8 +1,9 @@
 import { render } from 'svelte/server';
 import { describe, expect, it } from 'vitest';
 
-import TrainingLapList from './TrainingLapList.svelte';
 import type { TrainingLap } from '$lib/domain/training/training';
+
+import TrainingLapList from './TrainingLapList.svelte';
 
 const lap = (id: number, rssi: number | null, rssi_delta: number | null): TrainingLap => ({
 	gate_event_id: id,

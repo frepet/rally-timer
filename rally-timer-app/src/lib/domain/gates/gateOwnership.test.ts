@@ -1,5 +1,7 @@
 import { expect, it } from 'vitest';
+
 import { assignmentAt, gateAssignmentError } from './gateOwnership';
+
 it('routes delayed passes to the historical event and excludes release boundary', () => {
 	const rows = [
 		{ event_id: 1, stage_id: 2, assigned_at: 10, released_at: 20 },

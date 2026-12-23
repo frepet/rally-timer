@@ -1,5 +1,7 @@
 import { describe, expect, it } from 'vitest';
+
 import { assertEventSelection } from './eventSelection';
+
 describe('nested event selection', () => {
 	it('allows a shareable stage or heat URL without an event query', () =>
 		expect(() => assertEventSelection(new URL('http://localhost/stage/1'), 42)).not.toThrow());

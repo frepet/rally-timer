@@ -2,12 +2,13 @@
 	import { untrack } from 'svelte';
 	import { Button, Input, Toggle } from 'flowbite-svelte';
 	import type { ECharts, EChartsCoreOption } from 'echarts/core';
+
+	import { formatMs } from '$lib/domain/common/results';
 	import type { TrainingDriverResult } from '$lib/domain/training/training';
 	import {
 		buildTrackDevelopment,
 		buildTrainingChartSeries
 	} from '$lib/domain/training/trainingChart';
-	import { formatMs } from '$lib/domain/common/results';
 	import { getLocale, t } from '$lib/stores/locale.svelte';
 
 	type TimeRange = { min: number; max: number };

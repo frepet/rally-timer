@@ -1,5 +1,8 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import type { RequestEvent } from '@sveltejs/kit';
+
+import { POST } from '../../../routes/api/submit-rally/+server';
+
 const m = vi.hoisted(() => ({
 	locked: false,
 	snapshots: 0,
@@ -43,7 +46,6 @@ vi.mock('$lib/server/db', () => {
 	return { sql };
 });
 vi.mock('$lib/server/auth/keycloak', () => ({ throwIfNotAdmin: vi.fn() }));
-import { POST } from '../../../routes/api/submit-rally/+server';
 function request(body: Record<string, unknown> = { name: 'Lunch rally' }): RequestEvent {
 	return {
 		url: new URL('http://localhost/api/submit-rally?event_id=42'),

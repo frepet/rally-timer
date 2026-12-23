@@ -1,7 +1,5 @@
 import crypto from 'node:crypto';
-
-import { error, json } from '@sveltejs/kit';
-import type { RequestEvent } from '@sveltejs/kit';
+import { error, json, type RequestEvent } from '@sveltejs/kit';
 import { env } from '$env/dynamic/private';
 
 import { sql } from '$lib/server/db';

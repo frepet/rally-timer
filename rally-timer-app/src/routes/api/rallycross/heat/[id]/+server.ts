@@ -1,8 +1,9 @@
-import { assertEventSelection } from '$lib/server/events/eventSelection';
-import { requireHeatEvent } from '$lib/server/events/eventContext';
-import { json, error, type RequestEvent } from '@sveltejs/kit';
-import { sql as db } from '$lib/server/db';
+import { error, json, type RequestEvent } from '@sveltejs/kit';
+
 import { throwIfNotAdmin } from '$lib/server/auth/keycloak';
+import { sql as db } from '$lib/server/db';
+import { requireHeatEvent } from '$lib/server/events/eventContext';
+import { assertEventSelection } from '$lib/server/events/eventSelection';
 
 type EntryRow = {
 	driver_id: number;

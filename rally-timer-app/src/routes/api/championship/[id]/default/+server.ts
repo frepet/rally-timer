@@ -1,6 +1,7 @@
 import { error, type RequestEvent } from '@sveltejs/kit';
-import { sql } from '$lib/server/db';
+
 import { throwIfNotAdmin } from '$lib/server/auth/keycloak';
+import { sql } from '$lib/server/db';
 
 export async function PUT(event: RequestEvent): Promise<Response> {
 	await throwIfNotAdmin(event);

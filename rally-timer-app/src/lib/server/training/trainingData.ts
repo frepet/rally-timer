@@ -1,5 +1,5 @@
-import { sql } from '$lib/server/db';
 import type { TrainingDriverInput, TrainingPass } from '$lib/domain/training/training';
+import { sql } from '$lib/server/db';
 
 export type TrainingConfig = {
 	gate_id: string | null;

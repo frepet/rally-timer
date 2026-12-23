@@ -1,8 +1,9 @@
-import { requireMutableEvent } from '$lib/server/events/eventContext';
-import { json, error, type RequestEvent } from '@sveltejs/kit';
-import { sql as db } from '$lib/server/db';
-import { heatCreateSchema } from '$lib/server/schemas';
+import { error, json, type RequestEvent } from '@sveltejs/kit';
+
 import { throwIfNotAdmin } from '$lib/server/auth/keycloak';
+import { sql as db } from '$lib/server/db';
+import { requireMutableEvent } from '$lib/server/events/eventContext';
+import { heatCreateSchema } from '$lib/server/schemas';
 
 export async function POST(event: RequestEvent): Promise<Response> {
 	return db.begin(async (tx) => {

@@ -2,8 +2,9 @@
 	import { untrack } from 'svelte';
 	import { Button, Textarea } from 'flowbite-svelte';
 	import { marked } from 'marked';
-	import { auth } from '$lib/stores/auth.svelte';
+
 	import { kcFetch } from '$lib/api/kcFetch';
+	import { auth } from '$lib/stores/auth.svelte';
 	import { t } from '$lib/stores/locale.svelte';
 
 	let {

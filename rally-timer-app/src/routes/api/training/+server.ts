@@ -1,10 +1,11 @@
+import { error, json, type RequestEvent } from '@sveltejs/kit';
+
+import { buildTrainingLeaderboard } from '$lib/domain/training/training';
+import { throwIfNotAdmin } from '$lib/server/auth/keycloak';
+import { sql as db } from '$lib/server/db';
 import { requireEvent, requireMutableEvent } from '$lib/server/events/eventContext';
 import { assignGate, releaseEventGates } from '$lib/server/gates/eventGates';
-import { json, error, type RequestEvent } from '@sveltejs/kit';
-import { sql as db } from '$lib/server/db';
 import { trainingConfigSchema } from '$lib/server/schemas';
-import { throwIfNotAdmin } from '$lib/server/auth/keycloak';
-import { buildTrainingLeaderboard } from '$lib/domain/training/training';
 import { fetchTrainingConfig, fetchTrainingDriverInputs } from '$lib/server/training/trainingData';
 
 export async function GET(event: RequestEvent): Promise<Response> {

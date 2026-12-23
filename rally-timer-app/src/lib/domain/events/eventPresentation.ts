@@ -1,6 +1,7 @@
 export { selectHomepageEvent as chooseHomepageEvent } from './events';
 export type { AppEvent as DisplayEvent } from './events';
-import type { EventType } from './events';
+import { type AppEvent, eventSubmissionError, type EventType } from './events';
+
 export function eventTypeChipClass(type: EventType): string {
 	return {
 		rally: 'chip--primary',
@@ -62,8 +63,6 @@ function gateHolderLabel(g: ChoosableGate, eventId: number): string {
 	return stage ? `${event} (${stage})` : event;
 }
 
-import { eventSubmissionError } from './events';
-import type { AppEvent } from './events';
 export function eventReadyToSubmit(
 	stages: { closed_at?: number | null; is_closed?: boolean }[],
 	hasGate: boolean

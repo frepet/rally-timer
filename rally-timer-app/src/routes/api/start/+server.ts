@@ -1,8 +1,9 @@
-import { assertEventSelection } from '$lib/server/events/eventSelection';
-import { requireStageEvent } from '$lib/server/events/eventContext';
 import { json, type RequestEvent } from '@sveltejs/kit';
-import { sql as db } from '$lib/server/db';
+
 import { throwIfNotAdmin } from '$lib/server/auth/keycloak';
+import { sql as db } from '$lib/server/db';
+import { requireStageEvent } from '$lib/server/events/eventContext';
+import { assertEventSelection } from '$lib/server/events/eventSelection';
 import { startEventCreateSchema } from '$lib/server/schemas';
 
 // Create a single start_event. The stage start flow schedules the whole field

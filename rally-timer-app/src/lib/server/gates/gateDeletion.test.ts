@@ -1,10 +1,13 @@
 import { expect, it, vi } from 'vitest';
 import type { RequestEvent } from '@sveltejs/kit';
+
+import { sql } from '$lib/server/db';
+
+import { DELETE } from '../../../routes/api/gate/[id]/+server';
+
 vi.mock('$lib/server/db', () => ({ sql: Object.assign(vi.fn(), { begin: vi.fn() }) }));
 vi.mock('$lib/server/auth/keycloak', () => ({ throwIfNotAdmin: vi.fn() }));
 vi.mock('$lib/server/auth/gateAuth', () => ({ registerGate: vi.fn() }));
-import { sql } from '$lib/server/db';
-import { DELETE } from '../../../routes/api/gate/[id]/+server';
 it.each(['active', 'history'])('preserves gate when %s data exists', async (kind) => {
 	const tx = vi.fn(async (strings: TemplateStringsArray) => {
 		const query = strings.join('?');

@@ -1,12 +1,13 @@
-import { json, error, type RequestEvent } from '@sveltejs/kit';
+import { error, json, type RequestEvent } from '@sveltejs/kit';
+
+import {
+	type ChampionshipResultRow,
+	rankChampionshipResults
+} from '$lib/domain/championship/championshipRanking';
+import { calculateStandings } from '$lib/domain/championship/standings';
+import { positionToPoints } from '$lib/domain/common/scoring';
 import { sql } from '$lib/server/db';
 import { uuidParam } from '$lib/server/schemas';
-import { positionToPoints } from '$lib/domain/common/scoring';
-import { calculateStandings } from '$lib/domain/championship/standings';
-import {
-	rankChampionshipResults,
-	type ChampionshipResultRow
-} from '$lib/domain/championship/championshipRanking';
 
 export async function GET(event: RequestEvent): Promise<Response> {
 	const parsed = uuidParam.safeParse(event.params.id);

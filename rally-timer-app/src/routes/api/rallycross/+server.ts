@@ -1,9 +1,10 @@
-import { assignGate, releaseEventGates } from '$lib/server/gates/eventGates';
-import { requireEvent, requireMutableEvent } from '$lib/server/events/eventContext';
-import { json, error, type RequestEvent } from '@sveltejs/kit';
-import { sql as db } from '$lib/server/db';
-import { rallycrossConfigSchema } from '$lib/server/schemas';
+import { error, json, type RequestEvent } from '@sveltejs/kit';
+
 import { throwIfNotAdmin } from '$lib/server/auth/keycloak';
+import { sql as db } from '$lib/server/db';
+import { requireEvent, requireMutableEvent } from '$lib/server/events/eventContext';
+import { assignGate, releaseEventGates } from '$lib/server/gates/eventGates';
+import { rallycrossConfigSchema } from '$lib/server/schemas';
 
 type ConfigRow = {
 	gate_id: string | null;

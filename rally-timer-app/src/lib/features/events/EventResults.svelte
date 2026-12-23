@@ -1,24 +1,25 @@
 <script lang="ts">
-	import { onMount, onDestroy } from 'svelte';
+	import { onDestroy, onMount } from 'svelte';
+	import { env } from '$env/dynamic/public';
+
 	import { kcFetch } from '$lib/api/kcFetch';
 	import { startLiveRefresh } from '$lib/api/liveRefresh';
-	import type { BundleResponse } from '$lib/types';
-	import RallyResults from '$lib/features/rally/RallyResults.svelte';
-	import RallycrossLeaderboard from '$lib/features/rallycross/RallycrossLeaderboard.svelte';
-	import TrainingResults from '$lib/features/training/TrainingResults.svelte';
-	import RelayResults from '$lib/features/relay/RelayResults.svelte';
-	import { buildStageData, buildRallyRows } from '$lib/domain/rally/summary';
-	import type { OverallResult, HeatResult } from '$lib/domain/rallycross/rallycross';
-	import { env } from '$env/dynamic/public';
+	import { type DisplayEvent, eventApiUrl } from '$lib/domain/events/eventPresentation';
+	import { buildRallyRows, buildStageData } from '$lib/domain/rally/summary';
+	import type { HeatResult, OverallResult } from '$lib/domain/rallycross/rallycross';
 	import {
 		applyRxRatings,
 		buildRxDisplay,
 		rankHeatEntries
 	} from '$lib/domain/rallycross/rallycrossDisplay';
-	import type { TrainingDriverResult } from '$lib/domain/training/training';
 	import type { RelayRace } from '$lib/domain/relay/relay';
-	import { eventApiUrl, type DisplayEvent } from '$lib/domain/events/eventPresentation';
+	import type { TrainingDriverResult } from '$lib/domain/training/training';
+	import RallyResults from '$lib/features/rally/RallyResults.svelte';
+	import RallycrossLeaderboard from '$lib/features/rallycross/RallycrossLeaderboard.svelte';
+	import RelayResults from '$lib/features/relay/RelayResults.svelte';
+	import TrainingResults from '$lib/features/training/TrainingResults.svelte';
 	import { t } from '$lib/stores/locale.svelte';
+	import type { BundleResponse } from '$lib/types';
 
 	let { event }: { event: DisplayEvent } = $props();
 	const activeView = $derived(event.type);

@@ -1,9 +1,11 @@
-import { assertEventSelection } from '$lib/server/events/eventSelection';
-import { requireStageEvent } from '$lib/server/events/eventContext';
-import { json, error } from '@sveltejs/kit';
-import type { RequestEvent } from './$types';
-import { sql as db } from '$lib/server/db';
+import { error, json } from '@sveltejs/kit';
+
 import { throwIfNotAdmin } from '$lib/server/auth/keycloak';
+import { sql as db } from '$lib/server/db';
+import { requireStageEvent } from '$lib/server/events/eventContext';
+import { assertEventSelection } from '$lib/server/events/eventSelection';
+
+import type { RequestEvent } from './$types';
 
 export async function PATCH(event: RequestEvent): Promise<Response> {
 	return db.begin(async (tx) => {

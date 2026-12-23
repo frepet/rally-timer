@@ -1,8 +1,10 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
+
+import { fetchClosedHeatResults } from '$lib/server/rallycross/rallycrossData';
+import { fetchTrainingDriverInputs } from '$lib/server/training/trainingData';
+
 const m = vi.hoisted(() => ({ sql: vi.fn() }));
 vi.mock('$lib/server/db', () => ({ sql: m.sql }));
-import { fetchTrainingDriverInputs } from '$lib/server/training/trainingData';
-import { fetchClosedHeatResults } from '$lib/server/rallycross/rallycrossData';
 describe('saved event timing after gate release', () => {
 	beforeEach(() => vi.clearAllMocks());
 	it('includes every known driver in training without requiring event participation', async () => {

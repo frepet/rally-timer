@@ -1,5 +1,6 @@
-import { describe, it, expect } from 'vitest';
-import { applyDnfPenalties, dnfPenaltyMs, DNF_PENALTY_MS, DNF_FALLBACK_MS } from './dnfPenalties';
+import { describe, expect, it } from 'vitest';
+
+import { applyDnfPenalties, DNF_FALLBACK_MS, DNF_PENALTY_MS, dnfPenaltyMs } from './dnfPenalties';
 import type { StageTimeResult } from './rallySubmission';
 
 describe('dnfPenaltyMs', () => {

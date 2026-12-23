@@ -1,10 +1,11 @@
-import { json, error, type RequestEvent } from '@sveltejs/kit';
+import { error, json, type RequestEvent } from '@sveltejs/kit';
+
+import { relayTeamDeleteError } from '$lib/domain/relay/relay';
+import { throwIfNotAdmin } from '$lib/server/auth/keycloak';
 import { sql as db } from '$lib/server/db';
 import { requireMutableEvent } from '$lib/server/events/eventContext';
-import { throwIfNotAdmin } from '$lib/server/auth/keycloak';
 import { fetchRelayConfig } from '$lib/server/relay/relayData';
 import { relayTeamPatchSchema } from '$lib/server/schemas';
-import { relayTeamDeleteError } from '$lib/domain/relay/relay';
 
 async function requireTeam(sql: typeof db, teamId: number, eventId: number): Promise<void> {
 	if (!Number.isSafeInteger(teamId) || teamId <= 0) throw error(400, 'Invalid team id');

@@ -1,8 +1,9 @@
-import { releaseEventGates } from '$lib/server/gates/eventGates';
-import { requireMutableEvent } from '$lib/server/events/eventContext';
 import { json, type RequestEvent } from '@sveltejs/kit';
-import { sql as db } from '$lib/server/db';
+
 import { throwIfNotAdmin } from '$lib/server/auth/keycloak';
+import { sql as db } from '$lib/server/db';
+import { requireMutableEvent } from '$lib/server/events/eventContext';
+import { releaseEventGates } from '$lib/server/gates/eventGates';
 
 export async function DELETE(event: RequestEvent): Promise<Response> {
 	return db.begin(async (tx) => {

@@ -1,8 +1,10 @@
-import { json, error, type RequestEvent } from '@sveltejs/kit';
+import { error, json, type RequestEvent } from '@sveltejs/kit';
 import { z } from 'zod';
-import { sql, type Sql } from '$lib/server/db';
-import { throwIfNotAdmin } from '$lib/server/auth/keycloak';
+
 import type { AppEvent } from '$lib/domain/events/events';
+import { throwIfNotAdmin } from '$lib/server/auth/keycloak';
+import { sql, type Sql } from '$lib/server/db';
+
 const createSchema = z.object({
 	name: z.string().trim().min(1).max(200),
 	type: z.enum(['rally', 'rallycross', 'training', 'relay'])

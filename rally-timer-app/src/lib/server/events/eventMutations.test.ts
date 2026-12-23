@@ -1,5 +1,8 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import type { RequestEvent } from '@sveltejs/kit';
+
+import { POST as close } from '../../../routes/api/stage/[id]/close/+server';
+
 const m = vi.hoisted(() => ({ query: vi.fn(), stage: vi.fn(), release: vi.fn(), assign: vi.fn() }));
 vi.mock('$lib/server/db', () => {
 	const sql = Object.assign((...args: unknown[]) => m.query(...args), {
@@ -10,7 +13,6 @@ vi.mock('$lib/server/db', () => {
 vi.mock('$lib/server/auth/keycloak', () => ({ throwIfNotAdmin: vi.fn() }));
 vi.mock('./eventContext', () => ({ requireStageEvent: m.stage }));
 vi.mock('$lib/server/gates/eventGates', () => ({ releaseGate: m.release, assignGate: m.assign }));
-import { POST as close } from '../../../routes/api/stage/[id]/close/+server';
 const request = {
 	params: { id: '9' },
 	url: new URL('http://localhost/api/stage/9/close?event_id=42')

@@ -1,6 +1,8 @@
-import { describe, it, expect } from 'vitest';
-import { computeRallyRatings, computeRallycrossRatings } from './ratings';
+import { describe, expect, it } from 'vitest';
+
 import type { StageData } from '$lib/domain/common/results';
+
+import { computeRallycrossRatings, computeRallyRatings } from './ratings';
 
 const BASE = 1500;
 

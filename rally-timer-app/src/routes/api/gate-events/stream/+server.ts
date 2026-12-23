@@ -1,4 +1,5 @@
 import type { RequestHandler } from '@sveltejs/kit';
+
 import { requireEvent } from '$lib/server/events/eventContext';
 import { addGateEventListener } from '$lib/server/realtime/gateEvents';
 

@@ -11,6 +11,7 @@
 
 <script lang="ts">
 	import { Button, Modal } from 'flowbite-svelte';
+
 	import { kcFetch } from '$lib/api/kcFetch';
 	import { t } from '$lib/stores/locale.svelte';
 
