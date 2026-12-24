@@ -44,6 +44,11 @@ export async function verifyTraining({ request, get, createEvent, configure, pas
 	assert.equal((await get(url)).drivers[0].lap_count, 1, 'the lap goes with its pass');
 	await request('DELETE', lastPass, undefined, 404);
 
+	const earlierPass = `/api/training/event/${passes[1].event_id}?event_id=${event.id}`;
+	await db`UPDATE events SET is_locked = true WHERE id = ${event.id}`;
+	await request('DELETE', earlierPass, undefined, 409);
+	await db`UPDATE events SET is_locked = false WHERE id = ${event.id}`;
+
 	const cleared = await request('DELETE', url);
 	assert.ok(cleared.cleared && cleared.started_at >= start);
 	assert.equal((await get(url)).gate_id, gate, 'a restart keeps the gate');

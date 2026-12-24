@@ -21,16 +21,16 @@ type EditableConfig = Omit<RallycrossConfig, 'started_at'>;
 /** The state behind a rallycross event's admin page, and everything an admin can do to it. */
 export class RallycrossAdmin {
 	/** Null until loaded. */
-	state = $state<RallycrossState | null>(null);
-	gates = $state<Gate[]>([]);
+	state = $state.raw<RallycrossState | null>(null);
+	gates = $state.raw<Gate[]>([]);
 	/** Standings over the closed heats. */
-	leaderboard = $state<OverallResult[]>([]);
+	leaderboard = $state.raw<OverallResult[]>([]);
 	/** The running heat with its results so far. */
-	live = $state<LiveHeatResponse>({ heat: null, results: [] });
+	live = $state.raw<LiveHeatResponse>({ heat: null, results: [] });
 	/** Drivers to pick from for the next heat. */
-	candidates = $state<HeatCandidate[]>([]);
+	candidates = $state.raw<HeatCandidate[]>([]);
 	/** Suggested line-ups for the next heat, as driver ids. */
-	suggestedGroups = $state<number[][]>([]);
+	suggestedGroups = $state.raw<number[][]>([]);
 	readonly drivers: EventDrivers;
 
 	/** The running heat, otherwise the one that was closed last. */

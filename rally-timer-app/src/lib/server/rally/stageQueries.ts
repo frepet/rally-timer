@@ -1,10 +1,13 @@
 import { error } from '@sveltejs/kit';
 
-import type { StageFinisher, StageSummary } from '$lib/contracts/rally';
+import type { StageSummary } from '$lib/contracts/rally';
 import { sql, type Sql } from '$lib/server/db';
 import { releaseEventGates, releaseGate } from '$lib/server/gates/gateAssignments';
+import { refuseDuplicate } from '$lib/server/pgErrors';
 
 export type SavedStage = { id: number; name: string };
+
+const NAME_TAKEN = 'The rally already has a stage with that name';
 
 export async function listStages(eventId: number): Promise<StageSummary[]> {
 	return sql<StageSummary[]>`
@@ -24,16 +27,22 @@ export async function fetchStageName(stageId: number): Promise<string> {
 }
 
 export async function createStage(tx: Sql, eventId: number, name: string): Promise<SavedStage> {
-	const [row] = await tx<SavedStage[]>`
-		INSERT INTO stages (name, event_id) VALUES (${name}, ${eventId}) RETURNING id, name
-	`;
+	const [row] = await refuseDuplicate(
+		NAME_TAKEN,
+		() => tx<SavedStage[]>`
+			INSERT INTO stages (name, event_id) VALUES (${name}, ${eventId}) RETURNING id, name
+		`
+	);
 	return row;
 }
 
 export async function renameStage(tx: Sql, stageId: number, name: string): Promise<SavedStage> {
-	const [row] = await tx<SavedStage[]>`
-		UPDATE stages SET name = ${name} WHERE id = ${stageId} RETURNING id, name
-	`;
+	const [row] = await refuseDuplicate(
+		NAME_TAKEN,
+		() => tx<SavedStage[]>`
+			UPDATE stages SET name = ${name} WHERE id = ${stageId} RETURNING id, name
+		`
+	);
 	return row;
 }
 
@@ -60,22 +69,4 @@ export async function fetchClosedStages(tx: Sql, eventId: number): Promise<boole
 		SELECT is_closed AS closed FROM stages WHERE event_id = ${eventId}
 	`;
 	return stages.map((stage) => stage.closed);
-}
-
-/** The first finish of every driver who completed the stage. */
-export async function listStageFinishers(stageId: number): Promise<StageFinisher[]> {
-	const rows = await sql<StageFinisher[]>`
-		SELECT DISTINCT ON (d.id)
-			fe.id AS finish_event_id, fe.timestamp, fe.penalty_ms,
-			d.id AS driver_id, d.name AS driver_name
-		FROM finish_events fe
-		JOIN drivers d ON d.tag = fe.tag
-		WHERE fe.stage_id = ${stageId} AND fe.dnf = false
-		ORDER BY d.id, fe.timestamp ASC
-	`;
-	return rows.map((row) => ({
-		...row,
-		timestamp: Number(row.timestamp),
-		penalty_ms: Number(row.penalty_ms)
-	}));
 }

@@ -1,7 +1,13 @@
-/** PostgreSQL error codes the API translates into client errors. */
-export const PG_UNIQUE_VIOLATION = '23505';
-export const PG_FOREIGN_KEY_VIOLATION = '23503';
+import { error } from '@sveltejs/kit';
 
-export function isPgError(e: unknown, code: string): boolean {
-	return e instanceof Error && 'code' in e && e.code === code;
+const UNIQUE_VIOLATION = '23505';
+
+/** Runs a write; one that breaks a unique index is refused with 409 and the message. */
+export async function refuseDuplicate<T>(message: string, write: () => Promise<T>): Promise<T> {
+	try {
+		return await write();
+	} catch (e) {
+		if (e instanceof Error && 'code' in e && e.code === UNIQUE_VIOLATION) throw error(409, message);
+		throw e;
+	}
 }

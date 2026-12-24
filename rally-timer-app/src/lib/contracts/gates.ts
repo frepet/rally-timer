@@ -1,7 +1,6 @@
 import type { EventType } from '$lib/domain/events/events';
 
-export const GATE_STATUSES = ['pending', 'accepted', 'rejected'] as const;
-export type GateStatus = (typeof GATE_STATUSES)[number];
+export type GateStatus = 'pending' | 'accepted' | 'rejected';
 
 /** `GET /api/gate` */
 export type Gate = {

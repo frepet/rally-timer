@@ -7,6 +7,7 @@ import { verifyApiContract } from './api-contract.mjs';
 import { startDatabase } from './database.mjs';
 import { verifyEvents } from './events.mjs';
 import { verifyMigrations } from './migrations.mjs';
+import { verifyRally } from './rally.mjs';
 import { verifyRallycross } from './rallycross.mjs';
 import { verifyRelay } from './relay.mjs';
 import { createClient, startServer } from './server.mjs';
@@ -36,6 +37,7 @@ try {
 	const api = createClient(server.base);
 	await verifyEvents({ ...api, base: server.base, db, legacy });
 	await verifyApiContract({ ...api, base: server.base, db });
+	await verifyRally({ ...api, db });
 	await verifyTraining({ ...api, db });
 	await verifyRallycross({ ...api, db });
 	await verifyRelay({ ...api, db });

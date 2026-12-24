@@ -1,5 +1,5 @@
-import type { OverallResult } from './heat';
-import { compareBestTotals } from './overallLeaderboard';
+import type { OverallStanding } from './heat';
+import { compareBestTotals } from './standingsRules';
 
 /**
  * Suggested line-ups for the next heat: drivers of the same class together,
@@ -7,7 +7,7 @@ import { compareBestTotals } from './overallLeaderboard';
  */
 export function suggestNextHeatGroups(
 	standings: Pick<
-		OverallResult,
+		OverallStanding,
 		'driver_id' | 'class_name' | 'heat_results' | 'best_total_ms' | 'best_total_laps'
 	>[],
 	maxPerHeat: number

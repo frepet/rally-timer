@@ -3,10 +3,11 @@ import { error } from '@sveltejs/kit';
 import type { RelayConfig, RelayTeam } from '$lib/contracts/relay';
 import { relayConfigChangeError } from '$lib/domain/relay/adminRules';
 import { buildRelayRace } from '$lib/domain/relay/buildRace';
-import type { RelayPass, RelayRace, RelayRules, RelayTeamInput } from '$lib/domain/relay/race';
+import type { RelayRace, RelayRules, RelayTeamInput } from '$lib/domain/relay/race';
 import { toNumber } from '$lib/server/bigint';
 import { sql, type Sql } from '$lib/server/db';
 import { replaceEventGate } from '$lib/server/gates/gateAssignments';
+import { fetchPasses } from '$lib/server/gates/passQueries';
 
 import { fetchRelayTeams } from './teamQueries';
 
@@ -58,25 +59,6 @@ export async function setRelayTimes(
 	`;
 }
 
-/** Raw gate passes captured for the event, from the start on, for the given tags. */
-async function fetchRelayPasses(
-	eventId: number,
-	startedAt: number,
-	tags: string[]
-): Promise<RelayPass[]> {
-	if (tags.length === 0) return [];
-	const rows = await sql<RelayPass[]>`
-		SELECT ge.tag, ge.timestamp
-		FROM gate_events ge
-		JOIN gate_event_events gee ON gee.gate_event_id = ge.id
-		WHERE gee.event_id = ${eventId}
-		  AND ge.tag = ANY(${tags})
-		  AND ge.timestamp >= ${startedAt}
-		ORDER BY ge.timestamp
-	`;
-	return rows.map((row) => ({ tag: row.tag, timestamp: Number(row.timestamp) }));
-}
-
 /** Latest pass captured for the event (any tag), or null. */
 export async function fetchLatestRelayPass(tx: Sql, eventId: number): Promise<number | null> {
 	const [row] = await tx<{ latest: number | null }[]>`
@@ -108,6 +90,6 @@ export async function fetchRelayRace(
 	const teams = await fetchRelayTeams(eventId);
 	const rules = relayRules(config);
 	const tags = teams.flatMap((team) => team.members.map((member) => member.tag));
-	const passes = rules ? await fetchRelayPasses(eventId, rules.started_at, tags) : [];
+	const passes = rules ? await fetchPasses({ eventId, tags, fromMs: rules.started_at }) : [];
 	return { config, teams: teams.map(toContract), race: buildRelayRace(teams, passes, rules) };
 }

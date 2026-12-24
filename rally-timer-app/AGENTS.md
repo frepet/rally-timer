@@ -17,20 +17,21 @@ npm run test:e2e     # build, then end-to-end checks (see Tests)
 Every feature uses the same name in every layer, so a change to relay teams is found under
 `relay` in each of them.
 
-| To change…                                    | Look in                                                  |
-| --------------------------------------------- | -------------------------------------------------------- |
-| a rule, a calculation, an order, a ranking    | `src/lib/domain/<feature>/`                              |
-| what a page or panel looks like               | `src/lib/features/<feature>/*.svelte`                    |
-| what happens on a click in an admin page      | `src/lib/features/<feature>/*Admin.svelte.ts`, `*Actions.ts` |
-| which panels a page shows                     | `src/routes/<page>/+page.svelte`                         |
-| an endpoint                                   | `src/routes/api/<path>/+server.ts`                       |
-| what an endpoint accepts                      | `src/lib/server/schemas/<feature>.ts`                    |
-| what an endpoint returns                      | `src/lib/contracts/<feature>.ts`                         |
-| what is read from or written to the database  | `src/lib/server/<feature>/`                              |
-| the database schema                           | `src/lib/server/migrations/`                             |
-| a text the user sees                          | `src/lib/i18n/<feature>.ts`                              |
-| colours, fonts, spacing scales                | `src/app.css`                                            |
-| the look or dates of the Christmas theme      | `src/lib/themes/christmas/`                              |
+| To change…                                   | Look in                                                      |
+| -------------------------------------------- | ------------------------------------------------------------ |
+| a rule, a calculation, an order, a ranking   | `src/lib/domain/<feature>/`                                  |
+| what a page or panel looks like              | `src/lib/features/<feature>/*.svelte`                        |
+| what happens on a click in an admin page     | `src/lib/features/<feature>/*Admin.svelte.ts`, `*Actions.ts` |
+| which panels a page shows                    | `src/routes/<page>/+page.svelte`                             |
+| an endpoint                                  | `src/routes/api/<path>/+server.ts`                           |
+| what an endpoint accepts                     | `src/lib/server/schemas/<feature>.ts`                        |
+| what an endpoint returns                     | `src/lib/contracts/<feature>.ts`                             |
+| what is read from or written to the database | `src/lib/server/<feature>/`                                  |
+| the database schema                          | `src/lib/server/migrations/`                                 |
+| a text the user sees                         | `src/lib/i18n/<feature>.ts`                                  |
+| colours, fonts, sizes of the design          | `src/styles/theme.css`                                       |
+| shared classes such as `.panel` and tables   | `src/styles/{base,primitives,tables}.css`                    |
+| the look or dates of the Christmas theme     | `src/lib/themes/christmas/`                                  |
 
 Features: `championships`, `classes`, `drivers`, `events`, `gates`, `rally`, `rallycross`,
 `relay`, `training`, plus `ratings`, `site` (header, menu, text pages), `stage-start` (the start
@@ -38,18 +39,20 @@ screen) and `stage-events` (the log of one stage).
 
 Shared by all features:
 
-| Folder                 | Holds                                                                        |
-| ---------------------- | ---------------------------------------------------------------------------- |
-| `src/lib/components/`  | Building blocks: dialogs, chips, saved number fields, statistics             |
-| `src/lib/ui/`          | Display helpers without markup: `UserAction`, `OpenModal`, dates, colours    |
-| `src/lib/api/`         | How the browser reaches the server: requests, live updates, polling          |
-| `src/lib/audio/`       | Beeps, speech and the start countdown                                        |
-| `src/lib/stores/`      | Login state and language                                                     |
-| `src/lib/domain/common/` | Durations, rankings, statistics, scoring tables                            |
-| `src/lib/server/http/` | Request bodies, path parameters and event streams                            |
-| `src/lib/server/events/` | Which event a request is about, and whether it may change                  |
-| `src/lib/server/realtime/` | PostgreSQL `LISTEN`/`NOTIFY` channels                                    |
-| `src/lib/server/submission/` | Turning a finished event into saved results                            |
+| Folder                       | Holds                                                                     |
+| ---------------------------- | ------------------------------------------------------------------------- |
+| `src/lib/components/`        | Building blocks: dialogs, chips, saved number fields, statistics          |
+| `src/lib/ui/`                | Display helpers without markup: `UserAction`, `OpenModal`, dates, colours |
+| `src/lib/api/`               | How the browser reaches the server: requests, live updates, polling       |
+| `src/lib/audio/`             | Beeps, speech and the start countdown                                     |
+| `src/lib/stores/`            | Login state and language                                                  |
+| `src/lib/auth/`              | Login server defaults and the admin role, for browser and server alike    |
+| `src/lib/themes/`            | The list of themes, for browser and server alike, and their decorations   |
+| `src/lib/domain/common/`     | Durations, rankings, statistics, scoring tables                           |
+| `src/lib/server/http/`       | Request bodies, path parameters and event streams                         |
+| `src/lib/server/events/`     | Which event a request is about, and whether it may change                 |
+| `src/lib/server/realtime/`   | PostgreSQL `LISTEN`/`NOTIFY` channels                                     |
+| `src/lib/server/submission/` | Turning a finished event into saved results                               |
 
 Two paths worth knowing:
 
@@ -67,7 +70,8 @@ Imports only go down this list:
    the domain, and return JSON. No SQL and no rules here.
 2. `features`: components and controllers for one feature. They may use other features' public
    pieces, such as `GateOptions`.
-3. `components`, `ui`, `api`, `audio`, `stores`, `i18n`: know nothing about any feature.
+3. `components`, `ui`, `api`, `audio`, `stores`, `themes`, `i18n`, `auth`: know nothing about any
+   feature. `auth` and `themes/siteTheme.ts` are plain constants that the server uses too.
 4. `server`: SQL, authentication, notifications. Never imported by browser code. SQL reads and
    writes rows; it does not score, rank or aggregate (no `CASE`/`SUM`/`COUNT` that encode a rule).
 5. `contracts`: types of what the API returns, shared by server and browser. No code.
@@ -94,7 +98,8 @@ Flowbite Svelte before writing your own. Display only: sorting, grouping and cal
 - A page with several dialogs keeps one `OpenModal`:
   `bind:open={() => modal.name === 'edit', modal.setOpen}`.
 - A settings field that saves by itself is a `SavedNumberField`.
-- Fetched data is `$state.raw`, and `null` until it has loaded.
+- Fetched data is `$state.raw`. The value that decides whether a page can be shown is `null` until
+  it has loaded.
 
 **Texts.** Every string the user can see is in `src/lib/i18n/`, in Swedish and English, and is used
 as `t.key`. Texts with values are functions: `(n: number) => \`Heat ${n}\``.
@@ -102,7 +107,8 @@ as `t.key`. Texts with values are functions: `(n: number) => \`Heat ${n}\``.
 **Endpoints.** Validate the body with `readBody(event, schema)` and path ids with `requireId` or
 its siblings in `server/http/params.ts`. Changes start with `throwIfNotAdmin(event)` and run in
 `inTransaction`, using `requireMutableEvent`, which locks the event and refuses a submitted one.
-Refuse with `throw error(status, message)`; the message is shown to the user.
+Refuse with `throw error(status, message)`; the message is shown to the user. A write that can
+break a unique index goes through `refuseDuplicate`.
 
 **SQL.** Tagged templates only (`` sql`…${value}` ``), never concatenated. PostgreSQL returns
 `BIGINT` as text, so convert it with `toNumber` where the row is read.
@@ -120,13 +126,12 @@ Tests are part of a change, not a follow-up. For a domain function, write the te
 
 - **Unit tests** (`npm test`) sit beside the code. Every domain function has them.
 - **End-to-end checks** (`npm run test:e2e`; CI builds first and then runs only `test:events`)
-  need Docker and Chrome, or the path of another
-  Chromium in `CHROME_PATH`. They start their own PostgreSQL and the built server and never touch
-  your database. Each file in `scripts/e2e/` covers one area and is called from `run.mjs`:
+  need Docker and Chrome, or the path of another Chromium in `CHROME_PATH`. They start their own
+  PostgreSQL and the built server and never touch your database. Each file in `scripts/e2e/` covers one area and is called from `run.mjs`:
   - `migrations.mjs`: an empty database, and one from before events existed
   - `events.mjs`: events side by side, gate reuse, submitting and locking
   - `api-contract.mjs`: gate registration, bad input, repeated uploads
-  - `rallycross.mjs`, `relay.mjs`, `training.mjs`: whole races through the gate endpoints
+  - `rally.mjs`, `rallycross.mjs`, `relay.mjs`, `training.mjs`: whole races through the gate endpoints
   - `ui.mjs`: clicks through every page in a browser
 
 Before a pull request: `npm run check && npm run lint && npm test && npm run test:e2e`.

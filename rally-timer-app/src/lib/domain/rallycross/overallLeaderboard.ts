@@ -1,25 +1,15 @@
-import { positionToPoints } from '$lib/domain/common/scoring';
 import { minOrNull, roundedMedian, sum } from '$lib/domain/common/stats';
 
-import type { HeatResult, OverallResult } from './heat';
+import type { HeatResult, OverallStanding } from './heat';
 import { heatResultComparator } from './heatResults';
 import { timedLaps } from './laps';
-
-export type BestTotal = { best_total_ms: number | null; best_total_laps: number | null };
-
-/** More laps first, then faster time; no best total sorts last. */
-export function compareBestTotals(a: BestTotal, b: BestTotal): number {
-	if (a.best_total_ms === null || b.best_total_ms === null) {
-		return (a.best_total_ms === null ? 1 : 0) - (b.best_total_ms === null ? 1 : 0);
-	}
-	const byLaps = (b.best_total_laps ?? 0) - (a.best_total_laps ?? 0);
-	return byLaps !== 0 ? byLaps : a.best_total_ms - b.best_total_ms;
-}
+import { compareBestTotals, compareStandings, heatPoints, type BestTotal } from './standingsRules';
 
 /** Returns driver_id → points for one heat, ranked overall (all classes together). */
 export function computeHeatPoints(heatResults: HeatResult[]): Map<number, number> {
 	const ranked = [...heatResults].sort(heatResultComparator);
-	return new Map(ranked.map((r, i) => [r.driver_id, positionToPoints(i + 1, ranked.length)]));
+	const points = heatPoints(ranked);
+	return new Map(ranked.map((r, i) => [r.driver_id, points[i]]));
 }
 
 /** The driver's best timed finish; undefined when they have none. */
@@ -33,22 +23,21 @@ function bestHeat(results: HeatResult[]): HeatResult | undefined {
 		.sort((a, b) => compareBestTotals(total(a), total(b)))[0];
 }
 
-/** Event standings: heat points, then best heat total. */
-export function buildOverallLeaderboard(allHeatResults: HeatResult[]): OverallResult[] {
-	const heatPoints = [...Map.groupBy(allHeatResults, (r) => r.heat_number).values()].map(
+/** The event's standings over the given heats. */
+export function buildOverallLeaderboard(allHeatResults: HeatResult[]): OverallStanding[] {
+	const pointsByHeat = [...Map.groupBy(allHeatResults, (r) => r.heat_number).values()].map(
 		computeHeatPoints
 	);
 	const byDriver = Map.groupBy(allHeatResults, (r) => r.driver_id);
 
-	const leaderboard = [...byDriver].map(([driver_id, results]): OverallResult => {
+	const leaderboard = [...byDriver].map(([driver_id, results]): OverallStanding => {
 		const best = bestHeat(results);
 		return {
 			driver_id,
 			driver_name: results[0].driver_name,
 			class_id: results[0].class_id,
 			class_name: results[0].class_name,
-			driver_uuid: '',
-			total_points: sum(heatPoints.map((points) => points.get(driver_id) ?? 0)),
+			total_points: sum(pointsByHeat.map((points) => points.get(driver_id) ?? 0)),
 			best_total_ms: best?.total_ms ?? null,
 			best_total_laps: best?.lap_count ?? null,
 			best_total_full_distance: best?.laps_down === 0,
@@ -58,10 +47,5 @@ export function buildOverallLeaderboard(allHeatResults: HeatResult[]): OverallRe
 			heat_results: results
 		};
 	});
-	return leaderboard.sort(
-		(a, b) =>
-			b.total_points - a.total_points ||
-			compareBestTotals(a, b) ||
-			a.driver_name.localeCompare(b.driver_name)
-	);
+	return leaderboard.sort(compareStandings);
 }

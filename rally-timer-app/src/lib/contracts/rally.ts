@@ -25,15 +25,6 @@ export type RallyBundle = {
 /** `GET /api/stage` */
 export type StageSummary = { id: number; name: string; is_closed: boolean; event_count: number };
 
-/** `GET /api/stage/[id]/finishers` */
-export type StageFinisher = {
-	finish_event_id: number;
-	timestamp: number;
-	penalty_ms: number;
-	driver_id: number;
-	driver_name: string;
-};
-
 /** `GET /api/stage/[id]/events` */
 export type StageTimingEvent = {
 	kind: 'start' | 'finish';

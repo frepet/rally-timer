@@ -17,9 +17,8 @@ export const keycloak = new Keycloak({
 class AuthState {
 	isAuthenticated = $state(false);
 	token = $state<string | null>(null);
-	// keep raw role buckets so you can debug easily
-	realmRoles = $state<string[]>([]);
-	clientRoles = $state<string[]>([]); // roles of THIS client
+	/** Roles for this app; others the user has are left out. */
+	clientRoles = $state<string[]>([]);
 	readonly isAdmin = $derived(this.clientRoles.includes(ADMIN_ROLE));
 }
 
@@ -35,7 +34,6 @@ const KC_REFRESH_KEY = 'kc_refresh_token';
 function updateAuth(): void {
 	auth.isAuthenticated = true;
 	auth.token = keycloak.token ?? null;
-	auth.realmRoles = keycloak.realmAccess?.roles ?? [];
 	auth.clientRoles = keycloak.resourceAccess?.[keycloak.clientId!]?.roles ?? [];
 	if (keycloak.token) localStorage.setItem(KC_TOKEN_KEY, keycloak.token);
 	if (keycloak.refreshToken) localStorage.setItem(KC_REFRESH_KEY, keycloak.refreshToken);

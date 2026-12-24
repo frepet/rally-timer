@@ -216,6 +216,14 @@ export async function verifyUi({ base, request, get }) {
 			await button('Create heat (1 driver)').click();
 			await button('Start heat').click();
 			await visible(page.getByText('Required:'));
+
+			// The gate can't be changed during a heat: that is said, and the choice goes back.
+			const gateSelect = page.getByLabel('Finish line gate');
+			await gateSelect.selectOption('');
+			await visible(page.locator('#rallycross-gate:enabled'));
+			assert.equal(await gateSelect.inputValue(), gate.id);
+			assert.match(pageErrors.pop() ?? '', /^alert: Could not save:/);
+
 			// After the cooldown, which also applies to the start.
 			await pass(Date.now() + 15_000);
 			await visible(row(driver.name).filter({ hasText: '1/3' }));

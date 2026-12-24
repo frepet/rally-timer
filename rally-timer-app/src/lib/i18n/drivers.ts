@@ -12,6 +12,8 @@ export const sv = {
 		`\n\nDetta tar även bort ${count} förare och deras pågående starttider.`,
 
 	// Drivers page
+	deleteDriverConfirm: (name: string) =>
+		`Ta bort ${name}? Förarens tider försvinner från alla tävlingar. Inskickade resultat finns kvar.`,
 	addDriver: 'Lägg till förare',
 	driverName: 'Namn',
 	classLabel: 'Klass',
@@ -53,6 +55,8 @@ export const en: typeof sv = {
 		`\n\nThis will also delete ${count} driver(s) and their active start times.`,
 
 	// Drivers page
+	deleteDriverConfirm: (name: string) =>
+		`Delete ${name}? Their times disappear from every event. Submitted results are kept.`,
 	addDriver: 'Add driver',
 	driverName: 'Driver name',
 	classLabel: 'Class',

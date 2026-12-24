@@ -29,7 +29,7 @@
 		onsubmitted: () => void;
 	} = $props();
 
-	let championships = $state<Championship[]>([]);
+	let championships = $state.raw<Championship[]>([]);
 	const chosen = new SvelteSet<string>();
 	let submitted = $state(false);
 	const submission = new UserAction();

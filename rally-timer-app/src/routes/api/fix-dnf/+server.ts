@@ -4,7 +4,8 @@ import { throwIfNotAdmin } from '$lib/server/auth/keycloak';
 import { requireMutableStageEvent } from '$lib/server/events/eventContext';
 import { assertEventSelection } from '$lib/server/events/eventSelection';
 import { readBody } from '$lib/server/http/body';
-import { estimateStageTime, replaceDnf } from '$lib/server/rally/dnfQueries';
+import { replaceDnf } from '$lib/server/rally/dnfQueries';
+import { estimateStageTime } from '$lib/server/rally/timingQueries';
 import { fixDnfSchema } from '$lib/server/schemas/rally';
 import { inTransaction } from '$lib/server/transaction';
 

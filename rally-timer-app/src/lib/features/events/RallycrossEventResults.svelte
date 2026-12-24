@@ -2,6 +2,7 @@
 	import { eventApi } from '$lib/api/apiClient';
 	import { startLiveRefresh } from '$lib/api/liveRefresh';
 	import type { LiveHeatResponse } from '$lib/contracts/rallycross';
+	import type { AppEvent } from '$lib/domain/events/events';
 	import type { RxLiveHeatDisplay } from '$lib/domain/rallycross/display';
 	import { applyRxRatings, ratingsBefore } from '$lib/domain/rallycross/displayRatings';
 	import type { OverallResult } from '$lib/domain/rallycross/heat';
@@ -10,7 +11,7 @@
 	import { RATINGS_ENABLED } from '$lib/features/ratings/ratingsEnabled';
 	import { t } from '$lib/stores/locale.svelte';
 
-	let { eventId }: { eventId: number } = $props();
+	let { event }: { event: AppEvent } = $props();
 
 	/** Null until loaded. */
 	let leaderboard = $state.raw<OverallResult[] | null>(null);
@@ -30,14 +31,14 @@
 	);
 
 	async function refresh(): Promise<void> {
-		const api = eventApi(eventId);
+		const api = eventApi(event.id);
 		[leaderboard, live] = await Promise.all([
 			api.get<OverallResult[]>('/api/rallycross/leaderboard'),
 			api.get<LiveHeatResponse>('/api/rallycross/live')
 		]);
 	}
 
-	$effect(() => startLiveRefresh(refresh, eventId));
+	$effect(() => startLiveRefresh(refresh, event.id));
 </script>
 
 {#if leaderboard}

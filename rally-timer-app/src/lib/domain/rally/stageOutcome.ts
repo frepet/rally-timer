@@ -7,7 +7,13 @@ export type StageFinish = {
 	synthetic: boolean;
 };
 
-export type StageOutcome = { elapsed_ms: number; dnf: boolean; synthetic: boolean };
+export type StageOutcome<Finish extends StageFinish = StageFinish> = {
+	elapsed_ms: number;
+	dnf: boolean;
+	synthetic: boolean;
+	/** The finish that decided it. */
+	finish: Finish;
+};
 
 /** When a finish counts: penalties push it back. */
 const effectiveTimestamp = (finish: StageFinish): number => finish.timestamp + finish.penalty_ms;
@@ -17,22 +23,25 @@ const effectiveTimestamp = (finish: StageFinish): number => finish.timestamp + f
  * ones) to the earliest finish at or after it. It is a DNF only when every valid
  * finish is a DNF placeholder. Null while the driver has no valid finish.
  */
-export function resolveStageOutcome(
+export function resolveStageOutcome<Finish extends StageFinish>(
 	starts: number[],
-	finishes: StageFinish[]
-): StageOutcome | null {
+	finishes: Finish[]
+): StageOutcome<Finish> | null {
 	if (starts.length === 0) return null;
 	const latestStart = Math.max(...starts);
 	const valid = finishes.filter((finish) => effectiveTimestamp(finish) >= latestStart);
 	if (valid.length === 0) return null;
 
-	const winning = valid.reduce((best, finish) =>
+	// A real finish that arrives late replaces the placeholder.
+	const real = valid.filter((finish) => !finish.dnf);
+	const dnf = real.length === 0;
+	const winning = (dnf ? valid : real).reduce((best, finish) =>
 		effectiveTimestamp(finish) < effectiveTimestamp(best) ? finish : best
 	);
-	const dnf = valid.every((finish) => finish.dnf);
 	return {
 		elapsed_ms: effectiveTimestamp(winning) - latestStart,
 		dnf,
-		synthetic: !dnf && winning.synthetic
+		synthetic: !dnf && winning.synthetic,
+		finish: winning
 	};
 }

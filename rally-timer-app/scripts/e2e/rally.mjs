@@ -1,0 +1,88 @@
+/**
+ * A two-stage rally: a driver who is sent back to the start, a penalty on the
+ * finish that counts, and a DNF replaced by an estimated time.
+ */
+import assert from 'node:assert/strict';
+import { randomUUID } from 'node:crypto';
+
+const S = 1000;
+
+export async function verifyRally({
+	request,
+	get,
+	createEvent,
+	setParticipants,
+	createStage,
+	closeStage,
+	assignGate,
+	pass,
+	db
+}) {
+	const run = randomUUID().slice(0, 6);
+	const gate = randomUUID();
+	await db`
+		INSERT INTO gates(id, name, last_seen, created_at)
+		VALUES (${gate}, 'Rally gate', ${Date.now()}, ${Date.now()})
+	`;
+	const [cls] = await db`SELECT id FROM classes ORDER BY id LIMIT 1`;
+	const [fast, slow] = await db`
+		INSERT INTO drivers(name, class_id, tag)
+		VALUES ('Fast', ${cls.id}, ${`FAST-${run}`}), ('Slow', ${cls.id}, ${`SLOW-${run}`})
+		RETURNING id, uuid, tag
+	`;
+	const event = await createEvent('rally', `Rally ${run}`);
+	await setParticipants(event.id, [fast.id, slow.id]);
+	const first = await createStage(event.id, 'SS1');
+	const second = await createStage(event.id, 'SS2');
+	const start = (stage, driver, ts_ms) =>
+		request('POST', '/api/start', { stage_id: stage.id, driver_id: driver.id, ts_ms }, 201);
+	const finishers = (stage) => get(`/api/stage/${stage.id}/finishers`);
+	const begin = Date.now();
+
+	await assignGate(gate, first.id);
+	await start(first, fast, begin);
+	await start(first, slow, begin);
+	await pass(gate, begin + 20 * S, fast.tag);
+	await pass(gate, begin + 50 * S, slow.tag);
+	// Fast is sent back to the start: only what follows counts.
+	await start(first, fast, begin + 100 * S);
+	await pass(gate, begin + 140 * S, fast.tag);
+
+	const counted = (await finishers(first)).find((finish) => finish.driver_id === fast.id);
+	assert.equal(counted.timestamp, begin + 140 * S, 'a penalty goes on the finish that counts');
+	await request('PATCH', `/api/finish/${counted.finish_event_id}`, { penalty_ms: 5 * S });
+	await closeStage(first.id);
+
+	// The gate moved on by itself. Fast never finishes the second stage.
+	await start(second, fast, begin + 200 * S);
+	await start(second, slow, begin + 200 * S);
+	await pass(gate, begin + 300 * S, slow.tag);
+	await closeStage(second.id);
+	assert.equal((await finishers(second)).length, 1);
+
+	// Fast needs 40 s where Slow needs 50 s, so 80 s where Slow needs 100 s.
+	const fixed = await request('POST', '/api/fix-dnf', {
+		stage_id: second.id,
+		driver_tag: fast.tag
+	});
+	assert.equal(fixed.estimated_ms, 80 * S);
+	assert.equal(fixed.new_timestamp, begin + 280 * S);
+
+	const { id } = await request(
+		'POST',
+		`/api/submit-rally?event_id=${event.id}`,
+		{
+			championship_ids: (await get('/api/championship')).slice(0, 1).map((c) => c.id)
+		},
+		201
+	);
+	const totals = await db`
+		SELECT driver_uuid::text AS uuid, SUM(elapsed_ms)::int AS total FROM rally_results
+		WHERE rally_id = ${id} GROUP BY driver_uuid
+	`;
+	assert.deepEqual(Object.fromEntries(totals.map((row) => [row.uuid, row.total])), {
+		[fast.uuid]: (40 + 5 + 80) * S,
+		[slow.uuid]: (50 + 100) * S
+	});
+	console.log('PASS rally restart, penalty, handover, estimated time and submission');
+}

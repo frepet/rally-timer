@@ -1,10 +1,9 @@
-import { positionToPoints } from '$lib/domain/common/scoring';
 import { minOrNull, roundedMedian, sum } from '$lib/domain/common/stats';
 
 import type { RxDisplay, RxHeatEntryDisplay } from './display';
 import { addBestTotalGaps, gapsToDriverAhead } from './gaps';
 import { timedLaps } from './laps';
-import { compareBestTotals } from './overallLeaderboard';
+import { compareBestTotals, compareStandings, heatPoints } from './standingsRules';
 import { parseHeatStageName } from './submission';
 
 /** A stored heat result. Rows from older submissions lack the optional fields. */
@@ -50,13 +49,14 @@ function rankSubmittedHeat(rows: SubmittedHeatRow[]): RankedEntry[] {
 					}
 		)
 	);
+	const points = heatPoints(sorted);
 	return sorted.map((row, i) => {
 		const finished = isFinished(row);
 		const lapCount = row.lap_times_ms?.length ?? null;
 		return {
 			row,
 			finished,
-			points: row.dnf ? 0 : positionToPoints(i + 1, sorted.length),
+			points: points[i],
 			display: {
 				driver_uuid: row.driver_uuid ?? null,
 				driver_name: row.driver_name,
@@ -113,10 +113,10 @@ export function buildRxDisplayFromSubmission(results: SubmittedHeatRow[]): RxDis
 
 	const byDriver = Map.groupBy(
 		heats.flatMap((heat) => heat.entries),
-		(entry) => entry.row.driver_name
+		({ row }) => row.driver_uuid ?? row.driver_name
 	);
 	const standings = addBestTotalGaps([...byDriver.values()].map(submittedStanding)).sort(
-		(a, b) => b.total_points - a.total_points
+		compareStandings
 	);
 	return {
 		standings,

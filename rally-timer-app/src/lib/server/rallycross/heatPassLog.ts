@@ -1,10 +1,10 @@
 import type { HeatPassLog } from '$lib/contracts/rallycross';
 import { markCountedPasses } from '$lib/domain/rallycross/countedPasses';
 import { requireHeatEvent } from '$lib/server/events/eventContext';
+import { fetchPassesByTag } from '$lib/server/gates/passQueries';
 
 import { fetchRallycrossConfig } from './configQueries';
 import { fetchHeat, fetchHeatEntries } from './heatQueries';
-import { fetchPassesByTag } from './passQueries';
 
 /** Every gate pass of the heat, including those that did not count, to explain its result. */
 export async function fetchHeatPassLog(heatId: number): Promise<HeatPassLog> {

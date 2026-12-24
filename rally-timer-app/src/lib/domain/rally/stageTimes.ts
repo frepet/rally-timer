@@ -1,4 +1,4 @@
-import { resolveStageOutcome } from './stageOutcome';
+import { resolveStageOutcome, type StageFinish, type StageOutcome } from './stageOutcome';
 
 export type StartRow = {
 	driver_id: number;
@@ -12,14 +12,7 @@ export type StartRow = {
 	stage_name: string;
 };
 
-export type FinishRow = {
-	stage_id: number;
-	tag: string;
-	timestamp: number;
-	penalty_ms: number;
-	dnf: boolean;
-	synthetic: boolean;
-};
+export type FinishRow = StageFinish & { stage_id: number; tag: string };
 
 export type StageTimeResult = {
 	driver_id: number;
@@ -43,29 +36,38 @@ function chronologicalStageOrder(starts: StartRow[]): Map<number, number> {
 	return new Map(firstStarts.map(({ stageId }, index) => [stageId, index]));
 }
 
-/** One result per driver and started stage; `elapsed_ms` is null without a valid finish. */
-export function buildStageTimes(startRows: StartRow[], finishRows: FinishRow[]): StageTimeResult[] {
+/** How each driver did on each stage they started; `outcome` is null without a valid finish. */
+export function resolveOutcomes<Finish extends FinishRow>(
+	startRows: StartRow[],
+	finishRows: Finish[]
+): { start: StartRow; outcome: StageOutcome<Finish> | null }[] {
 	const finishesByStageTag = Map.groupBy(finishRows, (row) => `${row.stage_id}:${row.tag}`);
 	const startsByDriverStage = Map.groupBy(startRows, (row) => `${row.driver_id}:${row.stage_id}`);
-	const stageOrder = chronologicalStageOrder(startRows);
-
 	return [...startsByDriverStage.values()].map((starts) => {
-		const [first] = starts;
-		const outcome = resolveStageOutcome(
-			starts.map((start) => start.ts_ms),
-			finishesByStageTag.get(`${first.stage_id}:${first.driver_tag}`) ?? []
-		);
+		const [start] = starts;
 		return {
-			driver_id: first.driver_id,
-			driver_uuid: first.driver_uuid,
-			driver_name: first.driver_name,
-			class_id: first.class_id,
-			class_name: first.class_name,
-			stage_name: first.stage_name,
-			stage_order: stageOrder.get(first.stage_id) ?? 0,
-			elapsed_ms: outcome?.elapsed_ms ?? null,
-			dnf: outcome?.dnf ?? false,
-			synthetic: outcome?.synthetic ?? false
+			start,
+			outcome: resolveStageOutcome(
+				starts.map(({ ts_ms }) => ts_ms),
+				finishesByStageTag.get(`${start.stage_id}:${start.driver_tag}`) ?? []
+			)
 		};
 	});
+}
+
+/** One result per driver and started stage; `elapsed_ms` is null without a valid finish. */
+export function buildStageTimes(startRows: StartRow[], finishRows: FinishRow[]): StageTimeResult[] {
+	const stageOrder = chronologicalStageOrder(startRows);
+	return resolveOutcomes(startRows, finishRows).map(({ start, outcome }) => ({
+		driver_id: start.driver_id,
+		driver_uuid: start.driver_uuid,
+		driver_name: start.driver_name,
+		class_id: start.class_id,
+		class_name: start.class_name,
+		stage_name: start.stage_name,
+		stage_order: stageOrder.get(start.stage_id) ?? 0,
+		elapsed_ms: outcome?.elapsed_ms ?? null,
+		dnf: outcome?.dnf ?? false,
+		synthetic: outcome?.synthetic ?? false
+	}));
 }

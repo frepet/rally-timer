@@ -15,12 +15,18 @@ describe('resolveStageOutcome', () => {
 		expect(resolveStageOutcome([1000], [finish(5000)])).toEqual({
 			elapsed_ms: 4000,
 			dnf: false,
-			synthetic: false
+			synthetic: false,
+			finish: finish(5000)
 		});
 	});
 
 	it('uses the earliest valid finish when finishes are unsorted', () => {
 		expect(resolveStageOutcome([1000], [finish(5000), finish(3000)])?.elapsed_ms).toBe(2000);
+	});
+
+	it('prefers a real finish that arrived late to the placeholder', () => {
+		const outcome = resolveStageOutcome([1000], [finish(4000, { dnf: true }), finish(6000)]);
+		expect(outcome).toMatchObject({ elapsed_ms: 5000, dnf: false });
 	});
 
 	it('measures from the latest start and ignores finishes before it', () => {

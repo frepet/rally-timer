@@ -244,8 +244,8 @@ export async function verifyRallycross({ request, get, db }) {
 	);
 	console.log('PASS heat 3: judged finish order and DNF for the unplaced driver');
 
-	// --- Standings: n - position + 1 points per heat ----------------------------
-	const expectedPoints = { A: 3 + 2, B: 2 + 2, C: 1 + 1, D: 3, E: 1, F: 3 };
+	// --- Standings: n - position + 1 points per heat, none for a DNF -------------
+	const expectedPoints = { A: 3 + 2, B: 2 + 2, C: 1 + 0, D: 3, E: 0, F: 3 };
 	const board = await get(`/api/rallycross/leaderboard${q}`);
 	assert.deepEqual(
 		Object.fromEntries(

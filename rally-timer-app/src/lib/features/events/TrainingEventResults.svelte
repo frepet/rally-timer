@@ -2,22 +2,23 @@
 	import { eventApi } from '$lib/api/apiClient';
 	import { startLiveRefresh } from '$lib/api/liveRefresh';
 	import type { TrainingState } from '$lib/contracts/training';
+	import type { AppEvent } from '$lib/domain/events/events';
 	import { deleteLap } from '$lib/features/training/deleteLap';
 	import TrainingResults from '$lib/features/training/TrainingResults.svelte';
 	import { auth } from '$lib/stores/auth.svelte';
 	import { t } from '$lib/stores/locale.svelte';
 	import { UserAction } from '$lib/ui/userAction.svelte';
 
-	let { eventId }: { eventId: number } = $props();
+	let { event }: { event: AppEvent } = $props();
 	let training = $state.raw<TrainingState | null>(null);
 
 	const deleting = new UserAction();
 
 	async function refresh(): Promise<void> {
-		training = await eventApi(eventId).get('/api/training');
+		training = await eventApi(event.id).get('/api/training');
 	}
 
-	$effect(() => startLiveRefresh(refresh, eventId));
+	$effect(() => startLiveRefresh(refresh, event.id));
 </script>
 
 {#if training}
@@ -28,7 +29,9 @@
 		<div class="panel-body space-y-6">
 			<TrainingResults
 				drivers={training.drivers}
-				ondeletelap={auth.isAdmin ? (id) => deleteLap(deleting, eventId, id, refresh) : undefined}
+				ondeletelap={auth.isAdmin && !event.is_locked
+					? (id) => deleteLap(deleting, event.id, id, refresh)
+					: undefined}
 			/>
 		</div>
 	</section>

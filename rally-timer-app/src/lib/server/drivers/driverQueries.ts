@@ -1,6 +1,9 @@
 import type { Driver, SavedDriver } from '$lib/contracts/drivers';
 import { sql, type Sql } from '$lib/server/db';
+import { refuseDuplicate } from '$lib/server/pgErrors';
 import type { DriverUpdate } from '$lib/server/schemas/drivers';
+
+const TAG_TAKEN = 'Another driver already has that tag';
 
 export async function listDrivers(): Promise<Driver[]> {
 	return sql<Driver[]>`
@@ -14,24 +17,30 @@ export async function listDrivers(): Promise<Driver[]> {
 export async function createDriver(
 	driver: Pick<SavedDriver, 'name' | 'class_id' | 'tag'>
 ): Promise<SavedDriver> {
-	const [row] = await sql<SavedDriver[]>`
-		INSERT INTO drivers ${sql(driver, 'name', 'class_id', 'tag')}
-		RETURNING id, name, class_id, tag, active
-	`;
+	const [row] = await refuseDuplicate(
+		TAG_TAKEN,
+		() => sql<SavedDriver[]>`
+			INSERT INTO drivers ${sql(driver, 'name', 'class_id', 'tag')}
+			RETURNING id, name, class_id, tag, active
+		`
+	);
 	return row;
 }
 
 /** Changes the given fields; null when there is no such driver. */
 export async function updateDriver(id: number, update: DriverUpdate): Promise<SavedDriver | null> {
-	const [row] = await sql<SavedDriver[]>`
-		UPDATE drivers SET
-			name     = COALESCE(${update.name ?? null}, name),
-			class_id = COALESCE(${update.class_id ?? null}, class_id),
-			tag      = COALESCE(${update.tag ?? null}, tag),
-			active   = COALESCE(${update.active ?? null}, active)
-		WHERE id = ${id}
-		RETURNING id, name, class_id, tag, active
-	`;
+	const [row] = await refuseDuplicate(
+		TAG_TAKEN,
+		() => sql<SavedDriver[]>`
+			UPDATE drivers SET
+				name     = COALESCE(${update.name ?? null}, name),
+				class_id = COALESCE(${update.class_id ?? null}, class_id),
+				tag      = COALESCE(${update.tag ?? null}, tag),
+				active   = COALESCE(${update.active ?? null}, active)
+			WHERE id = ${id}
+			RETURNING id, name, class_id, tag, active
+		`
+	);
 	return row ?? null;
 }
 

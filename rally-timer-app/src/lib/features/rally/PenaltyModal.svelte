@@ -4,8 +4,9 @@
 
 	import { eventApi } from '$lib/api/apiClient';
 	import NumberField from '$lib/components/NumberField.svelte';
-	import type { StageFinisher, StageSummary } from '$lib/contracts/rally';
+	import type { StageSummary } from '$lib/contracts/rally';
 	import { SECOND_MS, secondsToMs } from '$lib/domain/common/duration';
+	import type { StageFinisher } from '$lib/domain/rally/countedFinishes';
 	import { t } from '$lib/stores/locale.svelte';
 	import { UserAction } from '$lib/ui/userAction.svelte';
 
@@ -18,7 +19,7 @@
 
 	const api = $derived(eventApi(eventId));
 	let stageId = $state<number | null>(null);
-	let finishers = $state<StageFinisher[]>([]);
+	let finishers = $state.raw<StageFinisher[]>([]);
 	let finishEventId = $state<number | null>(null);
 	const finisher = $derived(finishers.find((f) => f.finish_event_id === finishEventId));
 	const currentSeconds = $derived((finisher?.penalty_ms ?? 0) / SECOND_MS);

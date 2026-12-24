@@ -19,5 +19,5 @@
 </script>
 
 <div class="page">
-	<View eventId={event.id} />
+	<View {event} />
 </div>

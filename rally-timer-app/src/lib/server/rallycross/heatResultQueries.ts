@@ -2,9 +2,9 @@ import type { Heat } from '$lib/contracts/rallycross';
 import type { HeatEntry, HeatResult } from '$lib/domain/rallycross/heat';
 import { buildHeatLeaderboard } from '$lib/domain/rallycross/heatResults';
 import { sql, type Sql } from '$lib/server/db';
+import { fetchPassesByTag } from '$lib/server/gates/passQueries';
 
 import { fetchActiveHeat, fetchHeatEntries, fetchHeats } from './heatQueries';
-import { fetchPassesByTag } from './passQueries';
 
 export type HeatResultWithUuid = HeatResult & { driver_uuid: string };
 

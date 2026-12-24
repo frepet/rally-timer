@@ -1,5 +1,4 @@
 import type { MissingDnfsResponse } from '$lib/contracts/rally';
-import { estimateDnfTime, type StageResult } from '$lib/domain/rally/dnfEstimation';
 import {
 	dnfPlaceholders,
 	type RealFinish,
@@ -72,28 +71,6 @@ export async function addMissingDnfs(tx: Sql, eventId: number): Promise<MissingD
 	return { startsAdded: missing.length, dnfsAdded };
 }
 
-/** The time the driver would likely have set on the stage; null without enough results. */
-export async function estimateStageTime(
-	tx: Sql,
-	eventId: number,
-	stageId: number,
-	driverTag: string
-): Promise<number | null> {
-	const results = await tx<StageResult[]>`
-		SELECT fe.tag AS driver_tag, fe.stage_id, (fe.timestamp - se.ts_ms) AS elapsed_ms
-		FROM finish_events fe
-		JOIN stages s ON s.id = fe.stage_id AND s.event_id = ${eventId}
-		JOIN drivers d ON d.tag = fe.tag
-		JOIN start_events se ON se.stage_id = fe.stage_id AND se.driver_id = d.id
-		WHERE fe.dnf = false
-	`;
-	return estimateDnfTime(
-		driverTag,
-		stageId,
-		results.map((result) => ({ ...result, elapsed_ms: Number(result.elapsed_ms) }))
-	);
-}
-
 /**
  * Turns the driver's DNF into a finish with the given stage time, marked as
  * synthetic. Returns the finish's new timestamp; null when there is no DNF.
@@ -110,6 +87,8 @@ export async function replaceDnf(
 		JOIN drivers d ON d.tag = fe.tag
 		JOIN start_events se ON se.stage_id = fe.stage_id AND se.driver_id = d.id
 		WHERE fe.stage_id = ${stageId} AND fe.tag = ${driverTag} AND fe.dnf = true
+		-- A restart replaces earlier starts.
+		ORDER BY se.ts_ms DESC
 		LIMIT 1
 	`;
 	if (!dnf) return null;

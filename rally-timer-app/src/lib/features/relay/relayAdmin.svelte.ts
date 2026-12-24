@@ -11,8 +11,8 @@ type EditableConfig = Omit<RelayConfig, 'started_at' | 'closed_at'>;
 /** The state behind a relay's admin page, and everything an admin can do to it. */
 export class RelayAdmin {
 	/** Null until loaded. */
-	state = $state<RelayState | null>(null);
-	gates = $state<Gate[]>([]);
+	state = $state.raw<RelayState | null>(null);
+	gates = $state.raw<Gate[]>([]);
 	readonly drivers: EventDrivers;
 
 	/** Active drivers without a team. */

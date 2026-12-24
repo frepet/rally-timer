@@ -82,8 +82,12 @@ export async function fetchTrainingDriverInputs(
 }
 
 /** Takes one pass out of the event; the raw gate data is kept. False when it was not there. */
-export async function removeTrainingPass(eventId: number, gateEventId: number): Promise<boolean> {
-	const removed = await sql`
+export async function removeTrainingPass(
+	tx: Sql,
+	eventId: number,
+	gateEventId: number
+): Promise<boolean> {
+	const removed = await tx`
 		DELETE FROM gate_event_events WHERE gate_event_id = ${gateEventId} AND event_id = ${eventId}
 	`;
 	return removed.count > 0;

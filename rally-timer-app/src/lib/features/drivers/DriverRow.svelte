@@ -40,6 +40,7 @@
 	}
 
 	function remove(): void {
+		if (!confirm(t.deleteDriverConfirm(driver.name))) return;
 		change.run(async () => {
 			await deleteDriver(driver.id);
 			await onchanged();

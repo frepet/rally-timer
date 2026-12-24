@@ -1,5 +1,5 @@
 import type { HeatSuggestions } from '$lib/contracts/rallycross';
-import type { OverallResult } from '$lib/domain/rallycross/heat';
+import type { OverallResult, OverallStanding } from '$lib/domain/rallycross/heat';
 import { suggestNextHeatGroups } from '$lib/domain/rallycross/heatGroups';
 import { buildOverallLeaderboard } from '$lib/domain/rallycross/overallLeaderboard';
 import { sql } from '$lib/server/db';
@@ -42,7 +42,7 @@ export async function fetchLeaderboard(eventId: number): Promise<OverallResult[]
 }
 
 type HeatlessDriver = Pick<
-	OverallResult,
+	OverallStanding,
 	| 'driver_id'
 	| 'driver_name'
 	| 'class_id'
@@ -55,7 +55,7 @@ type HeatlessDriver = Pick<
 /** The participants as standings without any heat behind them. */
 async function fetchUnranked(eventId: number): Promise<HeatlessDriver[]> {
 	const drivers = await sql<
-		Pick<OverallResult, 'driver_id' | 'driver_name' | 'class_id' | 'class_name'>[]
+		Pick<OverallStanding, 'driver_id' | 'driver_name' | 'class_id' | 'class_name'>[]
 	>`
 		SELECT d.id AS driver_id, d.name AS driver_name, d.class_id, c.name AS class_name
 		FROM drivers d

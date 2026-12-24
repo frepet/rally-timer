@@ -1,6 +1,6 @@
 import { minOrNull, sum } from '$lib/domain/common/stats';
 
-import type { HeatEntry, HeatResult, OverallResult } from './heat';
+import type { HeatEntry, HeatResult, OverallStanding } from './heat';
 import { computeLaps, lapEndTimes, timedLaps } from './laps';
 
 /**
@@ -120,7 +120,7 @@ export function buildHeatLeaderboard(
 }
 
 /** Returns all HeatResults for one heat number, collected from the leaderboard and sorted. */
-export function getHeatResults(leaderboard: OverallResult[], heatNumber: number): HeatResult[] {
+export function getHeatResults(leaderboard: OverallStanding[], heatNumber: number): HeatResult[] {
 	return leaderboard
 		.flatMap((driver) => driver.heat_results)
 		.filter((result) => result.heat_number === heatNumber)

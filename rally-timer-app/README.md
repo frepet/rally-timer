@@ -25,15 +25,15 @@ npm run dev
 
 ## Environment variables
 
-| Variable                                                                          | Description                                                      |
-| --------------------------------------------------------------------------------- | ---------------------------------------------------------------- |
-| `DATABASE_URL`                                                                    | PostgreSQL connection string. Required.                          |
-| `KEYCLOAK_BASE`, `KEYCLOAK_REALM`                                                 | Where the server checks logins. Defaults in `src/lib/auth/`.     |
-| `PUBLIC_KEYCLOAK_URL`, `PUBLIC_KEYCLOAK_REALM`, `PUBLIC_KEYCLOAK_CLIENT_ID`       | Where the browser logs in. Same defaults.                        |
-| `PUBLIC_FEATURE_DRIVER_RATINGS`                                                   | `true` shows driver ratings.                                     |
-| `PUBLIC_BUILD_SHA`                                                                | Build shown in the footer; set by the Docker build.              |
-| `SKIP_AUTH`, `PUBLIC_SKIP_AUTH`                                                   | `true` turns login off. Ignored by the server in production.     |
-| `NODE_ENV`                                                                        | `production` in production.                                      |
+| Variable                                                                    | Description                                                  |
+| --------------------------------------------------------------------------- | ------------------------------------------------------------ |
+| `DATABASE_URL`                                                              | PostgreSQL connection string. Required.                      |
+| `KEYCLOAK_BASE`, `KEYCLOAK_REALM`                                           | Where the server checks logins. Defaults in `src/lib/auth/`. |
+| `PUBLIC_KEYCLOAK_URL`, `PUBLIC_KEYCLOAK_REALM`, `PUBLIC_KEYCLOAK_CLIENT_ID` | Where the browser logs in. Same defaults.                    |
+| `PUBLIC_FEATURE_DRIVER_RATINGS`                                             | `true` shows driver ratings.                                 |
+| `PUBLIC_BUILD_SHA`                                                          | Build shown in the footer; set by the Docker build.          |
+| `SKIP_AUTH`, `PUBLIC_SKIP_AUTH`                                             | `true` turns login off. Ignored by the server in production. |
+| `NODE_ENV`                                                                  | `production` in production.                                  |
 
 ## Production
 

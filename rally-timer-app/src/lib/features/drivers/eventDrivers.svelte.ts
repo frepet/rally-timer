@@ -4,7 +4,7 @@ import { participantIdsAfterToggle } from '$lib/domain/events/participants';
 
 /** Every known driver, and which of them take part in one event. */
 export class EventDrivers {
-	all = $state<EventDriver[]>([]);
+	all = $state.raw<EventDriver[]>([]);
 	readonly #path: string;
 
 	constructor(eventId: number) {

@@ -22,7 +22,6 @@ export const sv = {
 	// Labels
 	name: 'Namn',
 	priority: 'Prioritet',
-	active: 'Aktiv',
 	actions: 'Åtgärder',
 	tag: 'Tagg',
 	cannotBeUndone: 'Detta går inte att ångra.',
@@ -70,7 +69,6 @@ export const en: typeof sv = {
 	// Labels
 	name: 'Name',
 	priority: 'Priority',
-	active: 'Active',
 	actions: 'Actions',
 	tag: 'Tag',
 	cannotBeUndone: 'This cannot be undone.',

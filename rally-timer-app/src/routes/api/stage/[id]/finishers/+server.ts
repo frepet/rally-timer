@@ -1,9 +1,9 @@
 import { json, type RequestEvent } from '@sveltejs/kit';
 
 import { requestedStage } from '$lib/server/events/nestedResource';
-import { listStageFinishers } from '$lib/server/rally/stageQueries';
+import { fetchStageFinishers } from '$lib/server/rally/timingQueries';
 
 export async function GET(event: RequestEvent): Promise<Response> {
 	const stage = await requestedStage(event);
-	return json(await listStageFinishers(stage.id));
+	return json(await fetchStageFinishers(stage.eventId, stage.id));
 }

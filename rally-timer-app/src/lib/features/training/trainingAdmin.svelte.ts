@@ -11,8 +11,8 @@ type EditableConfig = Omit<TrainingConfig, 'started_at'>;
 /** The state behind a training's admin page, and everything an admin can do to it. */
 export class TrainingAdmin {
 	/** Null until loaded. */
-	state = $state<TrainingState | null>(null);
-	gates = $state<Gate[]>([]);
+	state = $state.raw<TrainingState | null>(null);
+	gates = $state.raw<Gate[]>([]);
 	readonly #api: ApiClient;
 
 	constructor(readonly eventId: number) {

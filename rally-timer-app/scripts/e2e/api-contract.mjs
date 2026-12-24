@@ -28,13 +28,21 @@ async function verifyGateAdmission({ request, get, pass }) {
 	return id;
 }
 
-async function verifyBadInput({ base, request }) {
+async function verifyBadInput({ base, request, get, createEvent, createStage }) {
 	const url = '/api/championship/not-a-uuid/standings';
 	await request('GET', url, undefined, 400);
 	const text = await (await fetch(base + url)).text();
 	assert.doesNotMatch(text, /invalid input syntax|postgres|syntax error/i);
 	await request('POST', '/api/events', { type: 'rally', name: ' ' }, 400);
-	console.log('PASS bad input is refused without database details');
+
+	const [cls] = await get('/api/class');
+	const driver = { name: 'Same tag', class_id: cls.id, tag: `TAKEN-${randomUUID()}` };
+	await request('POST', '/api/driver', driver, 201);
+	await request('POST', '/api/driver', driver, 409);
+	const event = await createEvent('rally', 'Same stage name');
+	await createStage(event.id, 'SS1');
+	await request('POST', `/api/stage?event_id=${event.id}`, { name: 'SS1' }, 409);
+	console.log('PASS bad input and duplicates are refused without database details');
 }
 
 async function verifyRepeatedUploads({ request }, gate) {

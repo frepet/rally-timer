@@ -13,9 +13,9 @@ import { fetchGates } from '$lib/features/gates/gateActions';
 
 /** The state behind a rally's admin page, and everything an admin can do to it. */
 export class RallyAdmin {
-	stages = $state<StageSummary[]>([]);
-	gates = $state<Gate[]>([]);
-	dnfs = $state<DnfEntry[]>([]);
+	stages = $state.raw<StageSummary[]>([]);
+	gates = $state.raw<Gate[]>([]);
+	dnfs = $state.raw<DnfEntry[]>([]);
 	readonly drivers: EventDrivers;
 	readonly canSubmit = $derived.by(() =>
 		eventReadyToSubmit(

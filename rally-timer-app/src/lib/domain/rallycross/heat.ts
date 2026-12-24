@@ -34,14 +34,12 @@ export type HeatResult = {
 	manual_position: number | null;
 };
 
-export type OverallResult = {
+/** A driver's place in the event. */
+export type OverallStanding = {
 	driver_id: number;
 	driver_name: string;
 	class_id: number;
 	class_name: string;
-	driver_uuid: string;
-	/** Rating before the event; only set by the leaderboard API. */
-	rating_before?: number | null;
 	total_points: number;
 	/** Best heat: most laps, then fastest time. Lapped finishes count with their lap total. */
 	best_total_ms: number | null;
@@ -53,4 +51,11 @@ export type OverallResult = {
 	median_lap_ms: number | null;
 	best_heat_number: number | null;
 	heat_results: HeatResult[];
+};
+
+/** A standing as the leaderboard API returns it. */
+export type OverallResult = OverallStanding & {
+	driver_uuid: string;
+	/** Rating before the event. */
+	rating_before?: number | null;
 };
