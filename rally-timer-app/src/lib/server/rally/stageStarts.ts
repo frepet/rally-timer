@@ -1,4 +1,5 @@
 import type { ScheduledStart, StageSchedule } from '$lib/contracts/rally';
+import { latestStarts } from '$lib/domain/rally/latestStarts';
 import {
 	computeStartOrder,
 	nextClassBatch,
@@ -88,7 +89,7 @@ async function fetchScheduledStarts(stageId: number): Promise<ScheduledStart[]> 
 		WHERE se.stage_id = ${stageId}
 		ORDER BY se.ts_ms, d.name
 	`;
-	return starts.map((start) => ({ ...start, ts_ms: Number(start.ts_ms) }));
+	return latestStarts(starts.map((start) => ({ ...start, ts_ms: Number(start.ts_ms) })));
 }
 
 /** The sequence every start display renders, and a preview of who comes after it. */

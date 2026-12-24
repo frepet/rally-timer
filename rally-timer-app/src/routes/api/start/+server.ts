@@ -5,6 +5,7 @@ import { requireMutableStageEvent } from '$lib/server/events/eventContext';
 import { assertEventSelection } from '$lib/server/events/eventSelection';
 import { areParticipants } from '$lib/server/events/participantQueries';
 import { readBody } from '$lib/server/http/body';
+import { renewDnfPlaceholder } from '$lib/server/rally/dnfQueries';
 import { insertStarts } from '$lib/server/rally/timingRecords';
 import { startCreateSchema } from '$lib/server/schemas/rally';
 import { inTransaction } from '$lib/server/transaction';
@@ -21,7 +22,9 @@ export async function POST(event: RequestEvent): Promise<Response> {
 		assertEventSelection(event.url, eventId);
 		if (!(await areParticipants(tx, eventId, [driver_id])))
 			throw error(400, 'Driver is not an event participant');
-		return insertStarts(tx, [{ stage_id, driver_id, ts_ms }]);
+		const saved = await insertStarts(tx, [{ stage_id, driver_id, ts_ms }]);
+		await renewDnfPlaceholder(tx, stage_id, driver_id);
+		return saved;
 	});
 	return json(start, { status: 201 });
 }

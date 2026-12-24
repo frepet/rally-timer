@@ -1,5 +1,6 @@
 import { MINUTE_MS, SECOND_MS } from '$lib/domain/common/duration';
 
+import { latestStarts } from './latestStarts';
 import { resolveStageOutcome, type StageFinish } from './stageOutcome';
 
 /** Added to the slowest time in the class to get a DNF driver's stage time. */
@@ -30,10 +31,9 @@ const asDriven = ({ timestamp }: RealFinish): StageFinish => ({
 export function dnfPlaceholders(starts: StageStarter[], finishes: RealFinish[]): DnfPlaceholder[] {
 	const slowestByClass = new Map<number, number>();
 	const unfinished: StageStarter[] = [];
-	for (const own of Map.groupBy(starts, (start) => start.driver_id).values()) {
-		const latest = own.reduce((a, b) => (b.ts_ms > a.ts_ms ? b : a));
+	for (const latest of latestStarts(starts)) {
 		const outcome = resolveStageOutcome(
-			own.map((start) => start.ts_ms),
+			[latest.ts_ms],
 			finishes.filter((finish) => finish.tag === latest.tag).map(asDriven)
 		);
 		if (outcome === null) {

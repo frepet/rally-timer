@@ -1,7 +1,7 @@
 /**
  * A three-stage rally: a driver who is sent back to the start, a penalty on the
  * finish that counts, a DNF replaced by an estimated time and a missed stage,
- * all the way to the championship.
+ * all the way to the championship. Then corrections of a closed stage.
  */
 import assert from 'node:assert/strict';
 import { randomUUID } from 'node:crypto';
@@ -10,17 +10,14 @@ import { assertRatingsSaved } from './ratings.mjs';
 
 const S = 1000;
 
-export async function verifyRally({
-	request,
-	get,
-	createEvent,
-	setParticipants,
-	createStage,
-	closeStage,
-	assignGate,
-	pass,
-	db
-}) {
+export async function verifyRally(context) {
+	const field = await createField(context.db);
+	await verifyWholeRally(context, field);
+	await verifyCorrections(context, field);
+}
+
+/** A gate and two drivers of the same class. */
+async function createField(db) {
 	const run = randomUUID().slice(0, 6);
 	const gate = randomUUID();
 	await db`
@@ -33,6 +30,13 @@ export async function verifyRally({
 		VALUES ('Fast', ${cls.id}, ${`FAST-${run}`}), ('Slow', ${cls.id}, ${`SLOW-${run}`})
 		RETURNING id, uuid, tag
 	`;
+	return { run, gate, fast, slow };
+}
+
+async function verifyWholeRally(
+	{ request, get, createEvent, setParticipants, createStage, closeStage, assignGate, pass, db },
+	{ run, gate, fast, slow }
+) {
 	const event = await createEvent('rally', `Rally ${run}`);
 	await setParticipants(event.id, [fast.id, slow.id]);
 	const first = await createStage(event.id, 'SS1');
@@ -137,4 +141,50 @@ export async function verifyRally({
 	console.log(
 		'PASS rally restart, penalty, handover, estimated time, missed stage, ratings and standings'
 	);
+}
+
+/** On a closed stage everyone who started keeps a time, whatever is corrected. */
+async function verifyCorrections(
+	{ request, get, createEvent, setParticipants, createStage, closeStage, assignGate, pass },
+	{ run, gate, fast, slow }
+) {
+	const event = await createEvent('rally', `Corrections ${run}`);
+	await setParticipants(event.id, [fast.id, slow.id]);
+	const stage = await createStage(event.id, 'SS1');
+	await assignGate(gate, stage.id);
+	const begin = Date.now();
+	const start = (driver, ts_ms) =>
+		request('POST', '/api/start', { stage_id: stage.id, driver_id: driver.id, ts_ms }, 201);
+	for (const driver of [fast, slow]) await start(driver, begin);
+	await pass(gate, begin + 40 * S, fast.tag);
+	await pass(gate, begin + 50 * S, slow.tag);
+	await closeStage(stage.id);
+
+	const finishOfFast = async () => {
+		const events = await get(`/api/stage/${stage.id}/events`);
+		const finishes = events.filter(({ kind, tag }) => kind === 'finish' && tag === fast.tag);
+		assert.equal(finishes.length, 1, 'one finish, real or DNF');
+		return { ...finishes[0], seconds: (finishes[0].timestamp - begin) / S };
+	};
+
+	// Slow's 50 s plus the penalty of 30 s, measured from the latest start.
+	await request('DELETE', `/api/finish/${(await finishOfFast()).id}`, undefined, 204);
+	assert.equal((await finishOfFast()).seconds, 80, 'a DNF replaces the deleted finish');
+	await start(fast, begin + 60 * S);
+	assert.equal((await finishOfFast()).seconds, 140, 'the DNF follows a restart');
+	await request('PATCH', `/api/finish/${(await finishOfFast()).id}`, {
+		timestamp: begin + 150 * S
+	});
+	assert.equal((await finishOfFast()).seconds, 150, 'a DNF keeps the time it is given');
+
+	const { scheduled } = await get(`/api/stage/${stage.id}/schedule`);
+	assert.deepEqual(
+		scheduled.map(({ driver_id, ts_ms }) => [driver_id, (ts_ms - begin) / S]),
+		[
+			[slow.id, 0],
+			[fast.id, 60]
+		],
+		'a restart replaces the earlier start'
+	);
+	console.log('PASS rally corrections: deleted finish, restart and moved DNF on a closed stage');
 }

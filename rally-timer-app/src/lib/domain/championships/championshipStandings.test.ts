@@ -16,7 +16,8 @@ function row(driver: string, elapsed_ms: number, dnf = false): ChampionshipResul
 		elapsed_ms,
 		best_lap_ms: null,
 		dnf,
-		heat_position: null
+		heat_position: null,
+		lap_times_ms: null
 	};
 }
 

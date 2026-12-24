@@ -99,7 +99,8 @@ export async function fetchChampionshipResults(id: string): Promise<Championship
 		SELECT
 			rr.rally_id, sr.name AS rally_name, sr.event_type, rr.stage_name,
 			rr.driver_uuid, rr.driver_name, rr.class_id, rr.class_name,
-			rr.elapsed_ms, rr.best_lap_ms, rr.dnf, rr.heat_position
+			rr.elapsed_ms, rr.best_lap_ms, rr.dnf, rr.heat_position,
+			rr.lap_times_ms
 		FROM rally_results rr
 		JOIN championship_rallies cr ON cr.rally_id = rr.rally_id
 		JOIN submitted_rallies sr    ON sr.id = rr.rally_id

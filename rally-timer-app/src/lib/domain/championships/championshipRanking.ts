@@ -14,6 +14,7 @@ export type ChampionshipResultRow = RallyStageRow & {
 	stage_name: string;
 	best_lap_ms: number | null;
 	heat_position: number | null;
+	lap_times_ms: number[] | null;
 };
 
 type Comparator = (a: RallyDriverResult, b: RallyDriverResult) => number;

@@ -47,18 +47,34 @@ export async function addDnfPlaceholders(
 }
 
 /**
- * Sets the placeholder of a driver whose starts were corrected again: its time
- * is measured from their latest start. Does nothing for a driver without one.
+ * Settles a driver's DNF after one of their starts or finishes was changed: on
+ * a closed stage whoever started has a time, measured from their latest start.
  */
 export async function renewDnfPlaceholder(
 	tx: Sql,
-	{ stage_id, driver_id }: StartPair
+	stageId: number,
+	driverId: number
 ): Promise<void> {
 	const removed = await tx`
 		DELETE FROM finish_events
-		WHERE stage_id = ${stage_id} AND dnf AND tag = (SELECT tag FROM drivers WHERE id = ${driver_id})
+		WHERE stage_id = ${stageId} AND dnf AND tag = (SELECT tag FROM drivers WHERE id = ${driverId})
 	`;
-	if (removed.count > 0) await addDnfPlaceholders(tx, stage_id, new Set([driver_id]));
+	const [stage] = await tx<{ is_closed: boolean }[]>`
+		SELECT is_closed FROM stages WHERE id = ${stageId}
+	`;
+	// An open stage has placeholders too, from "add missing DNFs".
+	if (stage.is_closed || removed.count > 0)
+		await addDnfPlaceholders(tx, stageId, new Set([driverId]));
+}
+
+/** The same for a finish, which knows its tag; does nothing when no driver has it. */
+export async function renewDnfPlaceholderOfTag(
+	tx: Sql,
+	stageId: number,
+	tag: string
+): Promise<void> {
+	const [driver] = await tx<{ id: number }[]>`SELECT id FROM drivers WHERE tag = ${tag}`;
+	if (driver) await renewDnfPlaceholder(tx, stageId, driver.id);
 }
 
 /** Enters every driver who started somewhere on the stages they missed, as DNF. */

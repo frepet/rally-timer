@@ -22,8 +22,8 @@ export async function prepareRallySubmission({
 	const reason = eventSubmissionError(appEvent, closedStages, gateAssigned);
 	if (reason) throw error(409, reason);
 
-	// Closing a stage gives everyone still out a DNF time, so a start without
-	// any time was added afterwards and has no result to submit.
+	// Closing a stage gives everyone who started a time, a DNF one if need be. A
+	// start scheduled after that has none, unless the stage is closed again.
 	const stageTimes = (await fetchStageTimes(appEvent.id, tx)).filter(
 		(result): result is CompletedStageTime => result.elapsed_ms !== null
 	);

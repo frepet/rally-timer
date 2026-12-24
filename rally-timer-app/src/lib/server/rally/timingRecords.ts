@@ -15,6 +15,7 @@ export type SavedFinish = {
 	timestamp: number;
 	tag: string;
 	penalty_ms: number;
+	dnf: boolean;
 };
 
 const START_EVENTS = 'start_events';
@@ -75,12 +76,17 @@ export async function updateFinish(
 			timestamp  = COALESCE(${update.timestamp ?? null}, timestamp),
 			penalty_ms = COALESCE(${update.penalty_ms ?? null}, penalty_ms)
 		WHERE id = ${id}
-		RETURNING id, stage_id, timestamp, tag, penalty_ms
+		RETURNING id, stage_id, timestamp, tag, penalty_ms, dnf
 	`;
 	return savedFinish(row);
 }
 
-export async function deleteFinish(tx: Sql, id: number): Promise<number> {
-	const deleted = await tx`DELETE FROM finish_events WHERE id = ${id}`;
-	return deleted.count;
+export async function deleteFinish(
+	tx: Sql,
+	id: number
+): Promise<Pick<SavedFinish, 'stage_id' | 'tag'>> {
+	const [row] = await tx<Pick<SavedFinish, 'stage_id' | 'tag'>[]>`
+		DELETE FROM finish_events WHERE id = ${id} RETURNING stage_id, tag
+	`;
+	return row;
 }

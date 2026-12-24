@@ -8,12 +8,9 @@
 
 :root[data-theme='christmas'] {
 	--xmas-red: #c8102e;
-	--xmas-lingon: #a50d26;
 	--xmas-spruce: #1a7b4a;
-	--xmas-spruce-dark: #0b3320;
 	--xmas-gold: #d4a017;
 	--xmas-gold-bright: #f5c518;
-	--xmas-snow: #ffffff;
 	--xmas-font: 'Mountains of Christmas', cursive;
 	--xmas-gold-text: #9a6f00;
 	--xmas-gold-metal: linear-gradient(

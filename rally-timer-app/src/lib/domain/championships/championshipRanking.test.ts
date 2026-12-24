@@ -21,7 +21,8 @@ describe('rankChampionshipResults', () => {
 		elapsed_ms,
 		best_lap_ms: null,
 		dnf,
-		heat_position
+		heat_position,
+		lap_times_ms: null
 	});
 	const positions = (rows: ChampionshipResultRow[]): Record<string, number> =>
 		Object.fromEntries(rankChampionshipResults(rows).map((r) => [r.driver_name, r.position]));
@@ -51,6 +52,19 @@ describe('rankChampionshipResults', () => {
 				rx('Fredrik', 6, null, 1, true)
 			])
 		).toEqual({ Johan: 1, William: 2, Wetterflod: 3, Peter: 4, Fredrik: 5, Celica: 1 });
+	});
+
+	it('separates drivers on equal points by laps before time, as the event page does', () => {
+		const lap = 17_000;
+		const second = { stage_name: 'Rallycross heat 2' };
+		expect(
+			positions([
+				{ ...rx('Cy', 1, 5 * lap), lap_times_ms: Array(5).fill(lap) },
+				{ ...rx('Bo', 2, 4 * lap), lap_times_ms: Array(4).fill(lap) },
+				{ ...rx('Di', 1, 5 * lap + 1), ...second, lap_times_ms: Array(5).fill(lap) },
+				{ ...rx('Anna', 2, 5 * lap + 2), ...second, lap_times_ms: Array(5).fill(lap) }
+			])
+		).toEqual({ Cy: 1, Di: 2, Anna: 3, Bo: 4 });
 	});
 
 	describe('for rally events', () => {

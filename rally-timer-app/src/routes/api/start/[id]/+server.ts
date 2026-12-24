@@ -16,7 +16,7 @@ export async function PATCH(event: RequestEvent): Promise<Response> {
 		await inTransaction(async (tx) => {
 			await lockStart(tx, id, event.url);
 			const start = await moveStart(tx, id, timestamp);
-			await renewDnfPlaceholder(tx, start);
+			await renewDnfPlaceholder(tx, start.stage_id, start.driver_id);
 			return start;
 		})
 	);
@@ -27,7 +27,8 @@ export async function DELETE(event: RequestEvent): Promise<Response> {
 	const id = requireId(event.params.id);
 	await inTransaction(async (tx) => {
 		await lockStart(tx, id, event.url);
-		await renewDnfPlaceholder(tx, await deleteStart(tx, id));
+		const { stage_id, driver_id } = await deleteStart(tx, id);
+		await renewDnfPlaceholder(tx, stage_id, driver_id);
 	});
 	return new Response(null, { status: 204 });
 }
