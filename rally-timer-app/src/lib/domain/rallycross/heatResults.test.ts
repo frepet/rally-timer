@@ -17,7 +17,6 @@ describe('computeHeatResult', () => {
 		tag: 'A1',
 		ts_ms: 1000,
 		dnf: false,
-		dnf_time_ms: null,
 		passes: [1500, 3000, 4500],
 		manual_position: null
 	};
@@ -40,12 +39,11 @@ describe('computeHeatResult', () => {
 		expect(r.total_ms).toBeNull();
 	});
 
-	it('uses dnf_time_ms for DNF entries regardless of passes', () => {
-		const r = computeHeatResult({ ...entry, dnf: true, dnf_time_ms: 99000, passes: [] }, 1, 3, 500);
+	it('is a DNF when the heat was closed before the driver finished', () => {
+		const r = computeHeatResult({ ...entry, dnf: true, passes: [1500] }, 1, 3, 500);
 		expect(r.dnf).toBe(true);
-		expect(r.dnf_time_ms).toBe(99000);
 		expect(r.finished).toBe(false);
-		expect(r.lap_count).toBe(0);
+		expect(r.lap_count).toBe(1);
 	});
 });
 
@@ -58,7 +56,6 @@ describe('computeHeatResult — best_lap_ms excludes out lap', () => {
 		tag: 'A1',
 		ts_ms: 1000,
 		dnf: false,
-		dnf_time_ms: null,
 		passes: [],
 		manual_position: null
 	};
@@ -99,7 +96,6 @@ describe('computeHeatResult with manual_position', () => {
 		tag: 'A1',
 		ts_ms: 1000,
 		dnf: false,
-		dnf_time_ms: null,
 		passes: [1500, 3000, 4500],
 		manual_position: null
 	};
@@ -142,7 +138,6 @@ describe('computeHeatResult lap cap', () => {
 				tag: 'A',
 				ts_ms: 0,
 				dnf: false,
-				dnf_time_ms: null,
 				passes: [1000, 2000, 3000, 4000, 5000],
 				manual_position: null
 			},
@@ -162,7 +157,6 @@ describe('buildHeatLeaderboard', () => {
 		name: string,
 		passes: number[],
 		dnf = false,
-		dnf_time_ms: number | null = null,
 		manual_position: number | null = null
 	): HeatEntry => ({
 		driver_id: name.charCodeAt(0),
@@ -172,7 +166,6 @@ describe('buildHeatLeaderboard', () => {
 		tag: name,
 		ts_ms: 0,
 		dnf,
-		dnf_time_ms,
 		passes,
 		manual_position
 	});
@@ -220,7 +213,6 @@ describe('buildHeatLeaderboard — heat ends for everyone once the leader finish
 		tag: name,
 		ts_ms: 0,
 		dnf,
-		dnf_time_ms: null,
 		passes,
 		manual_position: null
 	});
@@ -268,6 +260,50 @@ describe('buildHeatLeaderboard — heat ends for everyone once the leader finish
 	});
 });
 
+describe('buildHeatLeaderboard — finishes uploaded after the heat was closed', () => {
+	const entry = (driver_id: number, passes: number[], dnf = false): HeatEntry => ({
+		driver_id,
+		driver_name: `D${driver_id}`,
+		class_id: 1,
+		class_name: 'A',
+		tag: `T${driver_id}`,
+		ts_ms: 0,
+		dnf,
+		passes,
+		manual_position: null
+	});
+	const order = (entries: HeatEntry[]): [number, boolean][] =>
+		buildHeatLeaderboard(entries, 1, 2, 0).map((r) => [r.driver_id, r.dnf]);
+
+	it('a late finish replaces the DNF', () => {
+		const others = [entry(1, [10, 20]), entry(3, [15, 40])];
+		expect(order([...others, entry(2, [12], true)])).toEqual([
+			[1, false],
+			[3, false],
+			[2, true]
+		]);
+		expect(order([...others, entry(2, [12, 30], true)])).toEqual([
+			[1, false],
+			[2, false],
+			[3, false]
+		]);
+	});
+
+	it('the flag falls for a winner whose passes came late', () => {
+		const results = buildHeatLeaderboard(
+			[entry(1, [10, 30]), entry(2, [8, 16], true), entry(3, [20], true)],
+			1,
+			2,
+			0
+		);
+		expect(results.map((r) => [r.driver_id, r.finished, r.laps_down])).toEqual([
+			[2, true, 0],
+			[1, true, 0],
+			[3, true, 1]
+		]);
+	});
+});
+
 describe('buildHeatLeaderboard with manual positions', () => {
 	const mkManualEntry = (name: string, pos: number): HeatEntry => ({
 		driver_id: name.charCodeAt(0),
@@ -277,7 +313,6 @@ describe('buildHeatLeaderboard with manual positions', () => {
 		tag: name,
 		ts_ms: 0,
 		dnf: false,
-		dnf_time_ms: null,
 		passes: [],
 		manual_position: pos
 	});
@@ -304,7 +339,6 @@ describe('buildHeatLeaderboard with manual positions', () => {
 				tag: 'DNF',
 				ts_ms: 0,
 				dnf: true,
-				dnf_time_ms: 130000,
 				passes: [],
 				manual_position: null
 			},
@@ -339,7 +373,6 @@ describe('getHeatResults', () => {
 		best_total_full_distance: false,
 		best_lap_ms: null,
 		median_lap_ms: null,
-		best_heat_number: null,
 		heat_results: heatResults
 	});
 
@@ -363,7 +396,6 @@ describe('getHeatResults', () => {
 		finished,
 		laps_down: finished ? 0 : null,
 		dnf: false,
-		dnf_time_ms: null,
 		manual_position: null
 	});
 
@@ -410,7 +442,6 @@ describe('newFinishers', () => {
 		tag: `TAG${driver_id}`,
 		ts_ms: 0,
 		dnf: false,
-		dnf_time_ms: null,
 		passes,
 		manual_position: null
 	});

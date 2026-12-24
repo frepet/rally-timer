@@ -7,7 +7,6 @@ export type RallyBundle = {
 		rfid_tag: string;
 		class_id: number;
 		class_name: string;
-		active: boolean;
 	}[];
 	stages: { id: number; name: string; is_closed: boolean }[];
 	start_events: { id: number; stage_id: number; driver_id: number; ts: number }[];

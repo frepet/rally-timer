@@ -5,17 +5,17 @@ import type { HeatEntry, HeatResult, OverallStanding } from './heat';
 import { computeLaps, lapEndTimes, timedLaps } from './laps';
 
 /**
- * When the chequered flag falls: the moment the first racing driver completes the
+ * When the chequered flag falls: the moment the first driver completes the
  * required laps. Every other driver's heat ends at their next crossing after it.
  * Null while nobody has completed the distance.
  */
 export function chequeredFlagMs(
-	entries: Pick<HeatEntry, 'ts_ms' | 'dnf' | 'passes' | 'manual_position'>[],
+	entries: Pick<HeatEntry, 'ts_ms' | 'passes' | 'manual_position'>[],
 	requiredLaps: number,
 	cooldownMs: number
 ): number | null {
 	const lapEnds = entries
-		.filter((e) => !e.dnf && e.manual_position === null)
+		.filter((e) => e.manual_position === null)
 		.map((e) => lapEndTimes(e.ts_ms, computeLaps(e.passes, e.ts_ms, cooldownMs)));
 	return flagTime(lapEnds, requiredLaps);
 }
@@ -57,7 +57,6 @@ export function computeHeatResult(
 			finished: true,
 			laps_down: null,
 			dnf: false,
-			dnf_time_ms: null,
 			manual_position: entry.manual_position
 		};
 	}
@@ -70,8 +69,7 @@ export function computeHeatResult(
 		best_lap_ms: minOrNull(timedLaps(laps)),
 		finished,
 		laps_down: finished ? requiredLaps - laps.length : null,
-		dnf: entry.dnf,
-		dnf_time_ms: entry.dnf_time_ms,
+		dnf: entry.dnf && !finished,
 		manual_position: null
 	};
 }

@@ -29,7 +29,6 @@ describe('buildRallycrossSubmission', () => {
 		finished,
 		laps_down: finished ? 0 : null,
 		dnf,
-		dnf_time_ms: null,
 		manual_position: null,
 		driver_uuid: `uuid-${driver_name.toLowerCase()}`
 	});

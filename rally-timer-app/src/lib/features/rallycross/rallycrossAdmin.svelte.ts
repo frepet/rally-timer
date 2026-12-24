@@ -75,9 +75,13 @@ export class RallycrossAdmin {
 		this.gates = await fetchGates();
 	}
 
+	/** Shows what the server has afterwards, also when the change was refused. */
 	async updateConfig(change: Partial<EditableConfig>): Promise<void> {
-		await this.#api.patch('/api/rallycross', change);
-		await Promise.all([this.refresh(), this.loadGates()]);
+		try {
+			await this.#api.patch('/api/rallycross', change);
+		} finally {
+			await Promise.all([this.refresh(), this.loadGates()]);
+		}
 	}
 
 	/** Removes every heat. */

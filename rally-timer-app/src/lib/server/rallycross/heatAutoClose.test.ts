@@ -103,7 +103,6 @@ const fx = vi.hoisted(() => {
 					driver_name: e.tag,
 					class_name: 'A',
 					ts_ms: START_MS,
-					dnf_time_ms: null,
 					manual_position: null
 				}));
 			if (/\brallycross_heats\b/.test(q)) return db.heat.closed_at === null ? [{ ...db.heat }] : [];

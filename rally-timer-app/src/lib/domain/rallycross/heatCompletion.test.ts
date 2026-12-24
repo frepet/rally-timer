@@ -14,7 +14,6 @@ function entry(tag: string, passes: number[], dnf = false): HeatEntry {
 		tag,
 		ts_ms: 100,
 		dnf,
-		dnf_time_ms: null,
 		passes,
 		manual_position: null
 	};

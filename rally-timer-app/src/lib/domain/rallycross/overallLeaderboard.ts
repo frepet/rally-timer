@@ -21,7 +21,7 @@ function bestHeat(results: HeatResult[]): HeatResult | undefined {
 		best_total_laps: r.lap_count
 	});
 	return results
-		.filter((r) => r.finished && !r.dnf && r.total_ms !== null)
+		.filter((r) => r.finished && r.total_ms !== null)
 		.sort((a, b) => compareBestTotals(total(a), total(b)))[0];
 }
 
@@ -47,7 +47,6 @@ export function buildOverallLeaderboard(allHeatResults: HeatResult[]): OverallSt
 			best_total_full_distance: best?.laps_down === 0,
 			best_lap_ms: minOrNull(results.flatMap((r) => r.best_lap_ms ?? [])),
 			median_lap_ms: roundedMedian(results.flatMap((r) => timedLaps(r.laps))),
-			best_heat_number: best?.heat_number ?? null,
 			heat_results: results
 		};
 	});

@@ -75,7 +75,7 @@ export type HeatEntryRow = Omit<HeatEntry, 'ts_ms' | 'passes'> & {
 export async function fetchHeatEntries(heatId: number, tx: Sql = sql): Promise<HeatEntryRow[]> {
 	const rows = await tx<HeatEntryRow[]>`
 		SELECT rhe.driver_id, d.name AS driver_name, d.class_id, c.name AS class_name,
-		       d.uuid::text AS driver_uuid, d.tag, rhe.ts_ms, rhe.dnf, rhe.dnf_time_ms,
+		       d.uuid::text AS driver_uuid, d.tag, rhe.ts_ms, rhe.dnf,
 		       rhe.manual_position
 		FROM rallycross_heat_entries rhe
 		JOIN drivers d ON d.id = rhe.driver_id
@@ -85,8 +85,7 @@ export async function fetchHeatEntries(heatId: number, tx: Sql = sql): Promise<H
 	`;
 	return rows.map((row) => ({
 		...row,
-		ts_ms: toNumber(row.ts_ms),
-		dnf_time_ms: toNumber(row.dnf_time_ms)
+		ts_ms: toNumber(row.ts_ms)
 	}));
 }
 

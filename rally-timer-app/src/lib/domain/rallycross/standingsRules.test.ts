@@ -58,7 +58,6 @@ const result = (heat_number: number, driver_id: number, name: string, ms: number
 	finished: ms !== null,
 	laps_down: ms === null ? null : 0,
 	dnf: ms === null,
-	dnf_time_ms: null,
 	manual_position: null
 });
 

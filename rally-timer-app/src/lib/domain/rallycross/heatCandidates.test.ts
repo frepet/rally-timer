@@ -20,7 +20,6 @@ const result = (driver_id: number, heat_number: number, over: Partial<HeatResult
 	finished: true,
 	laps_down: null,
 	dnf: false,
-	dnf_time_ms: null,
 	manual_position: null,
 	...over
 });

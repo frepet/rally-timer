@@ -11,7 +11,6 @@ const entry = (driver_id: number, passes: number[]): HeatEntry => ({
 	tag: `T${driver_id}`,
 	ts_ms: 0,
 	dnf: false,
-	dnf_time_ms: null,
 	passes,
 	manual_position: null
 });

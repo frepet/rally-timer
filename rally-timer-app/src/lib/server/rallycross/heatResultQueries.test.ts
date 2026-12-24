@@ -24,7 +24,6 @@ it('retains rallycross timed results after gate release', async () => {
 					tag: 'car',
 					ts_ms: 1000,
 					dnf: false,
-					dnf_time_ms: null,
 					manual_position: null
 				}
 			];

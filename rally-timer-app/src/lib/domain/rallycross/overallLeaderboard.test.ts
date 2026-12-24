@@ -26,7 +26,6 @@ describe('heatPlacings', () => {
 		finished,
 		laps_down: finished ? 0 : null,
 		dnf: false,
-		dnf_time_ms: null,
 		manual_position
 	});
 
@@ -88,7 +87,6 @@ describe('buildOverallLeaderboard', () => {
 		finished,
 		laps_down: finished ? 0 : null,
 		dnf: false,
-		dnf_time_ms: null,
 		manual_position
 	});
 
@@ -97,7 +95,6 @@ describe('buildOverallLeaderboard', () => {
 		const board = buildOverallLeaderboard([mkResult(1, 'Alice', 1, 180000, true), lapped]);
 		expect(board[0].best_total_ms).toBe(180000);
 		expect(board[0].best_total_laps).toBe(3);
-		expect(board[0].best_heat_number).toBe(1);
 	});
 
 	it('gives a lapped finisher a best total with their lap count', () => {
@@ -154,7 +151,6 @@ describe('buildOverallLeaderboard', () => {
 		const board = buildOverallLeaderboard(heatResults);
 		const alice = board.find((r) => r.driver_name === 'Alice')!;
 		expect(alice.best_total_ms).toBe(160000);
-		expect(alice.best_heat_number).toBe(2);
 	});
 
 	it('ranks by total_points descending', () => {

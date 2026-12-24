@@ -20,7 +20,9 @@
 		const requestedId = eventId;
 		try {
 			const response = await api.get<EventResponse>(`/api/events/${requestedId}`);
-			if (requestedId === eventId) event = response.event;
+			if (requestedId !== eventId) return;
+			event = response.event;
+			error = '';
 		} catch (e) {
 			if (requestedId === eventId) error = errorMessage(e);
 		}

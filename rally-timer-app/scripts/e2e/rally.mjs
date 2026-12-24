@@ -80,6 +80,14 @@ export async function verifyRally({
 	assert.deepEqual(await addMissing(), { startsAdded: 1, dnfsAdded: 1 });
 	assert.deepEqual(await addMissing(), { startsAdded: 0, dnfsAdded: 0 }, 'only once');
 
+	// A driver who leaves the event keeps their results, on screen as when submitted.
+	await setParticipants(event.id, [slow.id]);
+	const { drivers } = await get(`/api/bundle?event_id=${event.id}`);
+	assert.deepEqual(
+		drivers.map((driver) => driver.name),
+		['Fast', 'Slow']
+	);
+
 	const championship = await request('POST', '/api/championship', { name: `Cup ${run}` }, 201);
 	const { id } = await request(
 		'POST',

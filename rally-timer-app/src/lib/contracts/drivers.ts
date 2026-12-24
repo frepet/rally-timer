@@ -4,7 +4,6 @@ export type SavedDriver = {
 	name: string;
 	class_id: number;
 	tag: string;
-	active: boolean;
 };
 
 /** `GET /api/driver` */

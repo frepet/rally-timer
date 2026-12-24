@@ -17,7 +17,6 @@ function heatResult(partial: Partial<HeatResult> & { driver_name: string }): Hea
 		finished: false,
 		laps_down: null,
 		dnf: false,
-		dnf_time_ms: null,
 		manual_position: null,
 		...partial
 	};
@@ -36,7 +35,6 @@ function overall(partial: Partial<OverallResult> & { driver_name: string }): Ove
 		best_total_full_distance: false,
 		best_lap_ms: null,
 		median_lap_ms: null,
-		best_heat_number: null,
 		heat_results: [],
 		...partial
 	};

@@ -31,9 +31,13 @@ export class TrainingAdmin {
 		this.gates = await fetchGates();
 	}
 
+	/** Shows what the server has afterwards, also when the change was refused. */
 	async updateConfig(change: Partial<EditableConfig>): Promise<void> {
-		await this.#api.patch('/api/training', change);
-		await Promise.all([this.refresh(), this.loadGates()]);
+		try {
+			await this.#api.patch('/api/training', change);
+		} finally {
+			await Promise.all([this.refresh(), this.loadGates()]);
+		}
 	}
 
 	/** Leaves the laps so far behind and starts a new session. */

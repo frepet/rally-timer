@@ -1,14 +1,19 @@
 import type { RallyBundle } from '$lib/contracts/rally';
 import { sql } from '$lib/server/db';
 
+/** The drivers are the participants and those who left the event after driving a stage. */
 export async function fetchRallyBundle(eventId: number): Promise<RallyBundle> {
 	const [drivers, stages, start_events, finish_events] = await Promise.all([
 		sql<RallyBundle['drivers']>`
 			SELECT d.id, d.uuid::text AS uuid, d.name, d.tag AS rfid_tag, d.class_id,
-			       c.name AS class_name, d.active
+			       c.name AS class_name
 			FROM drivers d
 			JOIN classes c ON c.id = d.class_id
-			JOIN event_participants ep ON ep.driver_id = d.id AND ep.event_id = ${eventId}
+			WHERE d.id IN (SELECT driver_id FROM event_participants WHERE event_id = ${eventId})
+			   OR d.id IN (
+				SELECT se.driver_id FROM start_events se
+				JOIN stages s ON s.id = se.stage_id AND s.event_id = ${eventId}
+			)
 			ORDER BY c.start_priority DESC, d.name ASC
 		`,
 		sql<RallyBundle['stages']>`

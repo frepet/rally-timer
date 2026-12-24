@@ -8,8 +8,8 @@ export type HeatEntry = {
 	class_name: string;
 	tag: string;
 	ts_ms: number;
+	/** Had not finished when the heat was closed. A finish that is uploaded later still counts. */
 	dnf: boolean;
-	dnf_time_ms: number | null;
 	passes: number[];
 	/** Finishing position when the order was entered by hand instead of timed. */
 	manual_position: number | null;
@@ -29,8 +29,8 @@ export type HeatResult = {
 	finished: boolean;
 	/** Laps behind the winner for a finisher (0 = full distance); null when not finished. */
 	laps_down: number | null;
+	/** Never together with `finished`. */
 	dnf: boolean;
-	dnf_time_ms: number | null;
 	manual_position: number | null;
 };
 
@@ -51,7 +51,6 @@ export type OverallStanding = {
 	best_lap_ms: number | null;
 	/** Median of every lap driven in the event, out laps excluded. */
 	median_lap_ms: number | null;
-	best_heat_number: number | null;
 	heat_results: HeatResult[];
 };
 

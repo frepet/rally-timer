@@ -44,7 +44,7 @@ export function buildRxDisplay(leaderboard: OverallResult[]): RxDisplay {
 			best_total_full_distance: r.best_total_full_distance,
 			best_lap_ms: r.best_lap_ms,
 			median_lap_ms: r.median_lap_ms,
-			finished: r.heat_results.some((h) => h.finished && !h.dnf),
+			finished: r.heat_results.some((h) => h.finished),
 			rating: null,
 			rating_delta: null
 		}))

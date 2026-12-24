@@ -7,7 +7,7 @@ const TAG_TAKEN = 'Another driver already has that tag';
 
 export async function listDrivers(): Promise<Driver[]> {
 	return sql<Driver[]>`
-		SELECT d.id, d.name, d.class_id, d.tag, d.active, d.rating, c.name AS class_name
+		SELECT d.id, d.name, d.class_id, d.tag, d.rating, c.name AS class_name
 		FROM drivers d
 		LEFT JOIN classes c ON c.id = d.class_id
 		ORDER BY d.id
@@ -21,7 +21,7 @@ export async function createDriver(
 		TAG_TAKEN,
 		() => sql<SavedDriver[]>`
 			INSERT INTO drivers ${sql(driver, 'name', 'class_id', 'tag')}
-			RETURNING id, name, class_id, tag, active
+			RETURNING id, name, class_id, tag
 		`
 	);
 	return row;
@@ -35,10 +35,9 @@ export async function updateDriver(id: number, update: DriverUpdate): Promise<Sa
 			UPDATE drivers SET
 				name     = COALESCE(${update.name ?? null}, name),
 				class_id = COALESCE(${update.class_id ?? null}, class_id),
-				tag      = COALESCE(${update.tag ?? null}, tag),
-				active   = COALESCE(${update.active ?? null}, active)
+				tag      = COALESCE(${update.tag ?? null}, tag)
 			WHERE id = ${id}
-			RETURNING id, name, class_id, tag, active
+			RETURNING id, name, class_id, tag
 		`
 	);
 	return row ?? null;

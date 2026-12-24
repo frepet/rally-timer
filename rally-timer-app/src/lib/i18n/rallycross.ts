@@ -21,7 +21,8 @@ export const sv = {
 
 	// Rallycross - clear modal
 	rxClearHeading: 'Rensa rallycross',
-	rxClearDescription: 'Alla heat och resultat tas bort. Grinden och dess händelser behålls.',
+	rxClearDescription:
+		'Alla heat och resultat tas bort, grinden kopplas från och inställningarna återställs. Grindens passager sparas.',
 
 	// Rallycross - heat management
 	rxCloseHeat: 'Stäng heat',
@@ -100,7 +101,8 @@ export const en: typeof sv = {
 
 	// Rallycross - clear modal
 	rxClearHeading: 'Clear rallycross',
-	rxClearDescription: 'All heats and results will be removed. The gate and its events are kept.',
+	rxClearDescription:
+		'All heats and results will be removed, the gate is disconnected and the settings are reset. The passes at the gate are kept.',
 
 	// Rallycross - heat management
 	rxCloseHeat: 'Close heat',

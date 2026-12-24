@@ -53,8 +53,11 @@ export class RelayAdmin {
 	}
 
 	async connectGate(gateId: string | null): Promise<void> {
-		await this.updateConfig({ gate_id: gateId });
-		await this.loadGates();
+		try {
+			await this.updateConfig({ gate_id: gateId });
+		} finally {
+			await this.loadGates();
+		}
 	}
 
 	updateConfig(change: Partial<EditableConfig>): Promise<void> {
