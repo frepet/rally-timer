@@ -1,7 +1,7 @@
 export const sv = {
 	// Gates page
 	justNow: 'just nu',
-	unassignGateConfirm: (name: string) => `Koppla bort grinden "${name}" från sträckan?`,
+	unassignGateConfirm: (name: string) => `Koppla bort grinden "${name}" från eventet?`,
 	deleteGateConfirm: (name: string) => `Ta bort grinden "${name}"? Detta går inte att ångra.`,
 	registeredGates: 'Registrerade grindar',
 	autoUpdates: (seconds: number) => `Uppdateras automatiskt med ${seconds} sekunders mellanrum`,
@@ -50,7 +50,7 @@ export const sv = {
 export const en: typeof sv = {
 	// Gates page
 	justNow: 'just now',
-	unassignGateConfirm: (name: string) => `Disconnect gate "${name}" from the stage?`,
+	unassignGateConfirm: (name: string) => `Disconnect gate "${name}" from its event?`,
 	deleteGateConfirm: (name: string) => `Delete gate "${name}"? This cannot be undone.`,
 	registeredGates: 'Registered gates',
 	autoUpdates: (seconds: number) => `Auto-updates every ${seconds} seconds`,

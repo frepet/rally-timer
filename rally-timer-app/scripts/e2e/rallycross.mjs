@@ -122,6 +122,7 @@ export async function verifyRallycross({ request, get, db }) {
 	assert.equal((await config()).active_heat.id, h1.id);
 	await createHeat(['D'], 409); // one running heat at a time
 	await request('PATCH', `/api/rallycross${q}`, { gate_id: null }, 409); // gate locked while running
+	await request('PATCH', `/api/gate/${gate}`, { stage_id: null }, 409); // also from the gates page
 	// A wins; B finishes the full distance last; C is lapped and ends at the flag.
 	const heat1 = simulateHeat(start1, [
 		{ tag: d.A.tag, lap_ms: 400 },

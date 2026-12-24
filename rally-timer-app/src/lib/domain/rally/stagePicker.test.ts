@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { defaultStage, stepStage } from './stagePicker';
+import { defaultStage, shownStage, stepStage } from './stagePicker';
 
 const names = ['SS1', 'SS2', 'SS3'];
 
@@ -35,5 +35,20 @@ describe('defaultStage', () => {
 	it('shows the first stage before the rally', () => {
 		expect(defaultStage(stages('upcoming', 'upcoming'))).toBe('SS1');
 		expect(defaultStage([])).toBeNull();
+	});
+});
+
+describe('shownStage', () => {
+	const stages = [
+		{ name: 'SS1', status: 'closed' as const },
+		{ name: 'SS2', status: 'live' as const }
+	];
+
+	it('stays when another stage goes live', () => {
+		expect(shownStage(stages, 'SS1')).toBe('SS1');
+	});
+	it('starts over when there is none, or it was renamed or deleted', () => {
+		expect(shownStage(stages, null)).toBe('SS2');
+		expect(shownStage(stages, 'Gone')).toBe('SS2');
 	});
 });

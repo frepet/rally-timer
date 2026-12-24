@@ -9,6 +9,17 @@ export function defaultStage(stages: { name: string; status: StageStatus }[]): s
 	return stage?.name ?? null;
 }
 
+/**
+ * The stage to keep showing: the view must not jump when another stage goes
+ * live, only when the shown one was renamed or deleted.
+ */
+export function shownStage(
+	stages: { name: string; status: StageStatus }[],
+	current: string | null
+): string | null {
+	return stages.some(({ name }) => name === current) ? current : defaultStage(stages);
+}
+
 // Previous/next navigation for the stage picker. Clamps at the ends: stages
 // are chronological, so wrapping from the last back to the first would mislead.
 export function stepStage(names: string[], active: string | null, delta: -1 | 1): string | null {

@@ -10,6 +10,7 @@ import { buildStartSchedule } from '$lib/domain/rally/startSchedule';
 import { rallyTotals } from '$lib/domain/rally/stageTimes';
 import { sql, type Sql } from '$lib/server/db';
 
+import { renewDnfPlaceholder } from './dnfQueries';
 import { fetchStageTimes } from './timingQueries';
 import { insertStarts, type SavedStart } from './timingRecords';
 
@@ -74,9 +75,12 @@ export async function scheduleNextClass(
  * into the start order; those whose time has passed keep their start.
  */
 export async function cancelUpcomingStarts(tx: Sql, stageId: number): Promise<number> {
-	const removed = await tx`
-		DELETE FROM start_events WHERE stage_id = ${stageId} AND ts_ms > ${Date.now()} RETURNING id
+	const removed = await tx<{ driver_id: number }[]>`
+		DELETE FROM start_events WHERE stage_id = ${stageId} AND ts_ms > ${Date.now()}
+		RETURNING driver_id
 	`;
+	for (const driverId of new Set(removed.map((start) => start.driver_id)))
+		await renewDnfPlaceholder(tx, stageId, driverId);
 	return removed.length;
 }
 

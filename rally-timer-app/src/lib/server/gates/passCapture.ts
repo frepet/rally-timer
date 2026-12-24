@@ -27,14 +27,16 @@ async function assignmentsAt(
  */
 export async function captureGatePass(tx: Sql, pass: RawPass): Promise<boolean> {
 	const { gate_id, timestamp_ms, tag } = pass;
-	const assignment = assignmentAt(await assignmentsAt(tx, gate_id, timestamp_ms), timestamp_ms);
-	if (!assignment) return false;
+	const fetchAssignment = async (): Promise<GateAssignment | null> =>
+		assignmentAt(await assignmentsAt(tx, gate_id, timestamp_ms), timestamp_ms);
+	const expected = await fetchAssignment();
+	if (!expected) return false;
 
-	const event = await lockEvent(assignment.event_id, tx);
+	const event = await lockEvent(expected.event_id, tx);
 	await lockGate(tx, gate_id);
-	// The assignment may have been released before the locks were taken.
-	const held = await assignmentsAt(tx, gate_id, timestamp_ms);
-	if (!held.some((row) => row.event_id === event.id)) return false;
+	// The gate may have been released or moved on before the locks were taken.
+	const assignment = await fetchAssignment();
+	if (assignment?.event_id !== event.id) return false;
 	// Raw gate data is retained, but late uploads must not mutate a locked event.
 	if (event.is_locked) return false;
 

@@ -31,7 +31,8 @@ export function toAssignment(row: AssignmentRow): GateAssignment {
 	};
 }
 
-async function openAssignment(tx: Sql, gateId: string): Promise<GateAssignment | null> {
+/** What the gate is connected to right now. */
+export async function openAssignment(tx: Sql, gateId: string): Promise<GateAssignment | null> {
 	const [current] = await tx<AssignmentRow[]>`
 		SELECT event_id, stage_id, assigned_at, released_at FROM gate_assignments
 		WHERE gate_id = ${gateId} AND released_at IS NULL
@@ -88,12 +89,6 @@ export async function releaseGate(tx: Sql, gateId: string, eventId: number): Pro
 	await tx`UPDATE rallycross SET gate_id = NULL WHERE gate_id = ${gateId} AND event_id = ${eventId}`;
 	await tx`UPDATE training SET gate_id = NULL WHERE gate_id = ${gateId} AND event_id = ${eventId}`;
 	await tx`UPDATE relay SET gate_id = NULL WHERE gate_id = ${gateId} AND event_id = ${eventId}`;
-}
-
-/** Releases the gate from whichever event holds it, if any. */
-export async function releaseFromCurrentEvent(tx: Sql, gateId: string): Promise<void> {
-	const current = await openAssignment(tx, gateId);
-	if (current) await releaseGate(tx, gateId, current.event_id);
 }
 
 export async function releaseEventGates(tx: Sql, eventId: number): Promise<void> {

@@ -186,5 +186,19 @@ async function verifyCorrections(
 		],
 		'a restart replaces the earlier start'
 	);
-	console.log('PASS rally corrections: deleted finish, restart and moved DNF on a closed stage');
+	// Stopping the start sequence takes away the start ahead, and the DNF it had.
+	const late = await createStage(event.id, 'SS2');
+	await request(
+		'POST',
+		'/api/start',
+		{ stage_id: late.id, driver_id: fast.id, ts_ms: Date.now() + 600 * S },
+		201
+	);
+	await closeStage(late.id);
+	assert.equal((await get(`/api/stage/${late.id}/events`)).length, 2, 'a start and a DNF');
+	await request('POST', `/api/stage/${late.id}/stop`);
+	assert.deepEqual(await get(`/api/stage/${late.id}/events`), []);
+	console.log(
+		'PASS rally corrections: deleted finish, restart, moved DNF and cancelled start on a closed stage'
+	);
 }

@@ -3,7 +3,8 @@ import { error, json, type RequestEvent } from '@sveltejs/kit';
 import { throwIfNotAdmin } from '$lib/server/auth/keycloak';
 import type { Sql } from '$lib/server/db';
 import { requireMutableStageEvent } from '$lib/server/events/eventContext';
-import { assignGate, lockGate, releaseFromCurrentEvent } from '$lib/server/gates/gateAssignments';
+import { assignGate, lockGate } from '$lib/server/gates/gateAssignments';
+import { disconnectGate } from '$lib/server/gates/gateDisconnect';
 import { deleteGate, renameGate, setGateStatus } from '$lib/server/gates/gateQueries';
 import { readBody } from '$lib/server/http/body';
 import { gateUpdateSchema } from '$lib/server/schemas/gates';
@@ -19,7 +20,7 @@ function requireGateId({ params }: RequestEvent): string {
 
 /** Connects the gate to a stage; null disconnects it from whatever it serves. */
 async function moveGate(tx: Sql, gateId: string, stageId: number | null): Promise<void> {
-	if (stageId === null) return releaseFromCurrentEvent(tx, gateId);
+	if (stageId === null) return disconnectGate(tx, gateId);
 	const { id: eventId } = await requireMutableStageEvent(stageId, tx);
 	await assignGate(tx, gateId, eventId, stageId);
 }

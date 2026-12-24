@@ -1,6 +1,6 @@
 <script lang="ts">
 	import type { StageData } from '$lib/domain/rally/display';
-	import { defaultStage } from '$lib/domain/rally/stagePicker';
+	import { shownStage } from '$lib/domain/rally/stagePicker';
 	import { t } from '$lib/stores/locale.svelte';
 
 	import StagePicker from './StagePicker.svelte';
@@ -10,10 +10,10 @@
 	/** One stage at a time: who is still to start, and the times so far. */
 	let { stages }: { stages: StageData[] } = $props();
 
-	// The first suggestion stays: the view must not jump when another stage goes live.
 	let selected = $state<string | null>(null);
 	$effect.pre(() => {
-		selected ??= defaultStage(stages);
+		const shown = shownStage(stages, selected);
+		if (shown !== selected) selected = shown;
 	});
 	const stage = $derived(stages.find(({ name }) => name === selected));
 </script>
