@@ -1,5 +1,6 @@
 import { api } from '$lib/api/apiClient';
 import { startPolling } from '$lib/api/polling';
+import { serialized } from '$lib/api/serialized';
 import { onStageFlow } from '$lib/api/serverEvents';
 import type { Gate } from '$lib/contracts/gates';
 import type { StageSchedule } from '$lib/contracts/rally';
@@ -12,17 +13,22 @@ import { StartAnnouncer } from './startAnnouncer.svelte';
 /** Often enough for the countdown and the lights to look immediate. */
 const TICK_MS = 100;
 
+const startTimes = (schedule: StageSchedule | null): string =>
+	schedule?.scheduled.map(({ driver_id, ts_ms }) => `${driver_id}:${ts_ms}`).join() ?? '';
+
 /**
  * The start sequence of a stage. The server schedules every start up front, so
  * all units that show the page follow the same schedule on their own, against a
  * clock corrected to the server's.
  */
 export class StageStart {
-	scheduled = $state.raw<StageSchedule['scheduled']>([]);
-	remaining = $state.raw<StageSchedule['remaining']>([]);
+	/** Null until loaded. */
+	schedule = $state.raw<StageSchedule | null>(null);
 	nowMs = $state(Date.now());
 	readonly announcer = new StartAnnouncer();
-	readonly sequence = $derived(startSequenceAt(this.scheduled, this.remaining, this.nowMs));
+	readonly sequence = $derived(
+		startSequenceAt(this.schedule?.scheduled ?? [], this.schedule?.remaining ?? [], this.nowMs)
+	);
 	#gates = $state.raw<Gate[]>([]);
 	/** The gates that time this stage. */
 	readonly gateIds = $derived.by(() =>
@@ -30,20 +36,26 @@ export class StageStart {
 	);
 	/** Server time minus this device's. */
 	#clockOffsetMs = 0;
+	/** Whether to follow the server's clock anew: every answer takes a while, so not each time. */
+	#clockIsStale = true;
 
 	constructor(readonly stageId: number) {}
 
 	/** Follows the stage until the returned function is called. */
 	connect(): () => void {
 		const cleanups = [
-			// The schedule is loaded when the stream opens, and again after every reconnect.
 			onStageFlow(this.stageId, {
-				onopen: this.#loadSchedule,
+				onopen: () => {
+					this.#clockIsStale = true;
+					this.#reload();
+				},
 				onmessage: ({ action }) => {
 					this.announcer.say(action === 'start' ? t.speechStageStarted : t.speechStageStopped);
-					this.#loadSchedule();
+					this.#reload();
 				}
 			}),
+			// Also polled, in case the stream is down.
+			startPolling(this.#loadSchedule),
 			startPolling(async () => (this.#gates = await fetchGates()))
 		];
 		const ticker = setInterval(this.#tick, TICK_MS);
@@ -53,17 +65,19 @@ export class StageStart {
 		};
 	}
 
-	readonly #loadSchedule = async (): Promise<void> => {
-		try {
-			const schedule = await api.get<StageSchedule>(`/api/stage/${this.stageId}/schedule`);
-			this.#clockOffsetMs = schedule.server_now_ms - Date.now();
-			this.scheduled = schedule.scheduled;
-			this.remaining = schedule.remaining;
-			this.announcer.rearm();
-			this.#tick();
-		} catch (e) {
-			console.warn('Could not load the start schedule', e);
-		}
+	readonly #loadSchedule = serialized(async () => {
+		const schedule = await api.get<StageSchedule>(`/api/stage/${this.stageId}/schedule`);
+		const startsChanged = startTimes(schedule) !== startTimes(this.schedule);
+		this.schedule = schedule;
+		if (!startsChanged && !this.#clockIsStale) return;
+		this.#clockIsStale = false;
+		this.#clockOffsetMs = schedule.server_now_ms - Date.now();
+		this.announcer.rearm();
+		this.#tick();
+	});
+
+	readonly #reload = (): void => {
+		this.#loadSchedule().catch((e) => console.warn('Could not load the start schedule', e));
 	};
 
 	readonly #tick = (): void => {

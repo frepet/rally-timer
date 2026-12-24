@@ -8,7 +8,7 @@ export type LiveDriver = {
 	uuid: string;
 	name: string;
 	class_name: string;
-	rfid_tag: string | number | null;
+	rfid_tag: string;
 };
 
 export type LiveStage = {
@@ -20,25 +20,20 @@ export type LiveStage = {
 export type LiveStartEvent = {
 	driver_id: number;
 	stage_id: number;
-	ts: number | string;
+	ts: number;
 };
 
 export type LiveFinishEvent = {
 	stage_id: number;
-	tag: string | number;
-	ts: number | string;
-	dnf?: boolean;
-	penalty_ms?: number;
-	synthetic?: boolean;
+	tag: string;
+	ts: number;
+	dnf: boolean;
+	penalty_ms: number;
+	synthetic: boolean;
 };
 
-function toStageFinish(event: LiveFinishEvent): StageFinish {
-	return {
-		timestamp: Number(event.ts),
-		penalty_ms: Number(event.penalty_ms ?? 0),
-		dnf: event.dnf ?? false,
-		synthetic: event.synthetic ?? false
-	};
+function toStageFinish({ ts, penalty_ms, dnf, synthetic }: LiveFinishEvent): StageFinish {
+	return { timestamp: ts, penalty_ms, dnf, synthetic };
 }
 
 function stageStatus(stage: LiveStage, hasStarts: boolean): StageStatus {
@@ -56,12 +51,9 @@ export function liveOutcomes<Driver extends Pick<LiveDriver, 'id' | 'rfid_tag'>>
 	const stageStarts = starts.filter((start) => start.stage_id === stageId);
 	const stageFinishes = finishes.filter((finish) => finish.stage_id === stageId);
 	return drivers.flatMap((driver) => {
-		if (driver.rfid_tag == null) return [];
 		const outcome = resolveStageOutcome(
-			stageStarts.filter((start) => start.driver_id === driver.id).map((s) => Number(s.ts)),
-			stageFinishes
-				.filter((finish) => String(finish.tag) === String(driver.rfid_tag))
-				.map(toStageFinish)
+			stageStarts.filter((start) => start.driver_id === driver.id).map((s) => s.ts),
+			stageFinishes.filter((finish) => finish.tag === driver.rfid_tag).map(toStageFinish)
 		);
 		return outcome === null ? [] : [{ driver, outcome }];
 	});

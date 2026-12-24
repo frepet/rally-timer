@@ -1,5 +1,6 @@
 import { SECOND_MS } from '$lib/domain/common/duration';
 
+import { serialized } from './serialized';
 import { onGatePass } from './serverEvents';
 
 const FALLBACK_INTERVAL_MS = 10 * SECOND_MS;
@@ -14,10 +15,8 @@ const PASS_DEBOUNCE_MS = 150;
  * still runs to pick up non-gate changes (manual edits by other admins) and
  * to recover if the stream drops.
  *
- * Refreshes are serialised: if one is still in flight when another is
- * triggered, a single follow-up run is coalesced afterwards. This prevents the
- * debounce and the fallback poll from issuing overlapping fetches whose
- * responses could resolve out of order and clobber fresh state with stale data.
+ * Refreshes never overlap, or their answers could arrive out of order and
+ * replace fresh state with stale data.
  *
  * A failed refresh is skipped; the page keeps what it has until the next one.
  *
@@ -25,27 +24,14 @@ const PASS_DEBOUNCE_MS = 150;
  */
 export function startLiveRefresh(refresh: () => Promise<unknown>, eventId?: number): () => void {
 	let debounce: ReturnType<typeof setTimeout> | null = null;
-	let running = false;
-	let pending = false;
 	let closed = false;
+	const refreshOnce = serialized(async () => {
+		if (!closed) await refresh();
+	});
 
-	async function run(): Promise<void> {
-		if (running) {
-			pending = true;
-			return;
-		}
-		running = true;
-		try {
-			do {
-				pending = false;
-				await refresh();
-			} while (pending && !closed);
-		} catch (e) {
-			console.warn('Refresh failed', e);
-		} finally {
-			running = false;
-		}
-	}
+	const run = (): void => {
+		refreshOnce().catch((e) => console.warn('Refresh failed', e));
+	};
 
 	const stopListening = onGatePass(() => {
 		if (debounce) clearTimeout(debounce);

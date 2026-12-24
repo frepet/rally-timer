@@ -27,8 +27,9 @@
 	} = $props();
 
 	const action = new UserAction();
-	// Starts over from the given name every time the dialog opens.
-	let draft = $derived(open ? name : '');
+	// Starts over from the given name every time the dialog opens, but not when the page refreshes.
+	const initial = $derived(open ? name : null);
+	let draft = $derived(initial ?? '');
 	const valid = $derived(optional || draft.trim() !== '');
 
 	async function save(): Promise<void> {

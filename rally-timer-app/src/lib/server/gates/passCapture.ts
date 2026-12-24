@@ -2,7 +2,7 @@ import { assignmentAt, type GateAssignment } from '$lib/domain/gates/gateAssignm
 import type { Sql } from '$lib/server/db';
 import { lockEvent } from '$lib/server/events/eventContext';
 
-import { lockGate } from './gateAssignments';
+import { type AssignmentRow, lockGate, toAssignment } from './gateAssignments';
 
 export type RawPass = { id: number; gate_id: string; tag: string; timestamp_ms: number };
 
@@ -12,12 +12,13 @@ async function assignmentsAt(
 	gateId: string,
 	timestamp: number
 ): Promise<GateAssignment[]> {
-	return tx<GateAssignment[]>`
+	const rows = await tx<AssignmentRow[]>`
 		SELECT event_id, stage_id, assigned_at, released_at FROM gate_assignments
 		WHERE gate_id = ${gateId} AND assigned_at <= ${timestamp}
 		  AND (released_at IS NULL OR released_at > ${timestamp})
 		ORDER BY assigned_at DESC
 	`;
+	return rows.map(toAssignment);
 }
 
 /**

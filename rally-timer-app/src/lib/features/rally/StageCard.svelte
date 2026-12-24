@@ -2,7 +2,6 @@
 	import { Button } from 'flowbite-svelte';
 	import { PlayOutline, TrashBinOutline } from 'flowbite-svelte-icons';
 
-	import { eventApiUrl } from '$lib/api/eventUrl';
 	import DropdownMenu from '$lib/components/DropdownMenu.svelte';
 	import EditableName from '$lib/components/EditableName.svelte';
 	import MenuItem from '$lib/components/MenuItem.svelte';
@@ -18,8 +17,7 @@
 	let { rally, stage }: { rally: RallyAdmin; stage: StageSummary } = $props();
 
 	const connectedGates = $derived(rally.gates.filter((gate) => gate.stage_id === stage.id));
-	const pageUrl = (page: 'start' | 'events'): string =>
-		eventApiUrl(`/stages/${stage.id}/${page}`, rally.eventId);
+	const pageUrl = (page: 'start' | 'events'): string => `/stages/${stage.id}/${page}`;
 
 	let closedStatus = $state('');
 	const change = new UserAction();

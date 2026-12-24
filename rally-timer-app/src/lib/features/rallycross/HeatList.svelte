@@ -1,7 +1,6 @@
 <script lang="ts">
 	import { EyeOutline } from 'flowbite-svelte-icons';
 
-	import { eventApiUrl } from '$lib/api/eventUrl';
 	import DeleteButton from '$lib/components/DeleteButton.svelte';
 	import type { HeatSummary } from '$lib/contracts/rallycross';
 	import { t } from '$lib/stores/locale.svelte';
@@ -32,7 +31,7 @@
 					</div>
 					<div class="flex items-center gap-1">
 						<a
-							href={eventApiUrl(`/rallycross/heat/${heat.id}`, rallycross.eventId)}
+							href="/rallycross/heat/{heat.id}"
 							class="rounded p-1 text-surface-400 hover:bg-surface-100 hover:text-surface-700 dark:hover:bg-white/10 dark:hover:text-surface-200"
 							aria-label={t.rxViewEvents}
 							title={t.rxViewEvents}

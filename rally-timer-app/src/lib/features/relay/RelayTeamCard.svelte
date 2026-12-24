@@ -22,23 +22,26 @@
 		deletable: boolean;
 	} = $props();
 
-	let name = $derived(team.name);
-	let color = $derived(team.color);
+	// Only a new saved value replaces what is being typed, not every refresh of the page.
+	const savedName = $derived(team.name);
+	const savedColor = $derived(team.color);
+	let name = $derived(savedName);
+	let color = $derived(savedColor);
 	const change = new UserAction();
 
 	async function saveName(): Promise<void> {
 		const wanted = name.trim();
 		const saved =
 			wanted !== '' &&
-			wanted !== team.name &&
+			wanted !== savedName &&
 			(await change.run(() => relay.updateTeam(team.id, { name: wanted }), t.saveFailed));
-		if (!saved) name = team.name;
+		if (!saved) name = savedName;
 	}
 
 	async function saveColor(): Promise<void> {
 		const wanted = color;
 		if (!(await change.run(() => relay.updateTeam(team.id, { color: wanted }), t.saveFailed)))
-			color = team.color;
+			color = savedColor;
 	}
 
 	function deleteTeam(): void {

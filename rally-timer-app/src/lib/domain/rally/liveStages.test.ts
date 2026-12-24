@@ -4,12 +4,13 @@ import { buildLiveStages } from './liveStages';
 import { buildRallyRows } from './rallyRows';
 
 // Minimal fixture helpers
-const driver = (
-	id: number,
-	name: string,
-	class_name: string,
-	rfid_tag: string | null = `tag${id}`
-) => ({ id, uuid: `uuid-${id}`, name, class_name, rfid_tag });
+const driver = (id: number, name: string, class_name: string, rfid_tag = `tag${id}`) => ({
+	id,
+	uuid: `uuid-${id}`,
+	name,
+	class_name,
+	rfid_tag
+});
 
 const stage = (id: number, name = `SS${id}`) => ({ id, name, is_closed: false });
 const start = (driver_id: number, stage_id: number, ts: number) => ({ driver_id, stage_id, ts });
@@ -18,7 +19,8 @@ const finish = (stage_id: number, tag: string, ts: number, dnf = false, penalty_
 	tag,
 	ts,
 	dnf,
-	penalty_ms
+	penalty_ms,
+	synthetic: false
 });
 
 describe('buildLiveStages', () => {
@@ -33,9 +35,9 @@ describe('buildLiveStages', () => {
 		expect(result[0].rows).toHaveLength(0);
 	});
 
-	it('excludes drivers that have no rfid_tag', () => {
+	it('leaves out drivers whose tag has not finished', () => {
 		const result = buildLiveStages(
-			[driver(1, 'Alice', 'A', null)],
+			[driver(1, 'Alice', 'A', 'other')],
 			[stage(1)],
 			[start(1, 1, 1000)],
 			[finish(1, 'tag1', 5000)]

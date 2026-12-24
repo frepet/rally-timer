@@ -32,7 +32,7 @@
 				</tr>
 			</thead>
 			<tbody>
-				{#each standings as standing, i (standing.driver_name)}
+				{#each standings as standing, i (standing.driver_uuid ?? standing.driver_name)}
 					<tr class={{ 'opacity-50': !standing.finished }}>
 						<td><PositionBadge position={i + 1} class="h-8 w-8 text-lg" /></td>
 						<HeatDriverCell driver={standing} />

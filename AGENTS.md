@@ -14,6 +14,10 @@ uhf-gate/           Python gate client for a Raspberry Pi with a YRM100 RFID rea
 .github/workflows/  CI: checks every pull request, builds the Docker image from main
 seed.sh             Fills an empty local database with a deterministic data set
 verify.sh           Checks the API's answers for that data set
+dev-env.sh          Starts a local database and the web app without login
+docker-compose.yml  The local database
+simulate-pass.py    Sends gate passes to a running app by hand
+dump-prod-to-local.sh   Replaces the local database with a copy of production (needs kubectl)
 docs/, RALLYCROSS_HEATS_PLAN.md   Plans written before features were built; history, not reference
 ```
 

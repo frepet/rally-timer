@@ -42,6 +42,9 @@ async function verifyBadInput({ base, request, get, createEvent, createStage }) 
 	const event = await createEvent('rally', 'Same stage name');
 	await createStage(event.id, 'SS1');
 	await request('POST', `/api/stage?event_id=${event.id}`, { name: 'SS1' }, 409);
+	const name = `Same championship ${randomUUID()}`;
+	await request('POST', '/api/championship', { name }, 201);
+	await request('POST', '/api/championship', { name }, 409);
 	console.log('PASS bad input and duplicates are refused without database details');
 }
 

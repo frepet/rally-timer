@@ -3,7 +3,10 @@ import type { ChampionshipEvent } from '$lib/domain/championships/championshipEv
 import type { ChampionshipResultRow } from '$lib/domain/championships/championshipRanking';
 import { toNumber } from '$lib/server/bigint';
 import { sql } from '$lib/server/db';
+import { refuseDuplicate } from '$lib/server/pgErrors';
 import { SETTINGS_ID } from '$lib/server/settings/settingsQueries';
+
+const NAME_TAKEN = 'A championship with that name already exists';
 
 export async function listChampionships(): Promise<Championship[]> {
 	const rows = await sql<Championship[]>`
@@ -44,16 +47,22 @@ export async function championshipExists(id: string): Promise<boolean> {
 export async function createChampionship(
 	name: string
 ): Promise<Pick<Championship, 'id' | 'name' | 'created_at'>> {
-	const [row] = await sql<Championship[]>`
-		INSERT INTO championships (name, created_at) VALUES (${name}, ${Date.now()})
-		RETURNING id, name, created_at
-	`;
+	const [row] = await refuseDuplicate(
+		NAME_TAKEN,
+		() => sql<Championship[]>`
+			INSERT INTO championships (name, created_at) VALUES (${name}, ${Date.now()})
+			RETURNING id, name, created_at
+		`
+	);
 	return { ...row, created_at: Number(row.created_at) };
 }
 
 /** Returns whether there was such a championship. */
 export async function renameChampionship(id: string, name: string): Promise<boolean> {
-	const updated = await sql`UPDATE championships SET name = ${name} WHERE id = ${id}`;
+	const updated = await refuseDuplicate(
+		NAME_TAKEN,
+		() => sql`UPDATE championships SET name = ${name} WHERE id = ${id}`
+	);
 	return updated.count > 0;
 }
 

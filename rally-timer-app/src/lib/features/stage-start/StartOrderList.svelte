@@ -7,6 +7,8 @@
 	/** Everyone on the stage in start order, those who have started crossed out. */
 	let { start }: { start: StageStart } = $props();
 
+	const scheduled = $derived(start.schedule?.scheduled ?? []);
+	const remaining = $derived(start.schedule?.remaining ?? []);
 	const nextStartMs = $derived(start.sequence.upcoming.at(0)?.ts_ms);
 
 	function rowClass(startMs: number): string {
@@ -39,11 +41,11 @@
 				</tr>
 			</thead>
 			<tbody>
-				{#each start.scheduled as driver, i (driver.driver_id)}
+				{#each scheduled as driver, i (driver.driver_id)}
 					{@render row(i + 1, driver, rowClass(driver.ts_ms))}
 				{/each}
-				{#each start.remaining as driver, i (driver.driver_id)}
-					{@render row(start.scheduled.length + i + 1, driver, 'opacity-70')}
+				{#each remaining as driver, i (driver.driver_id)}
+					{@render row(scheduled.length + i + 1, driver, 'opacity-70')}
 				{/each}
 			</tbody>
 		</table>

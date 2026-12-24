@@ -71,3 +71,14 @@ export function buildStageTimes(startRows: StartRow[], finishRows: FinishRow[]):
 		synthetic: outcome?.synthetic ?? false
 	}));
 }
+
+/** Each driver's time so far, over the stages they have completed. */
+export function rallyTotals(
+	stageTimes: Pick<StageTimeResult, 'driver_id' | 'elapsed_ms'>[]
+): Map<number, number> {
+	const totals = new Map<number, number>();
+	for (const { driver_id, elapsed_ms } of stageTimes) {
+		if (elapsed_ms !== null) totals.set(driver_id, (totals.get(driver_id) ?? 0) + elapsed_ms);
+	}
+	return totals;
+}

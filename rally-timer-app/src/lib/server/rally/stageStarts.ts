@@ -6,19 +6,11 @@ import {
 	type StartOrderEntry
 } from '$lib/domain/rally/startOrder';
 import { buildStartSchedule } from '$lib/domain/rally/startSchedule';
+import { rallyTotals } from '$lib/domain/rally/stageTimes';
 import { sql, type Sql } from '$lib/server/db';
 
 import { fetchStageTimes } from './timingQueries';
 import { insertStarts, type SavedStart } from './timingRecords';
-
-/** Each driver's time so far, over the stages they have completed. */
-async function fetchRallyTotals(eventId: number, tx: Sql): Promise<Map<number, number>> {
-	const totals = new Map<number, number>();
-	for (const { driver_id, elapsed_ms } of await fetchStageTimes(eventId, tx)) {
-		if (elapsed_ms !== null) totals.set(driver_id, (totals.get(driver_id) ?? 0) + elapsed_ms);
-	}
-	return totals;
-}
 
 /** The participants without a start on the stage yet, in start order. */
 export async function fetchStartOrder(
@@ -26,7 +18,7 @@ export async function fetchStartOrder(
 	eventId: number,
 	tx: Sql = sql
 ): Promise<StartOrderEntry[]> {
-	const [drivers, totals] = await Promise.all([
+	const [drivers, stageTimes] = await Promise.all([
 		tx<Omit<StartOrderDriver, 'total_ms'>[]>`
 			SELECT
 				d.id,
@@ -45,8 +37,9 @@ export async function fetchStartOrder(
 				WHERE se.driver_id = d.id AND se.stage_id = ${stageId}
 			  )
 		`,
-		fetchRallyTotals(eventId, tx)
+		fetchStageTimes(eventId, tx)
 	]);
+	const totals = rallyTotals(stageTimes);
 	return computeStartOrder(
 		drivers.map((driver) => ({ ...driver, total_ms: totals.get(driver.id) ?? null }))
 	);

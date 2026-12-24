@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { buildStageTimes } from './stageTimes';
+import { buildStageTimes, rallyTotals } from './stageTimes';
 
 const startRow = (
 	driver_id: number,
@@ -213,4 +213,19 @@ describe('buildStageTimes', () => {
 		expect(result[0].dnf).toBe(true);
 		expect(result[0].synthetic).toBe(false);
 	});
+});
+
+it('rallyTotals adds up the completed stages of each driver', () => {
+	const time = (driver_id: number, elapsed_ms: number | null) => ({ driver_id, elapsed_ms });
+	const totals = rallyTotals([
+		time(1, 1000),
+		time(2, 3000),
+		time(1, 500),
+		time(2, null),
+		time(3, null)
+	]);
+	expect([...totals]).toEqual([
+		[1, 1500],
+		[2, 3000]
+	]);
 });

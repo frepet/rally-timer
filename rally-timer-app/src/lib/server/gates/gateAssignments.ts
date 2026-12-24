@@ -1,6 +1,7 @@
 import { error } from '@sveltejs/kit';
 
 import { type GateAssignment, gateAssignmentError } from '$lib/domain/gates/gateAssignment';
+import { toNumber } from '$lib/server/bigint';
 import type { Sql } from '$lib/server/db';
 import { lockMutableEvent } from '$lib/server/events/eventContext';
 
@@ -17,12 +18,25 @@ export async function lockGate(tx: Sql, gateId: string): Promise<{ id: string } 
 	return gate;
 }
 
+export type AssignmentRow = Omit<GateAssignment, 'assigned_at' | 'released_at'> & {
+	assigned_at: string;
+	released_at: string | null;
+};
+
+export function toAssignment(row: AssignmentRow): GateAssignment {
+	return {
+		...row,
+		assigned_at: Number(row.assigned_at),
+		released_at: toNumber(row.released_at)
+	};
+}
+
 async function openAssignment(tx: Sql, gateId: string): Promise<GateAssignment | null> {
-	const [current] = await tx<GateAssignment[]>`
+	const [current] = await tx<AssignmentRow[]>`
 		SELECT event_id, stage_id, assigned_at, released_at FROM gate_assignments
 		WHERE gate_id = ${gateId} AND released_at IS NULL
 	`;
-	return current ?? null;
+	return current ? toAssignment(current) : null;
 }
 
 /** Whether any gate is connected to the event right now. */

@@ -13,6 +13,8 @@ import { chromium } from 'playwright-core';
 const STEP_TIMEOUT_MS = 10_000;
 /** For opening a page, which loads all its code and data. */
 const LOAD_TIMEOUT_MS = 60_000;
+/** Long enough for a page to show an answer it has received. */
+const RENDER_MS = 200;
 
 export async function verifyUi({ base, request, get }) {
 	const executablePath = process.env.CHROME_PATH;
@@ -66,6 +68,16 @@ export async function verifyUi({ base, request, get }) {
 
 	const pass = (timestamp_ms = Date.now()) =>
 		request('POST', '/api/gate-event', { gate_id: gate.id, timestamp_ms, tag: driver.tag }, 201);
+
+	/** Types without leaving the field, so nothing is saved, and lets a pass refresh the page. */
+	async function keepsWhatIsTyped(field, text) {
+		await field.fill(text);
+		const refreshed = page.waitForResponse((response) => response.url().includes('/api/relay?'));
+		await pass();
+		await (await refreshed).finished();
+		await page.waitForTimeout(RENDER_MS);
+		assert.equal(await field.inputValue(), text);
+	}
 
 	/** Creates an event through the form and leaves the browser on its admin page. */
 	async function createEvent(type) {
@@ -241,6 +253,8 @@ export async function verifyUi({ base, request, get }) {
 			await visible(page.getByText('No drivers in this team yet.'));
 			await page.getByLabel('Add to team…').selectOption({ index: 1 });
 			await pickGate('Finish line gate');
+			await keepsWhatIsTyped(page.locator('#relay-laps'), '77');
+			await keepsWhatIsTyped(page.getByLabel('Team name'), 'Typed team');
 			await button('Start race').click();
 			await visible(page.getByText(/^Started /));
 			await button('End race').click();

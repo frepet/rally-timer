@@ -4,15 +4,16 @@ export type GateAssignment = {
 	assigned_at: number;
 	released_at: number | null;
 };
+
 export function assignmentAt(rows: GateAssignment[], timestamp: number): GateAssignment | null {
 	return (
 		rows.find(
 			(row) =>
-				timestamp >= Number(row.assigned_at) &&
-				(row.released_at === null || timestamp < Number(row.released_at))
+				timestamp >= row.assigned_at && (row.released_at === null || timestamp < row.released_at)
 		) ?? null
 	);
 }
+
 export function gateAssignmentError(
 	current: GateAssignment | null,
 	eventId: number,

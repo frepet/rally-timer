@@ -10,7 +10,7 @@
 	import { NO_VALUE } from '$lib/domain/common/duration';
 	import { auth } from '$lib/stores/auth.svelte';
 	import { t } from '$lib/stores/locale.svelte';
-	import { UserAction } from '$lib/ui/userAction.svelte';
+	import { RowEditor, rowKeys } from '$lib/ui/rowEditor.svelte';
 
 	import { deleteStageEvent, moveStageEvent } from './stageEventActions';
 
@@ -19,45 +19,45 @@
 		$props();
 
 	const kindLabel = $derived(event.kind === 'start' ? t.kindStart : t.kindFinish);
-	/** The time being entered; null while not editing. */
-	let draft = $state<string | null>(null);
-	const change = new UserAction();
+	/** The time being entered. */
+	let draft = $state('');
+	const row = new RowEditor(() => onchanged());
 
-	async function save(): Promise<void> {
-		const timestamp = parseDateTimeInput(draft ?? '');
+	function startEditing(): void {
+		draft = toDateTimeInput(event.timestamp);
+		row.open();
+	}
+
+	function save(): void {
+		const timestamp = parseDateTimeInput(draft);
 		if (timestamp === null) {
 			alert(t.invalidDatetime);
 			return;
 		}
-		const saved = await change.run(async () => {
-			await moveStageEvent(event, timestamp);
-			await onchanged();
-		}, t.saveFailed);
-		if (saved) draft = null;
+		row.save(() => moveStageEvent(event, timestamp));
 	}
 
 	function remove(): void {
-		if (!confirm(t.deleteEventConfirm(kindLabel, event.id))) return;
-		change.run(async () => {
-			await deleteStageEvent(event);
-			await onchanged();
-		});
+		row.remove(t.deleteEventConfirm(kindLabel, event.id), () => deleteStageEvent(event));
 	}
+
+	const onkeydown = rowKeys(save, row.cancel);
 </script>
 
 <tr>
 	<td class="font-medium">{kindLabel}</td>
 	<td>
-		{#if draft === null}
-			{formatTimestamp(event.timestamp)}
-		{:else}
+		{#if row.editing}
 			<input
 				type="datetime-local"
 				step="0.001"
 				bind:value={draft}
 				aria-label={t.timestampHeader}
 				class="rounded border border-surface-300 bg-white px-2 py-1 text-sm dark:border-white/20 dark:bg-white/5"
+				{onkeydown}
 			/>
+		{:else}
+			{formatTimestamp(event.timestamp)}
 		{/if}
 	</td>
 	<td class="font-mono">{event.timestamp}</td>
@@ -73,12 +73,12 @@
 	{#if auth.isAdmin}
 		<td>
 			<EditActions
-				editing={draft !== null}
-				busy={change.running}
-				onedit={() => (draft = toDateTimeInput(event.timestamp))}
+				editing={row.editing}
+				busy={row.busy}
+				onedit={startEditing}
 				ondelete={remove}
 				onsave={save}
-				oncancel={() => (draft = null)}
+				oncancel={row.cancel}
 			/>
 		</td>
 	{/if}

@@ -1,15 +1,16 @@
 # Rally Timing
 
-Motorsport rally timing system. RFID tags on competing cars are read by UHF gates at the start and finish of each stage; times are recorded and displayed on a live leaderboard.
+Motorsport timing system for rally, rallycross, relay races and training. RFID tags on competing cars are read by UHF gates; times are recorded and displayed on live result pages. In a rally the app schedules the starts and a gate times the finish of each stage.
 
 ## Components
 
 ### `rally-timer-app/` — Web app
 SvelteKit (TypeScript) app serving the timing UI and REST API. Backed by PostgreSQL.
 
-- Driver, class, rally, and stage management
+- Driver, class, event and gate management
+- Rally stages with a start screen, rallycross heats, relay teams and training sessions
 - Live gate event streaming (SSE) using PostgreSQL LISTEN/NOTIFY
-- Stage and rally leaderboards with class rankings and time deltas
+- Live leaderboards with time deltas, and championship standings per class
 - Keycloak authentication for admin operations
 
 ### `uhf-gate/` — Gate client

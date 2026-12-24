@@ -36,7 +36,7 @@
 				</tr>
 			</thead>
 			<tbody>
-				{#each heat.entries as entry (entry.driver_name)}
+				{#each heat.entries as entry (entry.driver_uuid ?? entry.driver_name)}
 					<tr class={{ 'opacity-60': entry.dnf }}>
 						<td class="time text-base">
 							{entry.dnf && entry.lap_count === null ? NO_VALUE : entry.position}

@@ -18,7 +18,7 @@
 	const headline = $derived.by(() => {
 		if (next) return next.name;
 		if (waitingClass) return t.classDoneWaitingForStart;
-		return sequence.noMoreDrivers ? t.noMoreDrivers : NO_VALUE;
+		return start.schedule && sequence.noMoreDrivers ? t.noMoreDrivers : NO_VALUE;
 	});
 </script>
 

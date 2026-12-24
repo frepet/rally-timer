@@ -24,13 +24,15 @@
 		onsave: (value: number) => Promise<unknown>;
 	} = $props();
 
-	let draft = $derived(value);
+	// Only a new saved number replaces what is being typed, not every refresh of the page.
+	const saved = $derived(value);
+	let draft = $derived(saved);
 	const saving = new UserAction();
 
 	async function save(): Promise<void> {
 		// An emptied field gives null at runtime.
-		const saved = draft != null && (await saving.run(() => onsave(draft), t.saveFailed));
-		if (!saved) draft = value;
+		const done = draft != null && (await saving.run(() => onsave(draft), t.saveFailed));
+		if (!done) draft = saved;
 	}
 </script>
 
