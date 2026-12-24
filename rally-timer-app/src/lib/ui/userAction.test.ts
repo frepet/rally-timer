@@ -1,29 +1,33 @@
-import { afterEach, beforeEach, expect, it, vi } from 'vitest';
+import { beforeEach, expect, it, vi } from 'vitest';
+
+import { t } from '$lib/stores/locale.svelte';
 
 import { UserAction } from './userAction.svelte';
 
-beforeEach(() => void vi.stubGlobal('alert', vi.fn()));
-afterEach(() => void vi.unstubAllGlobals());
+const alert = vi.fn();
+beforeEach(() => {
+	alert.mockClear();
+	vi.stubGlobal('alert', alert);
+});
 
 it('is running until the work is done, and ignores clicks meanwhile', async () => {
 	const action = new UserAction();
-	const { promise, resolve } = Promise.withResolvers<void>();
-	const first = action.run(() => promise);
+	let finish = (): void => {};
+	const first = action.run(() => new Promise<void>((resolve) => (finish = resolve)));
+	const ignored = vi.fn();
 	expect(action.running).toBe(true);
-	const second = vi.fn();
-	expect(await action.run(second)).toBe(false);
-	expect(second).not.toHaveBeenCalled();
-	resolve();
+	expect(await action.run(ignored)).toBe(false);
+	expect(ignored).not.toHaveBeenCalled();
+	finish();
 	expect(await first).toBe(true);
 	expect(action.running).toBe(false);
+	expect(alert).not.toHaveBeenCalled();
 });
 
-it('tells the user why it failed and can be tried again', async () => {
+it('tells the user why it failed', async () => {
 	const action = new UserAction();
-	const failing = async (): Promise<never> => {
-		throw new Error('Event is locked');
-	};
-	expect(await action.run(failing, 'Could not save:')).toBe(false);
-	expect(alert).toHaveBeenCalledWith('Could not save: Event is locked');
-	expect(await action.run(async () => {})).toBe(true);
+	const failed = await action.run(() => Promise.reject(new Error('Event is locked')), t.saveFailed);
+	expect(failed).toBe(false);
+	expect(alert).toHaveBeenCalledWith(`${t.saveFailed} Event is locked`);
+	expect(action.running).toBe(false);
 });

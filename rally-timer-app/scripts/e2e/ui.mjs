@@ -1,6 +1,6 @@
 /**
  * Browser checks: clicks through every admin page the way a race organiser
- * does, against the real server. Called from verify-events.mjs once the
+ * does, against the real server. Called from run.mjs once the
  * server is up. Covers the wiring between components, which neither the unit
  * tests nor the API checks can see; the numbers themselves are checked there.
  *

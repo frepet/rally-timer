@@ -1,6 +1,6 @@
 /**
  * Rallycross integration checks against real PostgreSQL + HTTP. Called from
- * verify-events.mjs once the server is up.
+ * run.mjs once the server is up.
  *
  * Runs a small rallycross event through the public endpoints on a compressed
  * real-time clock (laps of ~0.5 s), so the same drivers can race again in a
@@ -18,10 +18,11 @@
 import assert from 'node:assert/strict';
 import { randomUUID } from 'node:crypto';
 
+import { sleep } from './support.mjs';
+
 const LAPS = 4;
 const COOLDOWN = 200;
 const DOUBLE_READ = 60; // a second read of the same crossing, inside the cooldown
-const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
 /**
  * Crossings for one timed heat. Each driver: lap_ms, how many laps they cross
