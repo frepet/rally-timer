@@ -40,10 +40,10 @@ export async function updateEvent(
 ): Promise<AppEvent> {
 	const current = await lockEvent(eventId, tx);
 	const { name = current.name, is_locked = current.is_locked } = update;
-	const reason = eventLockError(current, is_locked, await hasAssignedGate(tx, eventId));
-	if (reason) throw error(400, reason);
 	if (current.is_locked && update.name !== undefined && update.is_locked !== false)
 		throw error(409, 'Unlock the event before editing');
+	const reason = eventLockError(current, is_locked, await hasAssignedGate(tx, eventId));
+	if (reason) throw error(400, reason);
 	await tx`UPDATE events SET name = ${name}, is_locked = ${is_locked} WHERE id = ${eventId}`;
 	return { ...current, name, is_locked };
 }

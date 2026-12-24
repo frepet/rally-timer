@@ -1,3 +1,5 @@
+import { error } from '@sveltejs/kit';
+
 import type { ScheduledStart, StageSchedule } from '$lib/contracts/rally';
 import { latestStarts } from '$lib/domain/rally/latestStarts';
 import {
@@ -7,6 +9,7 @@ import {
 	type StartOrderEntry
 } from '$lib/domain/rally/startOrder';
 import { buildStartSchedule } from '$lib/domain/rally/startSchedule';
+import { startSequenceError } from '$lib/domain/rally/stageRules';
 import { rallyTotals } from '$lib/domain/rally/stageTimes';
 import { sql, type Sql } from '$lib/server/db';
 
@@ -61,6 +64,11 @@ export async function scheduleNextClass(
 	eventId: number,
 	{ startAtMs, gapMs, wholeClass }: StartOptions
 ): Promise<SavedStart[]> {
+	const [stage] = await tx<{ is_closed: boolean }[]>`
+		SELECT is_closed FROM stages WHERE id = ${stageId}
+	`;
+	const refusal = startSequenceError(stage);
+	if (refusal) throw error(409, refusal);
 	const batch = nextClassBatch(await fetchStartOrder(stageId, eventId, tx));
 	if (batch.length === 0) return [];
 	const starts = buildStartSchedule(batch, startAtMs, gapMs, wholeClass);

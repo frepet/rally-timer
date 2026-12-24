@@ -14,6 +14,7 @@ export async function verifyRally(context) {
 	const field = await createField(context.db);
 	await verifyWholeRally(context, field);
 	await verifyCorrections(context, field);
+	await verifyStartSequence(context, field);
 }
 
 /** A gate and two drivers of the same class. */
@@ -201,4 +202,53 @@ async function verifyCorrections(
 	console.log(
 		'PASS rally corrections: deleted finish, restart, moved DNF and cancelled start on a closed stage'
 	);
+}
+
+/** Classes start one at a time, and nobody gets a second start. */
+async function verifyStartSequence(
+	{ request, get, createEvent, setParticipants, createStage, closeStage, db },
+	{ run, fast, slow }
+) {
+	const [urgent] = await db`
+		INSERT INTO classes(name, start_priority) VALUES (${`Urgent ${run}`}, 1000) RETURNING id
+	`;
+	const [early] = await db`
+		INSERT INTO drivers(name, class_id, tag) VALUES ('Early', ${urgent.id}, ${`EARLY-${run}`})
+		RETURNING id
+	`;
+	const event = await createEvent('rally', `Start sequence ${run}`);
+	await setParticipants(event.id, [fast.id, slow.id, early.id]);
+	const stage = await createStage(event.id, 'SS1');
+	const GAP_S = 30;
+	const startNext = async (status) => {
+		const body = { gap_seconds: GAP_S, lead_in_seconds: 600 };
+		return (await request('POST', `/api/stage/${stage.id}/start`, body, status)).scheduled;
+	};
+	const driverIds = (rows) => rows.map((row) => row.driver_id).sort((a, b) => a - b);
+	const both = [fast.id, slow.id].sort((a, b) => a - b);
+
+	assert.deepEqual(driverIds(await startNext(201)), [early.id], 'the class with priority first');
+	const second = await startNext(201);
+	assert.deepEqual(driverIds(second), both);
+	assert.equal(Math.abs(second[1].ts_ms - second[0].ts_ms), GAP_S * S);
+	assert.deepEqual(await startNext(200), [], 'nobody is left to start');
+
+	await request('POST', `/api/stage/${stage.id}/stop`);
+	const stopped = await get(`/api/stage/${stage.id}/schedule`);
+	assert.deepEqual(stopped.scheduled, []);
+	assert.equal(stopped.remaining.length, 3, 'those still ahead are due again');
+
+	// Two admins pressing at once start one class each.
+	const together = await Promise.all([startNext(201), startNext(201)]);
+	assert.deepEqual(
+		driverIds(together.flat()),
+		[...both, early.id].sort((a, b) => a - b)
+	);
+	const starts = await get(`/api/stage/${stage.id}/events`);
+	assert.equal(starts.length, 3, 'one start each');
+
+	await request('POST', `/api/stage/${stage.id}/stop`);
+	await closeStage(stage.id);
+	await startNext(409);
+	console.log('PASS rally start sequence: class order, gap, stop, two admins and a closed stage');
 }

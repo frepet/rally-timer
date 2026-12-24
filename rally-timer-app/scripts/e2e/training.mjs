@@ -70,5 +70,6 @@ export async function verifyTraining({ request, get, createEvent, configure, pas
 	);
 	const { training_results } = await get(`/api/submitted-rally/${id}`);
 	assert.deepEqual(training_results, shown, 'saved as they were shown');
+	await request('PATCH', `/api/events/${event.id}`, { name: 'Renamed' }, 409);
 	console.log('PASS training session, laps, removed pass, restart and submission');
 }
