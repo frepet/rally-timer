@@ -11,6 +11,7 @@
 	import ActiveDriversModal from '$lib/features/drivers/ActiveDriversModal.svelte';
 	import EventGateSelect from '$lib/features/gates/EventGateSelect.svelte';
 	import { t } from '$lib/stores/locale.svelte';
+	import { OpenModal } from '$lib/ui/openModal.svelte';
 	import { UserAction } from '$lib/ui/userAction.svelte';
 
 	import type { RallycrossAdmin } from './rallycrossAdmin.svelte';
@@ -28,14 +29,11 @@
 		onsubmitted: () => void;
 	} = $props();
 
-	let openModal = $state<'drivers' | 'submit' | 'clear' | null>(null);
-	const closeModal = (): void => {
-		openModal = null;
-	};
+	const modal = new OpenModal<'drivers' | 'submit' | 'clear'>();
 
 	const clearing = new UserAction();
 	async function clear(): Promise<void> {
-		if (await clearing.run(() => rallycross.clear(), t.clearFailed)) closeModal();
+		if (await clearing.run(() => rallycross.clear(), t.clearFailed)) modal.close();
 	}
 </script>
 
@@ -85,13 +83,13 @@
 	</div>
 
 	<div class="panel-actions">
-		<Button color="alternative" onclick={() => (openModal = 'drivers')}>
+		<Button color="alternative" onclick={() => (modal.name = 'drivers')}>
 			{t.activeDriversButton}
 		</Button>
 		{#if rallycross.leaderboard.length}
 			<Button
 				color="alternative"
-				onclick={() => (openModal = 'submit')}
+				onclick={() => (modal.name = 'submit')}
 				disabled={!rallycross.canSubmit}
 				title={t.eventSubmissionWarning}
 			>
@@ -101,7 +99,7 @@
 		{/if}
 		{#if !config.gate_id}<span class="hint text-xs">{t.rxAssignGateFirst}</span>{/if}
 		{#if config.heats.length}
-			<ResetButton class="ml-auto" onclick={() => (openModal = 'clear')}>
+			<ResetButton class="ml-auto" onclick={() => (modal.name = 'clear')}>
 				{t.rxClearHeading}
 			</ResetButton>
 		{/if}
@@ -109,12 +107,12 @@
 </section>
 
 <ActiveDriversModal
-	bind:open={() => openModal === 'drivers', closeModal}
+	bind:open={() => modal.name === 'drivers', modal.setOpen}
 	drivers={rallycross.drivers}
 	onchanged={rallycross.refresh}
 />
 <SubmitEventModal
-	bind:open={() => openModal === 'submit', closeModal}
+	bind:open={() => modal.name === 'submit', modal.setOpen}
 	eventId={rallycross.eventId}
 	{eventName}
 	endpoint="/api/rallycross/submit"
@@ -124,7 +122,7 @@
 	{onsubmitted}
 />
 <ConfirmModal
-	bind:open={() => openModal === 'clear', closeModal}
+	bind:open={() => modal.name === 'clear', modal.setOpen}
 	title={t.rxClearHeading}
 	description={t.rxClearDescription}
 	confirmLabel={t.clearAction}

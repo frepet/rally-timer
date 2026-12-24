@@ -114,7 +114,7 @@
 		<span class="min-w-0 flex-1 text-left">
 			<span
 				class="trigger-title block truncate font-semibold text-surface-900 dark:text-white"
-				class:trigger-title--prominent={prominent}
+				class:event-title={prominent}
 			>
 				{selected?.name ?? automaticLabel ?? t.eventSearchPlaceholder}
 			</span>
@@ -207,7 +207,7 @@
 			0 1px 2px rgb(15 23 42 / 0.05),
 			inset 0 0 0 1px rgb(15 23 42 / 0.05);
 	}
-	.trigger-title--prominent {
+	.event-title {
 		font-family: var(--font-display);
 		font-size: 1.25rem;
 		line-height: 1;

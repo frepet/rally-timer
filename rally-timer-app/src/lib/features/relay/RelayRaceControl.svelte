@@ -7,16 +7,14 @@
 	import ResetButton from '$lib/components/ResetButton.svelte';
 	import ActiveDriversModal from '$lib/features/drivers/ActiveDriversModal.svelte';
 	import { t } from '$lib/stores/locale.svelte';
+	import { OpenModal } from '$lib/ui/openModal.svelte';
 	import { UserAction } from '$lib/ui/userAction.svelte';
 
 	import type { RelayAdmin } from './relayAdmin.svelte';
 
 	let { relay, started, ended }: { relay: RelayAdmin; started: boolean; ended: boolean } = $props();
 
-	let openModal = $state<'drivers' | 'end' | 'reset' | null>(null);
-	const closeModal = (): void => {
-		openModal = null;
-	};
+	const modal = new OpenModal<'drivers' | 'end' | 'reset'>();
 	const change = new UserAction();
 	let secondsLeft = $state<number | null>(null);
 
@@ -42,12 +40,12 @@
 
 	async function confirmed(work: () => Promise<void>): Promise<void> {
 		await change.run(work);
-		closeModal();
+		modal.close();
 	}
 </script>
 
 <div class="panel-actions">
-	<Button color="alternative" onclick={() => (openModal = 'drivers')}>
+	<Button color="alternative" onclick={() => (modal.name = 'drivers')}>
 		{t.activeDriversButton}
 	</Button>
 	{#if !started}
@@ -66,23 +64,23 @@
 			{t.relayResume}
 		</Button>
 	{:else}
-		<Button color="red" onclick={() => (openModal = 'end')} disabled={change.running}>
+		<Button color="red" onclick={() => (modal.name = 'end')} disabled={change.running}>
 			<StopOutline size="sm" class="mr-1" />
 			{t.relayEnd}
 		</Button>
 	{/if}
 	{#if started}
-		<ResetButton class="ml-auto" onclick={() => (openModal = 'reset')}>{t.relayReset}</ResetButton>
+		<ResetButton class="ml-auto" onclick={() => (modal.name = 'reset')}>{t.relayReset}</ResetButton>
 	{/if}
 </div>
 
 <ActiveDriversModal
-	bind:open={() => openModal === 'drivers', closeModal}
+	bind:open={() => modal.name === 'drivers', modal.setOpen}
 	drivers={relay.drivers}
 	onchanged={relay.refresh}
 />
 <ConfirmModal
-	bind:open={() => openModal === 'end', closeModal}
+	bind:open={() => modal.name === 'end', modal.setOpen}
 	title={t.relayEndTitle}
 	description={t.relayEndDescription}
 	confirmLabel={t.relayEnd}
@@ -90,7 +88,7 @@
 	onconfirm={() => confirmed(() => relay.end())}
 />
 <ConfirmModal
-	bind:open={() => openModal === 'reset', closeModal}
+	bind:open={() => modal.name === 'reset', modal.setOpen}
 	title={t.relayResetTitle}
 	description={t.relayResetDescription}
 	confirmLabel={t.relayReset}

@@ -22,8 +22,7 @@ export const sv = {
 	stageCounter: (i: number, n: number) => `${i} / ${n}`,
 	stagesCompletedGroup: (n: number) => (n === 1 ? '1 sträcka klar' : `${n} sträckor klara`),
 	noStageResultsYet: 'Inga sträckaresultat än.',
-	resultsSubheading: 'Resultat',
-	rxRatingColumn: 'Rating'
+	resultsSubheading: 'Resultat'
 };
 
 export const en: typeof sv = {
@@ -50,6 +49,5 @@ export const en: typeof sv = {
 	stageCounter: (i: number, n: number) => `${i} / ${n}`,
 	stagesCompletedGroup: (n: number) => (n === 1 ? '1 stage completed' : `${n} stages completed`),
 	noStageResultsYet: 'No stage results yet.',
-	resultsSubheading: 'Results',
-	rxRatingColumn: 'Rating'
+	resultsSubheading: 'Results'
 };
