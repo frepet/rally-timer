@@ -1,13 +1,5 @@
-import { error } from '@sveltejs/kit';
-import { sql } from '$lib/server/db';
-import { marked } from 'marked';
+import { loadPage, type RenderedPage } from '$lib/server/site/pageQueries';
 
-export async function load() {
-	const [row] = await sql`SELECT content FROM pages WHERE slug = 'about'`;
-	if (!row) throw error(404, 'Page not found');
-	return {
-		slug: 'about',
-		content: row.content as string,
-		html: marked(row.content as string) as string
-	};
+export function load(): Promise<RenderedPage> {
+	return loadPage('about');
 }

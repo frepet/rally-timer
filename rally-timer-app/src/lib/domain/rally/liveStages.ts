@@ -1,0 +1,90 @@
+import type { StageData, StageStatus } from './display';
+import { resolveStageOutcome, type StageFinish, type StageOutcome } from './stageOutcome';
+import { rankStageRows } from './stageRows';
+
+export type LiveDriver = {
+	id: number;
+	uuid: string;
+	name: string;
+	class_name: string;
+	rfid_tag: string;
+};
+
+export type LiveStage = {
+	id: number;
+	name: string;
+	is_closed: boolean;
+};
+
+export type LiveStartEvent = {
+	driver_id: number;
+	stage_id: number;
+	ts: number;
+};
+
+export type LiveFinishEvent = {
+	stage_id: number;
+	tag: string;
+	ts: number;
+	dnf: boolean;
+	penalty_ms: number;
+	synthetic: boolean;
+};
+
+function toStageFinish({ ts, penalty_ms, dnf, synthetic }: LiveFinishEvent): StageFinish {
+	return { timestamp: ts, penalty_ms, dnf, synthetic };
+}
+
+function stageStatus(stage: LiveStage, hasStarts: boolean): StageStatus {
+	if (stage.is_closed) return 'closed';
+	return hasStarts ? 'live' : 'upcoming';
+}
+
+/** How every driver with a valid finish did on one stage. */
+export function liveOutcomes<Driver extends Pick<LiveDriver, 'id' | 'rfid_tag'>>(
+	stageId: number,
+	drivers: Driver[],
+	starts: LiveStartEvent[],
+	finishes: LiveFinishEvent[]
+): { driver: Driver; outcome: StageOutcome }[] {
+	const stageStarts = starts.filter((start) => start.stage_id === stageId);
+	const stageFinishes = finishes.filter((finish) => finish.stage_id === stageId);
+	return drivers.flatMap((driver) => {
+		const outcome = resolveStageOutcome(
+			stageStarts.filter((start) => start.driver_id === driver.id).map((s) => s.ts),
+			stageFinishes.filter((finish) => finish.tag === driver.rfid_tag).map(toStageFinish)
+		);
+		return outcome === null ? [] : [{ driver, outcome }];
+	});
+}
+
+/** Leaderboard of every stage of a rally that is still being driven, from its raw events. */
+export function buildLiveStages(
+	drivers: LiveDriver[],
+	stages: LiveStage[],
+	starts: LiveStartEvent[],
+	finishes: LiveFinishEvent[]
+): StageData[] {
+	return stages.map((stage) => {
+		const results = liveOutcomes(stage.id, drivers, starts, finishes).map(
+			({ driver, outcome }) => ({
+				driver_uuid: driver.uuid,
+				driver_name: driver.name,
+				class_name: driver.class_name,
+				stage_ms: outcome.elapsed_ms,
+				penalty_ms: outcome.finish.penalty_ms,
+				dnf: outcome.dnf,
+				synthetic: outcome.synthetic
+			})
+		);
+		return {
+			id: stage.id,
+			name: stage.name,
+			status: stageStatus(
+				stage,
+				starts.some((start) => start.stage_id === stage.id)
+			),
+			rows: rankStageRows(results)
+		};
+	});
+}

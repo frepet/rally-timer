@@ -1,8 +1,12 @@
-import type { PageLoad } from './$types';
-import type { DriverType } from '../../lib/types';
+import { error } from '@sveltejs/kit';
 
-export const load: PageLoad = async ({ fetch }) => {
+import type { Driver } from '$lib/contracts/drivers';
+import { t } from '$lib/stores/locale.svelte';
+
+import type { PageLoad } from './$types';
+
+export const load: PageLoad = async ({ fetch }): Promise<{ drivers: Driver[] }> => {
 	const response = await fetch('/api/driver');
-	const drivers = (await response.json()) as DriverType[];
-	return { drivers };
+	if (!response.ok) throw error(response.status, t.driversLoadFailed);
+	return { drivers: await response.json() };
 };

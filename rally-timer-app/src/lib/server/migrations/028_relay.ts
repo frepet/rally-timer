@@ -1,4 +1,4 @@
-import type { Sql } from '../db';
+import type { Sql } from '$lib/server/db';
 
 // Relay races: teams share one lap count while drivers carry their own tags.
 // Team membership references event_participants, so deactivating a driver for

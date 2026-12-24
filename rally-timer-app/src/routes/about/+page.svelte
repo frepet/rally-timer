@@ -1,5 +1,6 @@
 <script lang="ts">
-	import PageContent from '$lib/components/PageContent.svelte';
+	import PageContent from '$lib/features/site/PageContent.svelte';
+
 	let { data } = $props();
 </script>
 

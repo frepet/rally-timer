@@ -1,45 +1,16 @@
-import { error, type RequestHandler } from '@sveltejs/kit';
-import { addStageFlowListener } from '../../../../../../lib/server/stageFlow';
+import type { RequestEvent } from '@sveltejs/kit';
 
-export const GET: RequestHandler = ({ params }) => {
-	const stageId = Number(params.id);
-	if (!Number.isInteger(stageId) || stageId <= 0) throw error(400, 'Invalid id');
+import type { StageFlowMessage } from '$lib/contracts/rally';
+import { eventStream } from '$lib/server/http/eventStream';
+import { requireId } from '$lib/server/http/params';
+import { stageFlowChannel } from '$lib/server/realtime/channels';
 
-	const encoder = new TextEncoder();
-	let unsubscribe: (() => void) | null = null;
-
-	const stream = new ReadableStream({
-		start(controller) {
-			unsubscribe = addStageFlowListener((data) => {
-				if (data.stage_id !== stageId) return;
-				try {
-					controller.enqueue(encoder.encode(`data: ${JSON.stringify(data)}\n\n`));
-				} catch {
-					// Client disconnected
-				}
-			});
-
-			controller.enqueue(encoder.encode(': connected\n\n'));
-
-			const ping = setInterval(() => {
-				try {
-					controller.enqueue(encoder.encode(': ping\n\n'));
-				} catch {
-					clearInterval(ping);
-				}
-			}, 15000);
-		},
-		cancel() {
-			if (unsubscribe) unsubscribe();
-		}
-	});
-
-	return new Response(stream, {
-		headers: {
-			'Content-Type': 'text/event-stream',
-			'Cache-Control': 'no-cache',
-			Connection: 'keep-alive',
-			'X-Accel-Buffering': 'no'
-		}
-	});
-};
+/** Tells start displays when the schedule of the stage changes. */
+export function GET({ params }: RequestEvent): Response {
+	const stageId = requireId(params.id);
+	return eventStream<StageFlowMessage>((send) =>
+		stageFlowChannel.subscribe((message) => {
+			if (message.stage_id === stageId) send(message);
+		})
+	);
+}

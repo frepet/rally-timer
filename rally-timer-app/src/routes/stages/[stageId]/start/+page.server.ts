@@ -1,6 +1,6 @@
-import { requireStageEvent } from '$lib/server/eventContext';
+import { loadStagePage, type StagePage } from '$lib/server/rally/stageQueries';
+
 import type { PageServerLoad } from './$types';
-export const load: PageServerLoad = async ({ params }) => {
-	const event = await requireStageEvent(Number(params.stageId));
-	return { eventId: event.id };
-};
+
+export const load: PageServerLoad = ({ params }): Promise<StagePage> =>
+	loadStagePage(params.stageId);

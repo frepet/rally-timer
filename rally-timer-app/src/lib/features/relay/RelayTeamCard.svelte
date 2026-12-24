@@ -1,0 +1,91 @@
+<script lang="ts">
+	import { Input } from 'flowbite-svelte';
+
+	import DeleteButton from '$lib/components/DeleteButton.svelte';
+	import type { RelayTeam } from '$lib/contracts/relay';
+	import { t } from '$lib/stores/locale.svelte';
+	import { UserAction } from '$lib/ui/userAction.svelte';
+
+	import type { RelayAdmin } from './relayAdmin.svelte';
+	import RelayTeamSelect from './RelayTeamSelect.svelte';
+
+	/** One team: its name, colour and drivers. */
+	let {
+		relay,
+		team,
+		otherTeams
+	}: {
+		relay: RelayAdmin;
+		team: RelayTeam;
+		otherTeams: RelayTeam[];
+	} = $props();
+
+	// Only a new saved value replaces what is being typed, not every refresh of the page.
+	const savedName = $derived(team.name);
+	const savedColor = $derived(team.color);
+	let name = $derived(savedName);
+	let color = $derived(savedColor);
+	const change = new UserAction();
+
+	async function saveName(): Promise<void> {
+		const wanted = name.trim();
+		const saved =
+			wanted !== '' &&
+			wanted !== savedName &&
+			(await change.run(() => relay.updateTeam(team.id, { name: wanted }), t.saveFailed));
+		if (!saved) name = savedName;
+	}
+
+	async function saveColor(): Promise<void> {
+		const wanted = color;
+		if (!(await change.run(() => relay.updateTeam(team.id, { color: wanted }), t.saveFailed)))
+			color = savedColor;
+	}
+
+	function deleteTeam(): void {
+		if (confirm(t.relayDeleteTeamConfirm(team.name))) change.run(() => relay.deleteTeam(team.id));
+	}
+</script>
+
+<div class="rounded border border-surface-200 p-3 dark:border-white/10">
+	<div class="mb-2 flex items-center gap-2">
+		<input
+			type="color"
+			class="h-9 w-10 shrink-0 cursor-pointer rounded border border-surface-200 bg-transparent dark:border-white/10"
+			bind:value={color}
+			aria-label={t.relayTeamColor}
+			disabled={change.running}
+			onchange={saveColor}
+		/>
+		<div class="min-w-0 flex-1">
+			<Input
+				size="sm"
+				bind:value={name}
+				aria-label={t.relayTeamName}
+				disabled={change.running}
+				onchange={saveName}
+			/>
+		</div>
+		<DeleteButton
+			label={t.relayDeleteTeam}
+			size="sm"
+			onclick={deleteTeam}
+			disabled={change.running || !relay.canDeleteTeam(team)}
+		/>
+	</div>
+	<ul class="space-y-1">
+		{#each team.members as member (member.driver_id)}
+			<li class="flex items-center justify-between gap-2">
+				<span class="text-sm">{member.driver_name}</span>
+				<RelayTeamSelect
+					teams={otherTeams}
+					label={t.relayMoveTo}
+					removable
+					onpick={(teamId) => relay.placeDriver(member.driver_id, teamId)}
+				/>
+			</li>
+		{:else}
+			<li class="hint">{t.relayNoMembers}</li>
+		{/each}
+	</ul>
+</div>

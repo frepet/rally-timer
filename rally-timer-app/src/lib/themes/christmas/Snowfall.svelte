@@ -1,6 +1,10 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
 
+	import { isDarkMode } from '$lib/ui/darkMode.svelte';
+
+	import { prefersReducedMotion } from './reducedMotion';
+
 	// Gentle snowfall behind the page content (panels are opaque, so it only
 	// shows in the gaps and never sits on top of text).
 
@@ -9,7 +13,7 @@
 	type Flake = { x: number; y: number; r: number; vy: number; sway: number; phase: number };
 
 	onMount(() => {
-		if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+		if (prefersReducedMotion()) return;
 		const ctx = canvas.getContext('2d');
 		if (!ctx) return;
 
@@ -42,7 +46,7 @@
 		function draw(now: number) {
 			const dt = Math.min(0.05, (now - last) / 1000);
 			last = now;
-			const dark = document.documentElement.classList.contains('dark');
+			const dark = isDarkMode();
 			ctx!.clearRect(0, 0, width, height);
 			ctx!.fillStyle = dark ? 'rgba(255,255,255,0.85)' : 'rgba(255,255,255,0.95)';
 			ctx!.strokeStyle = dark ? 'transparent' : 'rgba(110,140,170,0.35)';

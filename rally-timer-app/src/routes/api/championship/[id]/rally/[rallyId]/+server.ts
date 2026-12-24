@@ -1,14 +1,13 @@
 import { error, type RequestEvent } from '@sveltejs/kit';
-import { sql } from '../../../../../../lib/server/db';
-import { throwIfNotAdmin } from '../../../../../../lib/server/keycloak';
+
+import { throwIfNotAdmin } from '$lib/server/auth/keycloak';
+import { removeFromChampionship } from '$lib/server/championships/championshipQueries';
+import { requireUuid } from '$lib/server/http/params';
 
 export async function DELETE(event: RequestEvent): Promise<Response> {
 	await throwIfNotAdmin(event);
 	const { id, rallyId } = event.params;
-	const result = await sql`
-		DELETE FROM championship_rallies
-		WHERE championship_id = ${id!}::uuid AND rally_id = ${rallyId!}::uuid
-	`;
-	if (result.count === 0) throw error(404, 'Rally not found in this championship');
+	if (!(await removeFromChampionship(requireUuid(id), requireUuid(rallyId))))
+		throw error(404, 'Rally not found in this championship');
 	return new Response(null, { status: 204 });
 }

@@ -1,10 +1,6 @@
-import { requireStageEvent } from '$lib/server/eventContext';
-import type { BundleResponse } from '$lib/types';
+import { loadStagePage, type StagePage } from '$lib/server/rally/stageQueries';
+
 import type { PageServerLoad } from './$types';
-export const load: PageServerLoad = async ({ params, fetch }) => {
-	const stageId = Number(params.stageId);
-	const event = await requireStageEvent(stageId);
-	const response = await fetch(`/api/bundle?event_id=${event.id}`);
-	const bundle: BundleResponse = await response.json();
-	return { stageId, eventId: event.id, bundle };
-};
+
+export const load: PageServerLoad = ({ params }): Promise<StagePage> =>
+	loadStagePage(params.stageId);

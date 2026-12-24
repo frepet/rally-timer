@@ -1,4 +1,4 @@
-import type { Sql } from '../db';
+import type { Sql } from '$lib/server/db';
 
 export async function runMigration(sql: Sql) {
 	// Remove duplicate gate events (same gate, tag, timestamp) keeping only the lowest id.

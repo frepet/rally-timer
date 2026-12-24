@@ -1,0 +1,28 @@
+/* Tables that admins write in the text pages; every other table is a `.data-table`.
+   Unlayered, so that it beats the typography plugin. */
+.prose table {
+	color: var(--color-surface-800);
+	font-variant-numeric: tabular-nums;
+}
+.prose :is(thead, tbody) :is(th, td) {
+	padding-block: calc(var(--spacing) * 1);
+}
+.prose thead th {
+	font-size: 0.68rem;
+	letter-spacing: 0.08em;
+	color: var(--color-surface-500);
+	border-bottom: 1px solid var(--color-surface-200);
+}
+.prose tbody tr {
+	border-color: var(--color-surface-100);
+}
+.dark .prose table {
+	color: var(--color-surface-100);
+}
+.dark .prose thead th {
+	color: var(--color-surface-400);
+	border-color: rgb(255 255 255 / 0.1);
+}
+.dark .prose tbody tr {
+	border-color: rgb(255 255 255 / 0.06);
+}

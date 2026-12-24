@@ -1,9 +1,9 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
 
-	import { adventCandlesLit } from '$lib/domain/christmas';
+	import { t } from '$lib/stores/locale.svelte';
 
-	import { t } from '../../stores/locale.svelte';
+	import { adventCandlesLit } from './calendar';
 
 	// Swedish advent candlestick: four candles in a bed of moss and
 	// lingonberries, one more lit each advent Sunday.

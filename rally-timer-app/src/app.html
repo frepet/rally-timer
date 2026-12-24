@@ -1,9 +1,10 @@
 <!doctype html>
-<html lang="en">
+<html lang="sv">
 	<head>
 		<meta charset="utf-8" />
 		<meta name="viewport" content="width=device-width, initial-scale=1" />
 		<script>
+			// Before the first paint, so that the page does not flash. See `$lib/ui/darkMode.svelte.ts`.
 			const t = localStorage.getItem('THEME_PREFERENCE_KEY');
 			if (t === 'dark' || (!t && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
 				document.documentElement.classList.add('dark');

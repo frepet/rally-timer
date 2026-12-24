@@ -1,4 +1,4 @@
-import type { Sql } from '../db';
+import type { Sql } from '$lib/server/db';
 
 export async function runMigration(sql: Sql) {
 	// Stage/rally timing is computed by the domain layer

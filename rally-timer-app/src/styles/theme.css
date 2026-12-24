@@ -1,0 +1,88 @@
+@theme {
+	--font-sans:
+		'Inter Variable', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+	--font-display: 'Barlow Condensed', 'Arial Narrow', ui-sans-serif, system-ui, sans-serif;
+
+	/* Podium */
+	--color-gold: #e0a800;
+	--color-silver: #9ca3af;
+	--color-bronze: #c47a3d;
+
+	/* Primary ramp — signal orange */
+	--color-primary-50: #fff5f2;
+	--color-primary-100: #fff1ee;
+	--color-primary-200: #ffe4de;
+	--color-primary-300: #ffd5cc;
+	--color-primary-400: #ffbcad;
+	--color-primary-500: #fe795d;
+	--color-primary-600: #ef562f;
+	--color-primary-700: #eb4f27;
+	--color-primary-800: #cc4522;
+	--color-primary-900: #a5371b;
+
+	/* Secondary ramp */
+	--color-secondary-50: #f0f9ff;
+	--color-secondary-100: #e0f2fe;
+	--color-secondary-200: #bae6fd;
+	--color-secondary-300: #7dd3fc;
+	--color-secondary-400: #38bdf8;
+	--color-secondary-500: #0ea5e9;
+	--color-secondary-600: #0284c7;
+	--color-secondary-700: #0369a1;
+	--color-secondary-800: #075985;
+	--color-secondary-900: #0c4a6e;
+
+	/* Override Tailwind's cool/blue-tinted gray with pure neutral grays */
+	--color-gray-50: #f8f8f8;
+	--color-gray-100: #f0f0f0;
+	--color-gray-200: #e0e0e0;
+	--color-gray-300: #cccccc;
+	--color-gray-400: #a0a0a0;
+	--color-gray-500: #707070;
+	--color-gray-600: #505050;
+	--color-gray-700: #404040;
+	--color-gray-800: #282828;
+	--color-gray-900: #181818;
+	--color-gray-950: #080808;
+
+	/* Surface ramp — pure grayscale, #101010 at the dark end */
+	--color-surface-50: #f5f5f5;
+	--color-surface-100: #e8e8e8;
+	--color-surface-200: #d4d4d4;
+	--color-surface-300: #bdbdbd;
+	--color-surface-400: #a0a0a0;
+	--color-surface-500: #858585;
+	--color-surface-600: #686868;
+	--color-surface-700: #505050;
+	--color-surface-750: #404040;
+	--color-surface-800: #303030;
+	--color-surface-850: #202020;
+	--color-surface-900: #101010;
+
+	/* Status tokens */
+	--color-ok: #22c55e;
+	--color-warn: #f59e0b;
+	--color-upcoming: #eab308;
+}
+
+/* Lines and points in charts; see `features/training/chart/seriesColor.ts` */
+:root {
+	--chart-series-1: var(--color-primary-600);
+	--chart-series-2: var(--color-secondary-600);
+	--chart-series-3: #16a34a;
+	--chart-series-4: #9333ea;
+	--chart-series-5: #dc2626;
+	--chart-series-6: #0891b2;
+	--chart-series-7: #ca8a04;
+	--chart-series-8: #db2777;
+}
+.dark {
+	--chart-series-1: var(--color-primary-400);
+	--chart-series-2: var(--color-secondary-400);
+	--chart-series-3: #4ade80;
+	--chart-series-4: #c084fc;
+	--chart-series-5: #f87171;
+	--chart-series-6: #22d3ee;
+	--chart-series-7: #facc15;
+	--chart-series-8: #f472b6;
+}

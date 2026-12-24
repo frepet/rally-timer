@@ -4,10 +4,7 @@
 #
 # This suite intentionally does NOT re-assert exact elapsed times, championship
 # points, or penalty arithmetic. That logic lives in the domain layer and is
-# covered exhaustively by the vitest suites in src/lib/domain/*.test.ts
-# (rallySubmission, stage, timing, scoring, championshipRanking, standings,
-# dnfPenalties, ...). Pinning the same numbers here only duplicated those tests
-# and made the e2e suite brittle to legitimate domain/TDD changes. Instead we
+# covered by the unit tests beside each module in src/lib/domain/. Instead we
 # assert the wiring: endpoints resolve, relations join, the domain is invoked,
 # DNF/penalty/close paths run, and results serialize with the right shape and
 # the expected drivers present.

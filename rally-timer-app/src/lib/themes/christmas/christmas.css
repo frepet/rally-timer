@@ -1,19 +1,16 @@
 @import '@fontsource/mountains-of-christmas/700.css';
 
 /* ── Christmas theme ───────────────────────────────────────────────────────
-   Layered on top of the default look in app.css. Nothing here applies unless
+   Layered on top of the default look in src/styles/. Nothing here applies unless
    <html data-theme="christmas"> is set (admin toggle → settings.theme), so the
    original theme stays untouched. Colours: lingonberry red, spruce green,
    gold, snow. */
 
 :root[data-theme='christmas'] {
 	--xmas-red: #c8102e;
-	--xmas-lingon: #a50d26;
 	--xmas-spruce: #1a7b4a;
-	--xmas-spruce-dark: #0b3320;
 	--xmas-gold: #d4a017;
 	--xmas-gold-bright: #f5c518;
-	--xmas-snow: #ffffff;
 	--xmas-font: 'Mountains of Christmas', cursive;
 	--xmas-gold-text: #9a6f00;
 	--xmas-gold-metal: linear-gradient(
@@ -158,7 +155,7 @@
 
 /* Gold, hand-lettered headings */
 :root[data-theme='christmas']
-	:is(.site-title, .page-title, .panel-title, .section-heading, .event-trigger-title--prominent) {
+	:is(.site-title, .page-title, .panel-title, .section-heading, .event-title) {
 	font-family: var(--xmas-font);
 	font-weight: 700;
 	text-transform: none;
@@ -167,7 +164,7 @@
 	text-shadow: 0 1px 0 rgb(255 255 255 / 0.7);
 }
 :root[data-theme='christmas'].dark
-	:is(.site-title, .page-title, .panel-title, .section-heading, .event-trigger-title--prominent) {
+	:is(.site-title, .page-title, .panel-title, .section-heading, .event-title) {
 	color: var(--xmas-gold-bright);
 	text-shadow: 0 0 14px rgb(245 197 24 / 0.3);
 }
@@ -178,7 +175,7 @@
 	font-size: 1.4rem;
 	line-height: 1.2;
 }
-:root[data-theme='christmas'] .event-trigger-title--prominent {
+:root[data-theme='christmas'] .event-title {
 	font-size: 1.75rem;
 	line-height: 1.15;
 }

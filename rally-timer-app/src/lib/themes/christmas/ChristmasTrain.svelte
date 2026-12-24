@@ -1,12 +1,16 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
 
-	import { t } from '../../stores/locale.svelte';
+	import { t } from '$lib/stores/locale.svelte';
+
+	import { prefersReducedMotion } from './reducedMotion';
 
 	// A little winter scene along the very top of the page. Every now and then
 	// the Christmas express chugs across it; clicking the scene calls it early.
 
 	const TRAIN_WIDTH = 450;
+	/** How far outside the window the train starts and stops. */
+	const MARGIN = 20;
 	const SPEED_PX_PER_S = 120;
 	const FIRST_RUN_MS = 2500;
 	const MIN_GAP_MS = 30_000;
@@ -21,7 +25,7 @@
 	function depart() {
 		clearTimeout(timer);
 		if (running) return;
-		travel = window.innerWidth + TRAIN_WIDTH + 40;
+		travel = window.innerWidth + TRAIN_WIDTH + 2 * MARGIN;
 		duration = travel / SPEED_PX_PER_S;
 		running = true;
 	}
@@ -38,7 +42,7 @@
 	}
 
 	onMount(() => {
-		reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+		reducedMotion = prefersReducedMotion();
 		scheduleNext(FIRST_RUN_MS);
 		return () => clearTimeout(timer);
 	});
@@ -73,7 +77,9 @@
 	{#if running}
 		<div
 			class="train"
-			style="--travel: {travel}px; --dur: {duration}s; width: {TRAIN_WIDTH}px"
+			style="--start: {-(
+				TRAIN_WIDTH + MARGIN
+			)}px; --travel: {travel}px; --dur: {duration}s; width: {TRAIN_WIDTH}px"
 			onanimationend={(e) => e.target === e.currentTarget && arrived()}
 			title={t.christmasTrainLabel}
 		>
@@ -309,16 +315,16 @@
 		left: 0;
 		bottom: 5px;
 		height: 46px;
-		transform: translateX(-460px);
+		transform: translateX(var(--start));
 		animation: chug var(--dur) linear forwards;
 		pointer-events: none;
 	}
 	@keyframes chug {
 		from {
-			transform: translateX(-460px);
+			transform: translateX(var(--start));
 		}
 		to {
-			transform: translateX(calc(var(--travel) - 460px));
+			transform: translateX(calc(var(--start) + var(--travel)));
 		}
 	}
 

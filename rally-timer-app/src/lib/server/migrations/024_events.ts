@@ -1,4 +1,4 @@
-import type { Sql } from '../db';
+import type { Sql } from '$lib/server/db';
 
 export async function runMigration(sql: Sql) {
 	// This migration includes legacy data backfills; replay must never undo later user edits.

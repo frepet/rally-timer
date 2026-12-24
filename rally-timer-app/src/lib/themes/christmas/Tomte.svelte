@@ -1,7 +1,9 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
 
-	import { t } from '../../stores/locale.svelte';
+	import { t } from '$lib/stores/locale.svelte';
+
+	import { prefersReducedMotion } from './reducedMotion';
 
 	// A tomte who now and then peeks up from the bottom corner to say God Jul.
 
@@ -13,7 +15,7 @@
 	let peeking = $state(false);
 
 	onMount(() => {
-		if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+		if (prefersReducedMotion()) return;
 		let timer: ReturnType<typeof setTimeout>;
 		const peek = () => {
 			peeking = true;

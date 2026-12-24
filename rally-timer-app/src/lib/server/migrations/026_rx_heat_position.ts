@@ -1,4 +1,4 @@
-import type { Sql } from '../db';
+import type { Sql } from '$lib/server/db';
 
 // Finishing position within the heat, so a submitted rallycross heat keeps its
 // exact order (DNFs are ranked by laps, which the stored rows cannot express).

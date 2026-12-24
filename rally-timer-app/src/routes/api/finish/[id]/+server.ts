@@ -1,60 +1,35 @@
-import { assertEventSelection } from '$lib/server/eventSelection';
-import { requireStageEvent } from '$lib/server/eventContext';
-import { json, error, type RequestEvent } from '@sveltejs/kit';
+import { json, type RequestEvent } from '@sveltejs/kit';
 
-import { sql as db } from '../../../../lib/server/db';
-import { throwIfNotAdmin } from '../../../../lib/server/keycloak';
-import { finishUpdateSchema } from '../../../../lib/server/schemas';
-
-export async function DELETE(event: RequestEvent): Promise<Response> {
-	return db.begin(async (tx) => {
-		const sql = tx as unknown as typeof db;
-		await throwIfNotAdmin(event);
-		const id = Number(event.params.id);
-		if (!Number.isInteger(id) || id <= 0) throw error(400, 'Invalid id');
-		const [parent] = await sql`SELECT stage_id FROM finish_events WHERE id = ${id}`;
-		if (!parent) throw error(404, 'Timing record not found');
-		const appEvent = await requireStageEvent(Number(parent.stage_id), true, sql);
-		assertEventSelection(event.url, appEvent.id);
-		const result = await sql`DELETE FROM finish_events WHERE id = ${id}`;
-		return json({ count: result.count });
-	});
-}
+import { throwIfNotAdmin } from '$lib/server/auth/keycloak';
+import { readBody } from '$lib/server/http/body';
+import { requireId } from '$lib/server/http/params';
+import { renewDnfPlaceholderOfTag } from '$lib/server/rally/dnfQueries';
+import { deleteFinish, lockFinish, updateFinish } from '$lib/server/rally/timingRecords';
+import { finishUpdateSchema } from '$lib/server/schemas/rally';
+import { inTransaction } from '$lib/server/transaction';
 
 export async function PATCH(event: RequestEvent): Promise<Response> {
-	return db.begin(async (tx) => {
-		const sql = tx as unknown as typeof db;
-		await throwIfNotAdmin(event);
-		const id = Number(event.params.id);
-		if (!Number.isInteger(id) || id <= 0) throw error(400, 'Invalid id');
-		const [parent] = await sql`SELECT stage_id FROM finish_events WHERE id = ${id}`;
-		if (!parent) throw error(404, 'Timing record not found');
-		const appEvent = await requireStageEvent(Number(parent.stage_id), true, sql);
-		assertEventSelection(event.url, appEvent.id);
+	await throwIfNotAdmin(event);
+	const id = requireId(event.params.id);
+	const update = await readBody(event, finishUpdateSchema);
+	return json(
+		await inTransaction(async (tx) => {
+			await lockFinish(tx, id, event.url);
+			const finish = await updateFinish(tx, id, update);
+			// A DNF keeps the time an admin gives it.
+			if (!finish.dnf) await renewDnfPlaceholderOfTag(tx, finish.stage_id, finish.tag);
+			return finish;
+		})
+	);
+}
 
-		let body: unknown;
-		try {
-			body = await event.request.json();
-		} catch {
-			throw error(400, 'Invalid JSON');
-		}
-		const parsed = finishUpdateSchema.safeParse(body);
-		if (!parsed.success) return json({ errors: parsed.error.flatten() }, { status: 400 });
-
-		const { timestamp, penalty_ms } = parsed.data;
-
-		if (penalty_ms !== undefined) {
-			const [row] = await sql`
-			UPDATE finish_events SET penalty_ms = ${penalty_ms} WHERE id = ${id}
-			RETURNING id, stage_id, timestamp, tag, penalty_ms
-		`;
-			return json(row ?? { error: 'Not found' }, { status: row ? 200 : 404 });
-		}
-
-		const [row] = await sql`
-		UPDATE finish_events SET timestamp = ${timestamp!} WHERE id = ${id}
-		RETURNING id, stage_id, timestamp, tag, penalty_ms
-	`;
-		return json(row ?? { error: 'Not found' }, { status: row ? 200 : 404 });
+export async function DELETE(event: RequestEvent): Promise<Response> {
+	await throwIfNotAdmin(event);
+	const id = requireId(event.params.id);
+	await inTransaction(async (tx) => {
+		await lockFinish(tx, id, event.url);
+		const { stage_id, tag } = await deleteFinish(tx, id);
+		await renewDnfPlaceholderOfTag(tx, stage_id, tag);
 	});
+	return new Response(null, { status: 204 });
 }

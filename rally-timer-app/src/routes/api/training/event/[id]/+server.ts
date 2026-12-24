@@ -1,21 +1,18 @@
-import { requireEvent } from '$lib/server/eventContext';
-import { json, error, type RequestEvent } from '@sveltejs/kit';
-import { sql } from '../../../../../lib/server/db';
-import { throwIfNotAdmin } from '../../../../../lib/server/keycloak';
-import { idParam } from '../../../../../lib/server/schemas';
+import { error, json, type RequestEvent } from '@sveltejs/kit';
 
+import { throwIfNotAdmin } from '$lib/server/auth/keycloak';
+import { requireMutableEvent } from '$lib/server/events/eventContext';
+import { requireId } from '$lib/server/http/params';
+import { removeTrainingPass } from '$lib/server/training/trainingQueries';
+import { inTransaction } from '$lib/server/transaction';
+
+/** Removes the gate pass that ends a lap; the lap's time goes to the next one. */
 export async function DELETE(event: RequestEvent): Promise<Response> {
 	await throwIfNotAdmin(event);
-	const appEvent = await requireEvent(event.url, 'training');
-
-	const parsed = idParam.safeParse(event.params.id);
-	if (!parsed.success) throw error(400, 'Invalid id');
-	const id = parsed.data;
-
-	const [row] = await sql<{ id: number }[]>`
-		DELETE FROM gate_event_events WHERE gate_event_id = ${id} AND event_id = ${appEvent.id} RETURNING gate_event_id AS id
-	`;
-	if (!row) throw error(404, 'Event not found');
-
+	const passId = requireId(event.params.id);
+	await inTransaction(async (tx) => {
+		const { id } = await requireMutableEvent(event.url, 'training', tx);
+		if (!(await removeTrainingPass(tx, id, passId))) throw error(404, 'Pass not found');
+	});
 	return json({ deleted: true });
 }

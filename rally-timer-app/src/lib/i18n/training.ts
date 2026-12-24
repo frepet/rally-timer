@@ -1,0 +1,93 @@
+export const sv = {
+	trainingHeading: 'Träning',
+	trainingNoGateOption: 'Ingen grind — ej tilldelad',
+	trainingUnassignGate: 'Koppla bort',
+	trainingNoGate:
+		'Ingen grind tilldelad — sparade varv visas nedan. Välj en grind för att fortsätta.',
+	trainingNoLapsYet: 'Inga varv ännu. Passera grinden för att starta klockan.',
+	trainingSessionStarted: (when: string) => `Pågående session startad ${when}`,
+	trainingClearHeading: 'Starta ny session',
+	trainingClearDescription:
+		'Startar en ny träningssession — varv från den nuvarande sessionen försvinner från sidan. Rådata i databasen behålls.',
+	trainingClearButton: 'Ny session',
+	trainingBestLap: 'Bästa',
+	trainingMedianLap: 'Median',
+	trainingLastLap: 'Senaste',
+	trainingLapNumber: (n: number) => `Varv ${n}`,
+	trainingDeleteLapConfirm:
+		'Ta bort detta varv? Dess tid läggs till nästa varv, om det finns något.',
+	trainingDeleteLapFailed: 'Kunde inte ta bort varv:',
+	trainingClearFailed: 'Kunde inte starta ny session:',
+	trainingNewSessionConfirm: 'Starta ny session',
+	trainingSubmitButton: 'Skicka träning till mästerskap',
+	trainingSubmitModal: 'Skicka träning till mästerskap',
+	trainingSubmitDescription:
+		'Träningen sparas och låses. Den visas i valda mästerskap men påverkar inte poäng eller förarrating.',
+	trainingSubmitted: 'Träningen har skickats!',
+	trainingChartTitle: 'Varvtider över tid',
+	trainingChartSubtitle: 'Varven är placerade efter klockslaget då de avslutades.',
+	trainingChartFilter: 'Filtrera långsamma varv',
+	trainingChartThreshold: 'Över bästa',
+	trainingChartExcluded: (count: number) =>
+		count === 1 ? '1 långsamt varv dolt' : `${count} långsamma varv dolda`,
+	trainingChartPace: (laps: number) => `Tävlingsfart (${laps}-varvssnitt)`,
+	trainingTrackDevelopment: 'Banutveckling',
+	trainingTrackDevelopmentDescription: (laps: number, minutes: number) =>
+		`Snitt av de ${laps} snabbaste varven per ${minutes} minuter`,
+	trainingTrackOverall: 'Alla',
+	trainingTrackFaster: 'Snabbare',
+	trainingTrackSlower: 'Långsammare',
+	trainingChartTimeAxis: 'Klockslag',
+	trainingChartLapAxis: 'Varvtid (s)',
+	trainingChartAriaLabel: 'Punktdiagram över förarnas varvtider efter klockslag',
+	trainingChartZoomHint:
+		'Dra i diagrammet för att zooma in på ett tidsfönster. Dubbelklicka för att återställa.',
+	trainingChartZoomBack: 'Ångra zoom',
+	trainingChartZoomSelect: 'Dra för att zooma',
+	trainingChartResetZoom: 'Återställ zoom'
+};
+
+export const en: typeof sv = {
+	trainingHeading: 'Training',
+	trainingNoGateOption: 'No gate — unassigned',
+	trainingUnassignGate: 'Unassign',
+	trainingNoGate: 'No gate assigned — saved laps remain below. Choose a gate to continue.',
+	trainingNoLapsYet: 'No laps yet. Pass the gate to start the clock.',
+	trainingSessionStarted: (when: string) => `Current session started ${when}`,
+	trainingClearHeading: 'Start new session',
+	trainingClearDescription:
+		'Starts a new training session — laps from the current session disappear from the page. Raw data in the database is preserved.',
+	trainingClearButton: 'New session',
+	trainingBestLap: 'Best',
+	trainingMedianLap: 'Median',
+	trainingLastLap: 'Last',
+	trainingLapNumber: (n: number) => `Lap ${n}`,
+	trainingDeleteLapConfirm: 'Delete this lap? Its time is added to the next lap, if there is one.',
+	trainingDeleteLapFailed: 'Failed to delete lap:',
+	trainingClearFailed: 'Failed to start new session:',
+	trainingNewSessionConfirm: 'Start new session',
+	trainingSubmitButton: 'Submit training to championship',
+	trainingSubmitModal: 'Submit training to championship',
+	trainingSubmitDescription:
+		'The training is saved and locked. It appears in the selected championships but does not affect points or driver ratings.',
+	trainingSubmitted: 'Training submitted!',
+	trainingChartTitle: 'Lap times over time',
+	trainingChartSubtitle: 'Laps are positioned by the wall-clock time when they finished.',
+	trainingChartFilter: 'Filter slow laps',
+	trainingChartThreshold: 'Above best',
+	trainingChartExcluded: (count: number) => `${count} slow ${count === 1 ? 'lap' : 'laps'} hidden`,
+	trainingChartPace: (laps: number) => `Race pace (${laps}-lap average)`,
+	trainingTrackDevelopment: 'Track development',
+	trainingTrackDevelopmentDescription: (laps: number, minutes: number) =>
+		`Average of the ${laps} fastest laps per ${minutes} minutes`,
+	trainingTrackOverall: 'Overall',
+	trainingTrackFaster: 'Faster',
+	trainingTrackSlower: 'Slower',
+	trainingChartTimeAxis: 'Wall clock',
+	trainingChartLapAxis: 'Lap time (s)',
+	trainingChartAriaLabel: 'Scatter plot of driver lap times by wall-clock finish time',
+	trainingChartZoomHint: 'Drag on the chart to zoom into a time window. Double-click to reset.',
+	trainingChartZoomBack: 'Undo zoom',
+	trainingChartZoomSelect: 'Drag to zoom',
+	trainingChartResetZoom: 'Reset zoom'
+};

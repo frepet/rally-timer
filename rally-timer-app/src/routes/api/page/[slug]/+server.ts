@@ -1,31 +1,14 @@
-import { json, error } from '@sveltejs/kit';
-import type { RequestEvent } from './$types';
-import { sql } from '../../../../lib/server/db';
-import { throwIfNotAdmin } from '../../../../lib/server/keycloak';
-import { pageUpdateSchema } from '../../../../lib/server/schemas';
+import { error, json, type RequestEvent } from '@sveltejs/kit';
 
-export async function GET({ params }: RequestEvent): Promise<Response> {
-	const [row] = await sql`SELECT content FROM pages WHERE slug = ${params.slug}`;
-	if (!row) throw error(404, 'Page not found');
-	return json(row);
-}
+import { throwIfNotAdmin } from '$lib/server/auth/keycloak';
+import { readBody } from '$lib/server/http/body';
+import { updatePageContent } from '$lib/server/site/pageQueries';
+import { pageSchema } from '$lib/server/schemas/site';
 
 export async function PUT(event: RequestEvent): Promise<Response> {
 	await throwIfNotAdmin(event);
-	let body: unknown;
-	try {
-		body = await event.request.json();
-	} catch {
-		throw error(400, 'Invalid JSON');
-	}
-	const parsed = pageUpdateSchema.safeParse(body);
-	if (!parsed.success) return json({ errors: parsed.error.flatten() }, { status: 400 });
-
-	const [row] = await sql`
-		UPDATE pages SET content = ${parsed.data.content}, updated_at = ${Date.now()}
-		WHERE slug = ${event.params.slug}
-		RETURNING slug, content
-	`;
-	if (!row) throw error(404, 'Page not found');
-	return json(row);
+	const slug = event.params.slug ?? '';
+	const { content } = await readBody(event, pageSchema);
+	if (!(await updatePageContent(slug, content))) throw error(404, 'Page not found');
+	return json({ slug, content });
 }

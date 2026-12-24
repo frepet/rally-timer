@@ -1,4 +1,4 @@
-import type { Sql } from '../db';
+import type { Sql } from '$lib/server/db';
 
 export async function runMigration(sql: Sql) {
 	// Training events can now be finalized by submission. Older schemas created
