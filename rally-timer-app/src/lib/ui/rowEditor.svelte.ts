@@ -40,8 +40,8 @@ export class RowEditor {
 	}
 }
 
-/** Lets Enter save and Escape cancel in the fields of a row. */
-export function rowKeys(save: () => void, cancel: () => void): (e: KeyboardEvent) => void {
+/** Lets Enter save and Escape cancel in fields that are edited in place. */
+export function editKeys(save: () => void, cancel: () => void): (e: KeyboardEvent) => void {
 	return (e) => {
 		if (e.key === 'Enter') save();
 		if (e.key === 'Escape') cancel();

@@ -3,11 +3,10 @@
 
 	import ConfirmModal from '$lib/components/ConfirmModal.svelte';
 	import ResetButton from '$lib/components/ResetButton.svelte';
-	import SavedNumberField from '$lib/components/SavedNumberField.svelte';
 	import type { TrainingState } from '$lib/contracts/training';
-	import { SECOND_MS, secondsToMs } from '$lib/domain/common/duration';
 	import SubmitEventModal from '$lib/features/championships/SubmitEventModal.svelte';
 	import EventGateSelect from '$lib/features/gates/EventGateSelect.svelte';
+	import GateCooldownField from '$lib/features/gates/GateCooldownField.svelte';
 	import { t } from '$lib/stores/locale.svelte';
 	import { localDateTime } from '$lib/ui/localDate';
 	import { UserAction } from '$lib/ui/userAction.svelte';
@@ -56,12 +55,10 @@
 			emptyLabel={t.trainingNoGateOption}
 			onpick={(gate_id) => training.updateConfig({ gate_id })}
 		/>
-		<SavedNumberField
+		<GateCooldownField
 			id="training-cooldown"
-			label={t.gateCooldownLabel}
-			value={config.cooldown_ms / SECOND_MS}
-			step={0.1}
-			onsave={(seconds) => training.updateConfig({ cooldown_ms: secondsToMs(seconds) })}
+			cooldownMs={config.cooldown_ms}
+			onsave={(cooldown_ms) => training.updateConfig({ cooldown_ms })}
 		/>
 	</div>
 

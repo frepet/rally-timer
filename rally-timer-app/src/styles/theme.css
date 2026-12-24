@@ -62,7 +62,7 @@
 	/* Status tokens */
 	--color-ok: #22c55e;
 	--color-warn: #f59e0b;
-	--color-danger: #ef4444;
+	--color-upcoming: #eab308;
 }
 
 /* Lines and points in charts; see `features/training/chart/seriesColor.ts` */

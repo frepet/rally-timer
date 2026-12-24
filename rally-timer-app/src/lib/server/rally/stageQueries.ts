@@ -3,6 +3,7 @@ import { error } from '@sveltejs/kit';
 import type { StageSummary } from '$lib/contracts/rally';
 import { sql, type Sql } from '$lib/server/db';
 import { releaseEventGates, releaseGate } from '$lib/server/gates/gateAssignments';
+import { requireId } from '$lib/server/http/params';
 import { refuseDuplicate } from '$lib/server/pgErrors';
 
 export type SavedStage = { id: number; name: string };
@@ -24,6 +25,14 @@ export async function fetchStageName(stageId: number): Promise<string> {
 	const [stage] = await sql<SavedStage[]>`SELECT id, name FROM stages WHERE id = ${stageId}`;
 	if (!stage) throw error(404, 'Stage not found');
 	return stage.name;
+}
+
+export type StagePage = { stageId: number; stageName: string };
+
+/** What the pages of one stage start from; the id is a part of the URL. */
+export async function loadStagePage(stageIdParam: string): Promise<StagePage> {
+	const stageId = requireId(stageIdParam);
+	return { stageId, stageName: await fetchStageName(stageId) };
 }
 
 export async function createStage(tx: Sql, eventId: number, name: string): Promise<SavedStage> {

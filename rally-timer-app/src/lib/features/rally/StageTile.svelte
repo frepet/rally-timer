@@ -71,7 +71,7 @@
 		background-color: var(--color-ok);
 	}
 	.tile--upcoming::after {
-		background-color: #eab308;
+		background-color: var(--color-upcoming);
 		opacity: 0.8;
 	}
 	.tile--upcoming {

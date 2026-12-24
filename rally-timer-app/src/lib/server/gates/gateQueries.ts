@@ -48,13 +48,17 @@ export async function touchGates(gateIds: string[]): Promise<void> {
 	await sql`UPDATE gates SET last_seen = ${Date.now()} WHERE id = ANY(${gateIds})`;
 }
 
-export async function renameGate(gateId: string, name: string | null): Promise<void> {
-	await sql`UPDATE gates SET name = ${name} WHERE id = ${gateId}`;
+export async function renameGate(tx: Sql, gateId: string, name: string | null): Promise<void> {
+	await tx`UPDATE gates SET name = ${name} WHERE id = ${gateId}`;
 }
 
 /** An admin's decision on a gate that asked to join. */
-export async function setGateStatus(gateId: string, status: Gate['status']): Promise<void> {
-	await sql`UPDATE gates SET status = ${status} WHERE id = ${gateId}`;
+export async function setGateStatus(
+	tx: Sql,
+	gateId: string,
+	status: Gate['status']
+): Promise<void> {
+	await tx`UPDATE gates SET status = ${status} WHERE id = ${gateId}`;
 }
 
 export async function deleteGate(tx: Sql, gateId: string): Promise<void> {

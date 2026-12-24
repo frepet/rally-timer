@@ -238,8 +238,7 @@ export async function verifyUi({ base, request, get }) {
 			assert.equal(await gateSelect.inputValue(), gate.id);
 			assert.match(pageErrors.pop() ?? '', /^alert: Could not save:/);
 
-			// After the cooldown, which also applies to the start.
-			await pass(Date.now() + 15_000);
+			await pass();
 			await visible(row(driver.name).filter({ hasText: '1/3' }));
 			await button('Close heat').click();
 			await button('Close heat', dialog).click();

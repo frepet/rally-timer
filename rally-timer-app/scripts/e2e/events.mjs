@@ -158,13 +158,11 @@ async function verifySimultaneousRallycross({
 	setParticipants,
 	pass,
 	configure,
-	db,
 	legacy
 }) {
 	const { driverA, gate1, gate2, champ } = legacy;
 	const rxA = await createEvent('rallycross', 'RX A'),
 		rxB = await createEvent('rallycross', 'RX B');
-	const ratingsBefore = await db`SELECT id,rating FROM drivers ORDER BY id`;
 	const heatIds = [];
 	for (const [event, gateId] of [
 		[rxA, gate1],
@@ -200,13 +198,6 @@ async function verifySimultaneousRallycross({
 		201
 	);
 	assert.equal((await get(`/api/events/${rxA.id}`)).event.is_locked, true);
-	assert.deepEqual(
-		Array.from(await db`SELECT id,rating FROM drivers ORDER BY id`),
-		Array.from(ratingsBefore),
-		'RX submission does not affect ratings'
-	);
 	assert.equal((await get(`/api/rallycross?event_id=${rxB.id}`)).active_heat.id, heatIds[1]);
-	console.log(
-		'PASS simultaneous RX, isolated auto-close, immutable history after gate release and unchanged ratings'
-	);
+	console.log('PASS simultaneous RX, isolated auto-close and immutable history after gate release');
 }

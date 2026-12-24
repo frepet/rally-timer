@@ -11,6 +11,7 @@ import { fetchClosedHeatResults, fetchStartedHeatResults } from './heatResultQue
 /**
  * Rating each driver had before this event: the stored "before" once the event is
  * submitted, otherwise their current rating (ratings only change on submission).
+ * An event that was unlocked and submitted again shows its latest submission.
  */
 async function fetchRatingsBefore(
 	eventId: number,
@@ -22,6 +23,7 @@ async function fetchRatingsBefore(
 		FROM rally_driver_ratings rdr
 		JOIN submitted_rallies sr ON sr.id = rdr.rally_id
 		WHERE sr.event_id = ${eventId}
+		ORDER BY sr.submitted_at
 	`;
 	return new Map([
 		...current,

@@ -4,6 +4,7 @@
 	import type { Snippet } from 'svelte';
 
 	import { t } from '$lib/stores/locale.svelte';
+	import { editKeys } from '$lib/ui/rowEditor.svelte';
 	import { UserAction } from '$lib/ui/userAction.svelte';
 
 	let {
@@ -46,10 +47,11 @@
 		if (wanted === name || (await action.run(() => onsave(wanted), t.saveFailed))) editing = false;
 	}
 
-	function onkeydown(e: KeyboardEvent): void {
-		if (e.key === 'Enter') save();
-		if (e.key === 'Escape') editing = false;
+	function cancel(): void {
+		editing = false;
 	}
+
+	const onkeydown = editKeys(save, cancel);
 </script>
 
 {#if editing}
@@ -64,11 +66,8 @@
 			/>
 		</div>
 		<Button size="sm" onclick={save} disabled={action.running || !draft.trim()}>{t.save}</Button>
-		<Button
-			size="sm"
-			color="alternative"
-			onclick={() => (editing = false)}
-			disabled={action.running}>{t.cancel}</Button
+		<Button size="sm" color="alternative" onclick={cancel} disabled={action.running}
+			>{t.cancel}</Button
 		>
 	</div>
 {:else}

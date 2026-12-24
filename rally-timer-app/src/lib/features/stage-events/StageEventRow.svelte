@@ -10,7 +10,7 @@
 	import { NO_VALUE } from '$lib/domain/common/duration';
 	import { auth } from '$lib/stores/auth.svelte';
 	import { t } from '$lib/stores/locale.svelte';
-	import { RowEditor, rowKeys } from '$lib/ui/rowEditor.svelte';
+	import { RowEditor, editKeys } from '$lib/ui/rowEditor.svelte';
 
 	import { deleteStageEvent, moveStageEvent } from './stageEventActions';
 
@@ -41,7 +41,7 @@
 		row.remove(t.deleteEventConfirm(kindLabel, event.id), () => deleteStageEvent(event));
 	}
 
-	const onkeydown = rowKeys(save, row.cancel);
+	const onkeydown = editKeys(save, row.cancel);
 </script>
 
 <tr>

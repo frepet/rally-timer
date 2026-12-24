@@ -40,9 +40,10 @@ describe('resolveStageOutcome', () => {
 		expect(resolveStageOutcome([6000], [finish(5000)])).toBeNull();
 	});
 
-	it('adds the penalty to the finish before choosing the earliest one', () => {
-		const finishes = [finish(3000, { penalty_ms: 10_000 }), finish(5000)];
-		expect(resolveStageOutcome([1000], finishes)?.elapsed_ms).toBe(4000);
+	it('adds the penalty of the earliest finish, also when the car is read again before it is over', () => {
+		const penalised = finish(3000, { penalty_ms: 10_000 });
+		const outcome = resolveStageOutcome([1000], [finish(5000), penalised]);
+		expect(outcome).toMatchObject({ elapsed_ms: 12_000, finish: penalised });
 	});
 
 	it('ignores a finish before the restart even if its penalty reaches past it', () => {

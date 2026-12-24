@@ -1,6 +1,6 @@
 import { beforeEach, expect, it, vi } from 'vitest';
 
-import { RowEditor, rowKeys } from './rowEditor.svelte';
+import { RowEditor, editKeys } from './rowEditor.svelte';
 
 const reload = vi.fn(async () => {});
 const write = vi.fn(async () => {});
@@ -52,7 +52,7 @@ it('removes only after a yes', async () => {
 
 it('saves on Enter and cancels on Escape', () => {
 	const [save, cancel] = [vi.fn(), vi.fn()];
-	const press = (key: string): void => rowKeys(save, cancel)({ key } as KeyboardEvent);
+	const press = (key: string): void => editKeys(save, cancel)({ key } as KeyboardEvent);
 	press('a');
 	expect(save).not.toHaveBeenCalled();
 	press('Enter');

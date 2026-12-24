@@ -6,6 +6,8 @@
 import assert from 'node:assert/strict';
 import { randomUUID } from 'node:crypto';
 
+import { assertRatingsSaved } from './ratings.mjs';
+
 const S = 1000;
 
 export async function verifyRally({
@@ -107,6 +109,8 @@ export async function verifyRally({
 			['SS3', 90 * S, true, false]
 		]
 	);
+	// Fast won the stages that both completed; a DNF does not affect ratings.
+	await assertRatingsSaved(db, submission, 'Fast', 'Slow');
 	const standings = await get(`/api/championship/${championship.id}/standings`);
 	assert.deepEqual(
 		standings.map(({ driver_name, total_points }) => [driver_name, total_points]),
@@ -115,5 +119,7 @@ export async function verifyRally({
 			['Fast', 1]
 		]
 	);
-	console.log('PASS rally restart, penalty, handover, estimated time, missed stage and standings');
+	console.log(
+		'PASS rally restart, penalty, handover, estimated time, missed stage, ratings and standings'
+	);
 }

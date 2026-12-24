@@ -5,6 +5,7 @@
 	import type { RelayConfig } from '$lib/contracts/relay';
 	import { SECOND_MS, secondsToMs } from '$lib/domain/common/duration';
 	import EventGateSelect from '$lib/features/gates/EventGateSelect.svelte';
+	import GateCooldownField from '$lib/features/gates/GateCooldownField.svelte';
 	import { t } from '$lib/stores/locale.svelte';
 	import { localClock } from '$lib/ui/localDate';
 
@@ -52,13 +53,11 @@
 			disabled={started}
 			onsave={(seconds) => relay.updateConfig({ min_change_ms: secondsToMs(seconds) })}
 		/>
-		<SavedNumberField
+		<GateCooldownField
 			id="relay-cooldown"
-			label={t.gateCooldownLabel}
-			value={config.cooldown_ms / SECOND_MS}
-			step={0.1}
+			cooldownMs={config.cooldown_ms}
 			disabled={started}
-			onsave={(seconds) => relay.updateConfig({ cooldown_ms: secondsToMs(seconds) })}
+			onsave={(cooldown_ms) => relay.updateConfig({ cooldown_ms })}
 		/>
 	</div>
 	<p class="hint mt-2 text-xs">{started ? t.relayRulesLocked : t.relayMinChangeHint}</p>

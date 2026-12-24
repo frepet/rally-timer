@@ -3,7 +3,7 @@ import { error, json, type RequestEvent } from '@sveltejs/kit';
 import { throwIfNotAdmin } from '$lib/server/auth/keycloak';
 import type { Sql } from '$lib/server/db';
 import { requireMutableStageEvent } from '$lib/server/events/eventContext';
-import { assignGate, releaseFromCurrentEvent } from '$lib/server/gates/gateAssignments';
+import { assignGate, lockGate, releaseFromCurrentEvent } from '$lib/server/gates/gateAssignments';
 import { deleteGate, renameGate, setGateStatus } from '$lib/server/gates/gateQueries';
 import { readBody } from '$lib/server/http/body';
 import { gateUpdateSchema } from '$lib/server/schemas/gates';
@@ -28,9 +28,13 @@ export async function PATCH(event: RequestEvent): Promise<Response> {
 	await throwIfNotAdmin(event);
 	const id = requireGateId(event);
 	const { stage_id, name, status } = await readBody(event, gateUpdateSchema);
-	if (stage_id !== undefined) await inTransaction((tx) => moveGate(tx, id, stage_id));
-	if (name !== undefined) await renameGate(id, name);
-	if (status !== undefined) await setGateStatus(id, status);
+	await inTransaction(async (tx) => {
+		// Takes the event lock before the gate's, so it has to come first.
+		if (stage_id !== undefined) await moveGate(tx, id, stage_id);
+		if (!(await lockGate(tx, id))) throw error(404, 'Gate not found');
+		if (name !== undefined) await renameGate(tx, id, name);
+		if (status !== undefined) await setGateStatus(tx, id, status);
+	});
 	return json({ id, updated: true });
 }
 

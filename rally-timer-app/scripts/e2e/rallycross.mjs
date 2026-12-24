@@ -18,6 +18,7 @@
 import assert from 'node:assert/strict';
 import { randomUUID } from 'node:crypto';
 
+import { assertRatingsSaved } from './ratings.mjs';
 import { sleep } from './support.mjs';
 
 const LAPS = 4;
@@ -287,6 +288,7 @@ export async function verifyRallycross({ request, get, db }) {
 	assert.equal(submission.results.length, 3 + 3 + 3, 'one result per driver and heat');
 	const lapsOfA = submission.results.find((r) => r.driver_name === d.A.name).lap_times_ms;
 	assert.equal(lapsOfA.length, LAPS);
+	await assertRatingsSaved(db, submission, d.A.name, d.E.name);
 	// Per class, in the order of the event: A 5, C 1, E 0 and B 4, D 3 (has a time), F 3.
 	const standings = await get(`/api/championship/${champ.id}/standings`);
 	const championshipPoints = { A: 3, B: 3, C: 2, D: 2, E: 1, F: 1 };
@@ -294,7 +296,7 @@ export async function verifyRallycross({ request, get, db }) {
 		Object.fromEntries(standings.map((row) => [row.driver_name, row.total_points])),
 		Object.fromEntries(Object.entries(championshipPoints).map(([key, n]) => [d[key].name, n]))
 	);
-	console.log('PASS submit, lock guards, immutable results and championship standings');
+	console.log('PASS submit, lock guards, immutable results, ratings and championship standings');
 
 	// --- Reset -----------------------------------------------------------------
 	const ev2 = await request('POST', '/api/events', { type: 'rallycross', name: 'RX reset' }, 201);

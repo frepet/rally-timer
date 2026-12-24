@@ -6,10 +6,10 @@
 	import ResetButton from '$lib/components/ResetButton.svelte';
 	import SavedNumberField from '$lib/components/SavedNumberField.svelte';
 	import type { RallycrossState } from '$lib/contracts/rallycross';
-	import { SECOND_MS, secondsToMs } from '$lib/domain/common/duration';
 	import SubmitEventModal from '$lib/features/championships/SubmitEventModal.svelte';
 	import ActiveDriversModal from '$lib/features/drivers/ActiveDriversModal.svelte';
 	import EventGateSelect from '$lib/features/gates/EventGateSelect.svelte';
+	import GateCooldownField from '$lib/features/gates/GateCooldownField.svelte';
 	import { t } from '$lib/stores/locale.svelte';
 	import { OpenModal } from '$lib/ui/openModal.svelte';
 	import { UserAction } from '$lib/ui/userAction.svelte';
@@ -59,12 +59,10 @@
 			emptyLabel={t.chooseGate}
 			onpick={(gate_id) => rallycross.updateConfig({ gate_id })}
 		/>
-		<SavedNumberField
+		<GateCooldownField
 			id="rallycross-cooldown"
-			label={t.gateCooldownLabel}
-			value={config.cooldown_ms / SECOND_MS}
-			step={0.1}
-			onsave={(seconds) => rallycross.updateConfig({ cooldown_ms: secondsToMs(seconds) })}
+			cooldownMs={config.cooldown_ms}
+			onsave={(cooldown_ms) => rallycross.updateConfig({ cooldown_ms })}
 		/>
 		<SavedNumberField
 			id="rallycross-max-per-heat"

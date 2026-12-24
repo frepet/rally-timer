@@ -23,7 +23,7 @@
 			box-shadow 120ms ease;
 	}
 	.light--amber {
-		background-color: #f59e0b;
+		background-color: var(--color-warn);
 		box-shadow: 0 0 18px rgb(245 158 11 / 0.9);
 	}
 	.light--green {

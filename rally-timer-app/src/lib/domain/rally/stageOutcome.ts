@@ -17,13 +17,11 @@ export type StageOutcome<Finish extends StageFinish = StageFinish> = {
 	finish: Finish;
 };
 
-/** When a finish counts: penalties push it back. */
-const effectiveTimestamp = (finish: StageFinish): number => finish.timestamp + finish.penalty_ms;
-
 /**
  * One driver's result on one stage: the latest start (a restart replaces earlier
- * ones) to the earliest finish at or after it. It is a DNF only when every valid
- * finish is a DNF placeholder. Null while the driver has no valid finish.
+ * ones) to the earliest finish at or after it, plus the penalty on that finish. A
+ * car is often read again after the line, so a penalty must not make a later read
+ * count instead. It is a DNF only when every valid finish is a DNF placeholder. Null while the driver has no valid finish.
  */
 export function resolveStageOutcome<Finish extends StageFinish>(
 	starts: number[],
@@ -38,10 +36,10 @@ export function resolveStageOutcome<Finish extends StageFinish>(
 	const real = valid.filter((finish) => !finish.dnf);
 	const dnf = real.length === 0;
 	const winning = (dnf ? valid : real).reduce((best, finish) =>
-		effectiveTimestamp(finish) < effectiveTimestamp(best) ? finish : best
+		finish.timestamp < best.timestamp ? finish : best
 	);
 	return {
-		elapsed_ms: effectiveTimestamp(winning) - latestStart,
+		elapsed_ms: winning.timestamp + winning.penalty_ms - latestStart,
 		dnf,
 		synthetic: !dnf && winning.synthetic,
 		start_ms: latestStart,
