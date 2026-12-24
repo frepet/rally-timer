@@ -15,7 +15,8 @@
 		"lint": "prettier --check . && eslint .",
 		"test": "vitest run",
 		"test:watch": "vitest",
-		"test:events": "vite build && node scripts/e2e/run.mjs"
+		"test:events": "node scripts/e2e/run.mjs",
+		"test:e2e": "vite build && npm run test:events"
 	},
 	"devDependencies": {
 		"@eslint/compat": "^2.1.0",

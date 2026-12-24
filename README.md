@@ -19,7 +19,7 @@ Python app running on a Raspberry Pi at each timing gate. Reads RFID EPC tags fr
 
 The web app runs on a personal Kubernetes cluster (`fph-cluster`) at **https://rally-dev.peteri.se**.
 
-Images are built automatically via GitHub Actions on push to `dev` and deployed by ArgoCD Image Updater — no manual steps needed.
+Images are built automatically via GitHub Actions on push to `main` and deployed by ArgoCD Image Updater — no manual steps needed.
 
 ## Architecture
 
@@ -40,10 +40,9 @@ Images are built automatically via GitHub Actions on push to `dev` and deployed 
 ## Quick start
 
 ```bash
-# Web app (requires DATABASE_URL)
-cd rally-timer-app
-npm install
-npm run dev
+# Web app with an empty database, without login (needs Docker)
+npm install --prefix rally-timer-app
+./dev-env.sh
 
 # Gate client
 cd uhf-gate
@@ -51,3 +50,6 @@ pip install -r requirements.txt
 cp .env.example .env
 python uhf_gate.py
 ```
+
+Before changing the code, read [AGENTS.md](AGENTS.md) and
+[rally-timer-app/AGENTS.md](rally-timer-app/AGENTS.md).

@@ -20,8 +20,6 @@ export const sv = {
 
 	// Dark mode
 	toggleDarkMode: 'Växla mörkt läge'
-
-	// PageContent
 };
 
 export const en: typeof sv = {
@@ -46,6 +44,4 @@ export const en: typeof sv = {
 
 	// Dark mode
 	toggleDarkMode: 'Toggle dark mode'
-
-	// PageContent
 };

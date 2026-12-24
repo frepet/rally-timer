@@ -1,5 +1,5 @@
 export const sv = {
-	// Common actions
+	// Actions
 	save: 'Spara',
 	saving: 'Sparar…',
 	cancel: 'Avbryt',
@@ -19,7 +19,7 @@ export const sv = {
 	clearing: 'Rensar…',
 	applying: 'Tillämpar…',
 
-	// Common labels
+	// Labels
 	name: 'Namn',
 	priority: 'Prioritet',
 	active: 'Aktiv',
@@ -27,23 +27,17 @@ export const sv = {
 	tag: 'Tagg',
 	cannotBeUndone: 'Detta går inte att ångra.',
 
-	// Rally results
-	totalLabel: 'Total',
-
-	// Stage picker
-	ratingLabel: 'Rating',
-	ratingDeltaLabel: 'Δ Rating',
-
-	// Championships page
-	driverHeader: 'Förare',
-
-	// Classes page
-
-	// Rally admin,
+	// Failures
 	actionFailed: 'Åtgärden misslyckades:',
 	saveFailed: 'Kunde inte spara:',
 	clearFailed: 'Kunde inte rensa:',
 	submitFailed: 'Inskickning misslyckades:',
+
+	// Result columns
+	totalLabel: 'Total',
+	ratingLabel: 'Rating',
+	ratingDeltaLabel: 'Δ Rating',
+	driverHeader: 'Förare',
 	dnf: 'DNF',
 	deltaLeaderLabel: 'Δ P1',
 	lapsColumn: 'Varv',
@@ -53,7 +47,7 @@ export const sv = {
 };
 
 export const en: typeof sv = {
-	// Common actions
+	// Actions
 	save: 'Save',
 	saving: 'Saving…',
 	cancel: 'Cancel',
@@ -73,7 +67,7 @@ export const en: typeof sv = {
 	clearing: 'Clearing…',
 	applying: 'Applying…',
 
-	// Common labels
+	// Labels
 	name: 'Name',
 	priority: 'Priority',
 	active: 'Active',
@@ -81,23 +75,17 @@ export const en: typeof sv = {
 	tag: 'Tag',
 	cannotBeUndone: 'This cannot be undone.',
 
-	// Rally results
-	totalLabel: 'Total',
-
-	// Stage picker
-	ratingLabel: 'Rating',
-	ratingDeltaLabel: 'Δ Rating',
-
-	// Championships page
-	driverHeader: 'Driver',
-
-	// Classes page
-
-	// Rally admin,
+	// Failures
 	actionFailed: 'The action failed:',
 	saveFailed: 'Could not save:',
 	clearFailed: 'Could not clear:',
 	submitFailed: 'Submit failed:',
+
+	// Result columns
+	totalLabel: 'Total',
+	ratingLabel: 'Rating',
+	ratingDeltaLabel: 'Δ Rating',
+	driverHeader: 'Driver',
 	dnf: 'DNF',
 	deltaLeaderLabel: 'Δ P1',
 	lapsColumn: 'Laps',
