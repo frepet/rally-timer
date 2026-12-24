@@ -13,13 +13,11 @@
 	let {
 		relay,
 		team,
-		otherTeams,
-		deletable
+		otherTeams
 	}: {
 		relay: RelayAdmin;
 		team: RelayTeam;
 		otherTeams: RelayTeam[];
-		deletable: boolean;
 	} = $props();
 
 	// Only a new saved value replaces what is being typed, not every refresh of the page.
@@ -72,7 +70,7 @@
 			label={t.relayDeleteTeam}
 			size="sm"
 			onclick={deleteTeam}
-			disabled={change.running || !deletable}
+			disabled={change.running || !relay.canDeleteTeam(team)}
 		/>
 	</div>
 	<ul class="space-y-1">

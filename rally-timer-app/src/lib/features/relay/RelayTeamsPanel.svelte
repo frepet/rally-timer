@@ -58,12 +58,7 @@
 
 	<div class="grid gap-4 md:grid-cols-2">
 		{#each teams as team (team.id)}
-			<RelayTeamCard
-				{relay}
-				{team}
-				otherTeams={teams.filter((other) => other.id !== team.id)}
-				deletable={!started || team.members.length === 0}
-			/>
+			<RelayTeamCard {relay} {team} otherTeams={teams.filter((other) => other.id !== team.id)} />
 		{:else}
 			<p class="hint">{t.relayNoTeams}</p>
 		{/each}

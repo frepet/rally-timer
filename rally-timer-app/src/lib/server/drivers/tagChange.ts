@@ -1,6 +1,6 @@
 import type { Sql } from '$lib/server/db';
 import { lockEvent } from '$lib/server/events/eventContext';
-import { renewDnfPlaceholder } from '$lib/server/rally/dnfQueries';
+import { removeStrayDnfs, renewDnfPlaceholder } from '$lib/server/rally/dnfQueries';
 
 type ClosedStage = { id: number; event_id: number };
 
@@ -45,8 +45,7 @@ export async function changeTag<T>(
 ): Promise<T> {
 	const stages = await lockClosedStages(tx, driverId);
 	const saved = await saveTag();
-	// A DNF belongs to the driver, not to a tag that was read. One left on the new tag is nobody's.
-	await tx`DELETE FROM finish_events WHERE dnf AND tag = ${to}`;
+	await removeStrayDnfs(tx, to);
 	await tx`UPDATE finish_events SET tag = ${to} WHERE dnf AND tag = ${from}`;
 	if (keepTimes) await movePasses(tx, from, to);
 	for (const stage of stages) await renewDnfPlaceholder(tx, stage.id, driverId);

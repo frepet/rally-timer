@@ -2,7 +2,11 @@ import { eventApi, type ApiClient } from '$lib/api/apiClient';
 import { latestAnswer } from '$lib/api/latestAnswer';
 import type { EventGateChoice, Gate } from '$lib/contracts/gates';
 import type { RelayConfig, RelayState, RelayTeam } from '$lib/contracts/relay';
-import { relayStartBlocker, type RelayStartBlocker } from '$lib/domain/relay/adminRules';
+import {
+	relayStartBlocker,
+	type RelayStartBlocker,
+	relayTeamDeleteError
+} from '$lib/domain/relay/adminRules';
 import { unassignedDrivers } from '$lib/domain/relay/unassignedDrivers';
 import { EventDrivers } from '$lib/features/drivers/eventDrivers.svelte';
 import { fetchGates } from '$lib/features/gates/gateActions';
@@ -70,6 +74,10 @@ export class RelayAdmin {
 
 	updateTeam(teamId: number, change: Partial<Pick<RelayTeam, 'name' | 'color'>>): Promise<void> {
 		return this.#change(this.#api.patch(`/api/relay/teams/${teamId}`, change));
+	}
+
+	canDeleteTeam(team: RelayTeam): boolean {
+		return this.state !== null && relayTeamDeleteError(this.state, team.members.length) === null;
 	}
 
 	deleteTeam(teamId: number): Promise<void> {

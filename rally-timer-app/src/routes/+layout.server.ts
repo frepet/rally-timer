@@ -1,6 +1,6 @@
 import { SITE_DATA } from '$lib/features/site/siteData';
-import { fetchSiteTitle } from '$lib/server/pages/pageQueries';
-import { fetchTheme } from '$lib/server/settings/settingsQueries';
+import { fetchSiteTitle } from '$lib/server/site/pageQueries';
+import { fetchTheme } from '$lib/server/site/settingsQueries';
 import type { SiteTheme } from '$lib/themes/siteTheme';
 
 import type { LayoutServerLoad } from './$types';

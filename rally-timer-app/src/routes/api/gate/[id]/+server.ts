@@ -8,16 +8,12 @@ import { disconnectGate } from '$lib/server/gates/gateDisconnect';
 import { releaseForMove } from '$lib/server/gates/gateMove';
 import { deleteGate, renameGate, setGateStatus } from '$lib/server/gates/gateQueries';
 import { readBody } from '$lib/server/http/body';
+import { requireUuid } from '$lib/server/http/params';
 import { gateUpdateSchema } from '$lib/server/schemas/gates';
 import { inTransaction } from '$lib/server/transaction';
 
 /** Older gates register here instead of on the collection. */
 export { POST } from '../+server';
-
-function requireGateId({ params }: RequestEvent): string {
-	if (!params.id) throw error(400, 'Missing gate id');
-	return params.id;
-}
 
 /** Connects the gate to a stage; null disconnects it from whatever it serves. */
 async function assignStage(
@@ -34,7 +30,7 @@ async function assignStage(
 
 export async function PATCH(event: RequestEvent): Promise<Response> {
 	await throwIfNotAdmin(event);
-	const id = requireGateId(event);
+	const id = requireUuid(event.params.id);
 	const { stage_id, move_gate = false, name, status } = await readBody(event, gateUpdateSchema);
 	await inTransaction(async (tx) => {
 		// Takes the event lock before the gate's, so it has to come first.
@@ -48,7 +44,7 @@ export async function PATCH(event: RequestEvent): Promise<Response> {
 
 export async function DELETE(event: RequestEvent): Promise<Response> {
 	await throwIfNotAdmin(event);
-	const id = requireGateId(event);
+	const id = requireUuid(event.params.id);
 	await inTransaction((tx) => deleteGate(tx, id));
 	return json({ deleted: true });
 }

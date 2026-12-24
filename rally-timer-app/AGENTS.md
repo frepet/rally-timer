@@ -36,7 +36,7 @@ and `stages`; texts used by several features are in `common`.
 | the look or dates of the Christmas theme     | `src/lib/themes/christmas/`                                  |
 
 Features: `championships`, `classes`, `drivers`, `events`, `gates`, `rally`, `rallycross`,
-`relay`, `training`, plus `ratings`, `site` (header, menu, text pages), `stage-start` (the start
+`relay`, `training`, plus `ratings`, `site` (header, menu, text pages, settings), `stage-start` (the start
 screen) and `stage-events` (the log of one stage).
 
 Shared by all features:
@@ -54,6 +54,7 @@ Shared by all features:
 | `src/lib/server/http/`       | Request bodies, path parameters and event streams                         |
 | `src/lib/server/events/`     | Which event a request is about, and whether it may change                 |
 | `src/lib/server/realtime/`   | PostgreSQL `LISTEN`/`NOTIFY` channels                                     |
+| `src/lib/server/metrics/`    | What `/metrics` reports to Prometheus                                     |
 | `src/lib/server/submission/` | Turning a finished event into saved results                               |
 
 Two paths worth knowing:

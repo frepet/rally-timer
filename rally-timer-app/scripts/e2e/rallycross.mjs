@@ -71,7 +71,16 @@ export async function verifyRallycross({ request, get, db }) {
 	const ev = await request('POST', '/api/events', { type: 'rallycross', name: 'RX verify' }, 201);
 	const q = `?event_id=${ev.id}`;
 	const config = () => get(`/api/rallycross${q}`);
-	const heatDetail = (id) => get(`/api/rallycross/heat/${id}${q}`);
+	const heatDetail = async (id) => (await config()).heats.find((heat) => heat.id === id);
+	/** What is stored about each driver of a heat, by name. */
+	const heatEntries = async (id) => {
+		const entries = await db`
+			SELECT d.name, e.dnf, e.manual_position
+			FROM rallycross_heat_entries e JOIN drivers d ON d.id = e.driver_id
+			WHERE e.heat_id = ${id}
+		`;
+		return Object.fromEntries(entries.map((entry) => [entry.name, entry]));
+	};
 	const createHeat = (keys, expected = 201) =>
 		request('POST', `/api/rallycross/heat${q}`, { driver_ids: keys.map((k) => d[k].id) }, expected);
 	const startHeat = async (id) =>
@@ -202,9 +211,7 @@ export async function verifyRallycross({ request, get, db }) {
 	const closed2 = await request('POST', `/api/rallycross/heat/${h2.id}/close${q}`);
 	assert(closed2.closed_at >= heat2.end, 'admin close covers every pass');
 	await request('POST', `/api/rallycross/heat/${h2.id}/close${q}`, undefined, 409);
-	const entries2 = Object.fromEntries(
-		(await heatDetail(h2.id)).entries.map((e) => [e.driver_name, e])
-	);
+	const entries2 = await heatEntries(h2.id);
 	assert.deepEqual(
 		['A', 'D', 'E'].map((k) => entries2[d[k].name].dnf),
 		[false, false, true],
@@ -231,9 +238,7 @@ export async function verifyRallycross({ request, get, db }) {
 	await request('POST', `/api/rallycross/heat/${h3.id}/close-manual${q}`, {
 		finish_order: [d.F.id, d.B.id]
 	});
-	const entries3 = Object.fromEntries(
-		(await heatDetail(h3.id)).entries.map((e) => [e.driver_name, e])
-	);
+	const entries3 = await heatEntries(h3.id);
 	assert.equal((await heatDetail(h3.id)).started_at, null);
 	assert.deepEqual(
 		['F', 'B', 'C'].map((k) => [entries3[d[k].name].manual_position, entries3[d[k].name].dnf]),

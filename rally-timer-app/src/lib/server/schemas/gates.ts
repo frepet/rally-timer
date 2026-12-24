@@ -1,6 +1,6 @@
 import { z } from 'zod';
 
-import { idParam, moveGate, nameText, tagText, uuidParam } from './common';
+import { databaseInteger, idParam, moveGate, nameText, tagText, uuidParam } from './common';
 
 // Bounded so that a client cannot flood the database and every live result
 // page with one request. Readers send at most 50 at a time.
@@ -20,7 +20,7 @@ export const gatePassSchema = z.object({
 	gate_id: uuidParam,
 	timestamp_ms: z.number().int().nonnegative(),
 	tag: tagText,
-	rssi: z.number().int().optional()
+	rssi: databaseInteger.optional()
 });
 export type GatePass = z.infer<typeof gatePassSchema>;
 

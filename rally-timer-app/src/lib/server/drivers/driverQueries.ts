@@ -1,11 +1,16 @@
 import type { Driver, SavedDriver } from '$lib/contracts/drivers';
 import { sql, type Sql } from '$lib/server/db';
-import { refuseDuplicate } from '$lib/server/pgErrors';
+import { refuseDuplicate, refuseMissing } from '$lib/server/pgErrors';
+import { removeStrayDnfs } from '$lib/server/rally/dnfQueries';
 import type { DriverUpdate } from '$lib/server/schemas/drivers';
 
 import { changeTag } from './tagChange';
 
-const TAG_TAKEN = 'Another driver already has that tag';
+function refuseBadDriver<T>(write: () => Promise<T>): Promise<T> {
+	return refuseMissing('Class not found', () =>
+		refuseDuplicate('Another driver already has that tag', write)
+	);
+}
 
 export async function listDrivers(): Promise<Driver[]> {
 	return sql<Driver[]>`
@@ -17,15 +22,16 @@ export async function listDrivers(): Promise<Driver[]> {
 }
 
 export async function createDriver(
+	tx: Sql,
 	driver: Pick<SavedDriver, 'name' | 'class_id' | 'tag'>
 ): Promise<SavedDriver> {
-	const [row] = await refuseDuplicate(
-		TAG_TAKEN,
-		() => sql<SavedDriver[]>`
-			INSERT INTO drivers ${sql(driver, 'name', 'class_id', 'tag')}
+	const [row] = await refuseBadDriver(
+		() => tx<SavedDriver[]>`
+			INSERT INTO drivers ${tx(driver, 'name', 'class_id', 'tag')}
 			RETURNING id, name, class_id, tag
 		`
 	);
+	await removeStrayDnfs(tx, row.tag);
 	return row;
 }
 
@@ -40,8 +46,7 @@ export async function updateDriver(
 	const { tag: to = current.tag } = update;
 
 	const save = async (): Promise<SavedDriver | null> => {
-		const [row] = await refuseDuplicate(
-			TAG_TAKEN,
+		const [row] = await refuseBadDriver(
 			() => tx<SavedDriver[]>`
 				UPDATE drivers SET
 					name     = COALESCE(${update.name ?? null}, name),

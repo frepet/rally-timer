@@ -5,7 +5,8 @@
 	import { api } from '$lib/api/apiClient';
 	import { latestAnswer } from '$lib/api/latestAnswer';
 	import { startLiveRefresh } from '$lib/api/liveRefresh';
-	import type { EventListResponse, SettingsResponse } from '$lib/contracts/events';
+	import type { EventListResponse } from '$lib/contracts/events';
+	import type { SettingsResponse } from '$lib/contracts/site';
 	import { selectHomepageEvent, sortEvents } from '$lib/domain/events/eventList';
 	import type { AppEvent } from '$lib/domain/events/events';
 	import { auth } from '$lib/stores/auth.svelte';

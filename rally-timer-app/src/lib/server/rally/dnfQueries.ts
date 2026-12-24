@@ -67,7 +67,15 @@ export async function renewDnfPlaceholder(
 		await addDnfPlaceholders(tx, stageId, new Set([driverId]));
 }
 
-/** The same for a finish, which knows its tag; does nothing when no driver has it. */
+/**
+ * For a driver who just got the tag: a DNF belongs to the driver, not to a tag
+ * that was read, so one that is left on the tag is nobody's.
+ */
+export async function removeStrayDnfs(tx: Sql, tag: string): Promise<void> {
+	await tx`DELETE FROM finish_events WHERE dnf AND tag = ${tag}`;
+}
+
+/** Like `renewDnfPlaceholder`, for a finish, which knows its tag; does nothing when no driver has it. */
 export async function renewDnfPlaceholderOfTag(
 	tx: Sql,
 	stageId: number,

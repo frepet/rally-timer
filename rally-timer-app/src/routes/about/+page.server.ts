@@ -1,4 +1,4 @@
-import { loadPage, type RenderedPage } from '$lib/server/pages/pageQueries';
+import { loadPage, type RenderedPage } from '$lib/server/site/pageQueries';
 
 export function load(): Promise<RenderedPage> {
 	return loadPage('about');

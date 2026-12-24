@@ -4,7 +4,7 @@ import type { ChampionshipResultRow } from '$lib/domain/championships/championsh
 import { toNumber } from '$lib/server/bigint';
 import { sql } from '$lib/server/db';
 import { refuseDuplicate } from '$lib/server/pgErrors';
-import { SETTINGS_ID } from '$lib/server/settings/settingsQueries';
+import { SETTINGS_ID } from '$lib/server/site/settingsQueries';
 
 const NAME_TAKEN = 'A championship with that name already exists';
 

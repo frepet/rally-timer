@@ -27,10 +27,12 @@ export async function getEvent(id: number): Promise<AppEvent> {
 }
 
 /**
- * The event, with its row locked until the transaction ends. Everything that
- * changes an event starts here, so that writes and submissions run one at a time.
- * The one exception is a heat that closes by itself (`rallycross/heatAutoClose.ts`):
- * it only ever goes from running to closed.
+ * The event, with its row locked until the transaction ends. Whatever changes the
+ * timing or settings of one event starts here, so that such changes and
+ * submissions run one at a time. Not covered are:
+ * - deleting a driver or class, which removes them from every event at once
+ * - renaming a submission, which gives its event the same name
+ * - a heat that closes by itself: it only ever goes from running to closed
  */
 export async function lockEvent(id: number, tx: Sql): Promise<AppEvent> {
 	requireEventId(id);

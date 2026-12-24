@@ -1,5 +1,7 @@
 import { z } from 'zod';
 
+import { DAY_MS } from '$lib/domain/common/duration';
+
 import { databaseId, idParam, tagText, titleText } from './common';
 
 const MAX_START_DELAY_S = 600;
@@ -26,7 +28,7 @@ export const startUpdateSchema = z.object({ timestamp: timestampMs });
 export const finishUpdateSchema = z
 	.object({
 		timestamp: timestampMs.optional(),
-		penalty_ms: z.number().nonnegative().transform(Math.round).optional()
+		penalty_ms: z.number().nonnegative().max(DAY_MS).transform(Math.round).optional()
 	})
 	.refine((v) => v.timestamp !== undefined || v.penalty_ms !== undefined, {
 		message: 'timestamp or penalty_ms required'

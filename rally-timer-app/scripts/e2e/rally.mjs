@@ -16,6 +16,7 @@ export async function verifyRally(context) {
 	await verifyCorrections(context, field);
 	await verifyStartSequence(context, field);
 	await verifyNewTag(context, field);
+	await verifyEnteredAgain(context, field);
 }
 
 /** A gate and two drivers of the same class. */
@@ -290,4 +291,33 @@ async function verifyNewTag(
 	await setTag(fast.tag, true);
 	assert.deepEqual(await secondsWith(fast.tag), [80], 'a DNF always follows the driver');
 	console.log('PASS rally new tag: times kept, left behind, and a tag in use refused');
+}
+
+/** A driver who is deleted and entered again doesn't get the DNF of their first entry. */
+async function verifyEnteredAgain(
+	{ request, get, createEvent, setParticipants, createStage, closeStage, db },
+	{ run, slow }
+) {
+	const [{ class_id }] = await db`SELECT class_id FROM drivers WHERE id = ${slow.id}`;
+	const entry = { name: 'Twice', class_id, tag: `TWICE-${run}` };
+	const first = await request('POST', '/api/driver', entry, 201);
+	const event = await createEvent('rally', `Entered again ${run}`);
+	await setParticipants(event.id, [first.id, slow.id]);
+	const missed = await createStage(event.id, 'SS1');
+	const driven = await createStage(event.id, 'SS2');
+	const start = (stage, { id: driver_id }) =>
+		request('POST', '/api/start', { stage_id: stage.id, driver_id }, 201);
+	for (const stage of [missed, driven]) await start(stage, slow);
+	await start(missed, first);
+	await closeStage(missed.id);
+
+	await request('DELETE', `/api/driver/${first.id}`, undefined, 204);
+	const second = await request('POST', '/api/driver', entry, 201);
+	await setParticipants(event.id, [second.id, slow.id]);
+	await start(driven, second);
+	const added = await request('POST', `/api/add-missing-dnfs?event_id=${event.id}`);
+	assert.deepEqual(added, { startsAdded: 1, dnfsAdded: 1 });
+	const log = await get(`/api/stage/${missed.id}/events`);
+	assert.equal(log.filter((e) => e.kind === 'finish' && e.tag === entry.tag).length, 1);
+	console.log('PASS rally driver entered again: no DNF left from before');
 }

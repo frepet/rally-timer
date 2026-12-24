@@ -8,13 +8,6 @@ import { compareTrainingResults, type TrainingDriverResult } from '$lib/domain/t
 import { toNumber } from '$lib/server/bigint';
 import { sql, type Sql } from '$lib/server/db';
 
-export async function listSubmittedRallies(): Promise<ChampionshipEvent[]> {
-	const rows = await sql<ChampionshipEvent[]>`
-		SELECT id, name, submitted_at, event_type FROM submitted_rallies ORDER BY submitted_at DESC
-	`;
-	return rows.map((row) => ({ ...row, submitted_at: Number(row.submitted_at) }));
-}
-
 async function fetchResults(rallyId: string): Promise<SubmittedResult[]> {
 	const rows = await sql<SubmittedResult[]>`
 		SELECT driver_uuid, driver_name, class_id, class_name, stage_name, stage_order,

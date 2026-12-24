@@ -41,6 +41,10 @@ async function verifyBadInput({ base, request, get, createEvent, createStage }) 
 	assert.doesNotMatch(text, /invalid input syntax|postgres|syntax error/i);
 	await request('GET', '/api/events/9999999999', undefined, 400);
 	await request('POST', '/api/events', { type: 'rally', name: ' ' }, 400);
+	await request('POST', '/api/class', { name: 'Too eager', start_priority: 9999999999 }, 400);
+	const nowhere = { name: 'Lost', tag: randomUUID(), class_id: 2147483647 };
+	const refusal = await request('POST', '/api/driver', nowhere, 400);
+	assert.equal(refusal.message, 'Class not found');
 
 	const [cls] = await get('/api/class');
 	const driver = { name: 'Same tag', class_id: cls.id, tag: `TAKEN-${randomUUID()}` };

@@ -1,6 +1,8 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
 
+	import { isDarkMode } from '$lib/ui/darkMode.svelte';
+
 	import { prefersReducedMotion } from './reducedMotion';
 
 	// Gentle snowfall behind the page content (panels are opaque, so it only
@@ -44,7 +46,7 @@
 		function draw(now: number) {
 			const dt = Math.min(0.05, (now - last) / 1000);
 			last = now;
-			const dark = document.documentElement.classList.contains('dark');
+			const dark = isDarkMode();
 			ctx!.clearRect(0, 0, width, height);
 			ctx!.fillStyle = dark ? 'rgba(255,255,255,0.85)' : 'rgba(255,255,255,0.95)';
 			ctx!.strokeStyle = dark ? 'transparent' : 'rgba(110,140,170,0.35)';

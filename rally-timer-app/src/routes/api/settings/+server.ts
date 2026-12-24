@@ -4,7 +4,7 @@ import { throwIfNotAdmin } from '$lib/server/auth/keycloak';
 import { getEvent } from '$lib/server/events/eventContext';
 import { readBody } from '$lib/server/http/body';
 import { settingsSchema } from '$lib/server/schemas/site';
-import { fetchPinnedEventId, setPinnedEventId } from '$lib/server/settings/settingsQueries';
+import { fetchPinnedEventId, setPinnedEventId } from '$lib/server/site/settingsQueries';
 
 export async function GET(): Promise<Response> {
 	return json({ pinned_event_id: await fetchPinnedEventId() });

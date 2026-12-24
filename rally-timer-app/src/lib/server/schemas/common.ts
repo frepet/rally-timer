@@ -5,11 +5,11 @@ import { MINUTE_MS } from '$lib/domain/common/duration';
 const MAX_TAG_LENGTH = 50;
 const MAX_COOLDOWN_MS = 10 * MINUTE_MS;
 
-/** The largest number a PostgreSQL `INTEGER` holds, as id columns are. */
-const MAX_ID = 2 ** 31 - 1;
+/** A whole number that fits a PostgreSQL `INTEGER`. */
+export const databaseInteger = z.int32();
 
 /** A database id in a JSON body. */
-export const databaseId = z.number().int().positive().max(MAX_ID);
+export const databaseId = databaseInteger.positive();
 
 /** A database id, as a JSON number or as text from a URL. */
 export const idParam = z

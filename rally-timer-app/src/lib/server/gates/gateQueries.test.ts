@@ -5,6 +5,8 @@ import { sql } from '$lib/server/db';
 
 import { DELETE } from '../../../routes/api/gate/[id]/+server';
 
+const GATE_ID = 'a1b2c3d4-e5f6-7890-abcd-ef1234567890';
+
 vi.mock('$lib/server/db', () => ({ sql: Object.assign(vi.fn(), { begin: vi.fn() }) }));
 vi.mock('$lib/server/auth/keycloak', () => ({ throwIfNotAdmin: vi.fn() }));
 it.each(['active', 'history'])('preserves gate when %s data exists', async (kind) => {
@@ -19,8 +21,8 @@ it.each(['active', 'history'])('preserves gate when %s data exists', async (kind
 		(fn as (tx: unknown) => Promise<unknown>)(tx)
 	);
 
-	await expect(DELETE({ params: { id: 'gate' } } as unknown as RequestEvent)).rejects.toMatchObject(
-		{ status: 409 }
-	);
+	await expect(
+		DELETE({ params: { id: GATE_ID } } as unknown as RequestEvent)
+	).rejects.toMatchObject({ status: 409 });
 	expect(tx.mock.calls.some((c) => c[0].join('?').includes('DELETE FROM gates'))).toBe(false);
 });
