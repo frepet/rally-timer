@@ -8,7 +8,7 @@ import {
 } from '$lib/server/championships/submittedRallyQueries';
 import { readBody } from '$lib/server/http/body';
 import { requireUuid } from '$lib/server/http/params';
-import { submittedRallyUpdateSchema } from '$lib/server/schemas/events';
+import { submittedRallyUpdateSchema } from '$lib/server/schemas/championships';
 import { inTransaction } from '$lib/server/transaction';
 
 const NOT_FOUND = 'Submitted rally not found';

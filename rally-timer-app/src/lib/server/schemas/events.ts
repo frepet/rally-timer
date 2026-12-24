@@ -13,5 +13,3 @@ export const eventUpdateSchema = z.object({
 export type EventUpdate = z.infer<typeof eventUpdateSchema>;
 
 export const participantsSchema = z.object({ driver_ids: z.array(databaseId) });
-
-export const submittedRallyUpdateSchema = z.object({ name: titleText });

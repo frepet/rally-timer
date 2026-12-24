@@ -5,6 +5,7 @@ import { type GateAssignment, gateAssignmentError } from '$lib/domain/gates/gate
 import { toNumber } from '$lib/server/bigint';
 import type { Sql } from '$lib/server/db';
 import { lockMutableEvent } from '$lib/server/events/eventContext';
+import { SETTINGS_TABLES } from '$lib/server/events/settingsTables';
 
 // A gate serves one event (and in a rally one stage) at a time. Assignments are
 // kept as history, so a pass uploaded late still finds the event it belonged to.
@@ -87,9 +88,10 @@ export async function releaseGate(tx: Sql, gateId: string, eventId: number): Pro
 		WHERE gate_id = ${gateId} AND event_id = ${eventId} AND released_at IS NULL
 	`;
 	await tx`UPDATE gates SET stage_id = NULL WHERE id = ${gateId}`;
-	await tx`UPDATE rallycross SET gate_id = NULL WHERE gate_id = ${gateId} AND event_id = ${eventId}`;
-	await tx`UPDATE training SET gate_id = NULL WHERE gate_id = ${gateId} AND event_id = ${eventId}`;
-	await tx`UPDATE relay SET gate_id = NULL WHERE gate_id = ${gateId} AND event_id = ${eventId}`;
+	for (const table of SETTINGS_TABLES)
+		await tx`
+			UPDATE ${tx(table)} SET gate_id = NULL WHERE gate_id = ${gateId} AND event_id = ${eventId}
+		`;
 }
 
 async function fetchEventGateIds(tx: Sql, eventId: number): Promise<string[]> {

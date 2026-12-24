@@ -64,6 +64,8 @@ const fx = vi.hoisted(() => {
 
 	const sql = vi.fn(
 		async (strings: TemplateStringsArray, ...values: unknown[]): Promise<unknown[]> => {
+			// Column names, as in sql(COLUMNS), and not a query.
+			if (!('raw' in strings)) return [];
 			const q = strings.join('?').replace(/\s+/g, ' ').trim();
 
 			if (/^INSERT INTO gate_events\b/i.test(q)) {

@@ -25,9 +25,9 @@
 	}
 
 	async function deleteEvent(): Promise<void> {
-		const deleted = await deleting.run(() => api.delete(path));
+		if (!(await deleting.run(() => api.delete(path)))) return;
 		deleteModalOpen = false;
-		if (deleted) await goto('/events');
+		await goto('/events');
 	}
 </script>
 

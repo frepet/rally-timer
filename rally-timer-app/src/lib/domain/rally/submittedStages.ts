@@ -1,6 +1,5 @@
-import { assignPositionsAndDeltas } from '$lib/domain/common/ranking';
-
-import type { DisplayStageRow, StageData } from './display';
+import type { StageData } from './display';
+import { rankStageRows } from './stageRows';
 
 export type SubmittedStageResult = {
 	driver_uuid: string;
@@ -25,7 +24,7 @@ function orderedStageNames(results: SubmittedStageResult[]): string[] {
 /** Leaderboard of every stage of a submitted rally. */
 export function buildSubmittedStages(results: SubmittedStageResult[]): StageData[] {
 	return orderedStageNames(results).map((name) => {
-		const rows = results.flatMap((r): DisplayStageRow[] =>
+		const own = results.flatMap((r) =>
 			r.stage_name !== name || r.elapsed_ms === null
 				? []
 				: [
@@ -35,16 +34,11 @@ export function buildSubmittedStages(results: SubmittedStageResult[]): StageData
 							class_name: r.class_name,
 							stage_ms: r.elapsed_ms,
 							penalty_ms: 0,
-							delta_p1: null,
-							delta_prev: null,
-							position: 0,
 							dnf: r.dnf,
 							synthetic: r.synthetic ?? false
 						}
 					]
 		);
-		rows.sort((a, b) => a.stage_ms - b.stage_ms);
-		assignPositionsAndDeltas(rows, (row) => row.stage_ms);
-		return { name, status: 'closed', rows };
+		return { name, status: 'closed', rows: rankStageRows(own) };
 	});
 }

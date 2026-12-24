@@ -1,5 +1,5 @@
 <script lang="ts">
-	import type { SubmittedRallyDetail } from '$lib/contracts/submittedRallies';
+	import type { SubmittedRallyDetail } from '$lib/contracts/championships';
 	import { applyRallyRatings } from '$lib/domain/rally/displayRatings';
 	import { buildRallyRows } from '$lib/domain/rally/rallyRows';
 	import { buildSubmittedStages } from '$lib/domain/rally/submittedStages';

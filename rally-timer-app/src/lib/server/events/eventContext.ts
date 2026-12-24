@@ -4,13 +4,15 @@ import type { AppEvent, EventType } from '$lib/domain/events/events';
 import { sql, type Sql } from '$lib/server/db';
 import { databaseId } from '$lib/server/schemas/common';
 
+import { toEvent } from './eventRow';
+
 function requireEventId(id: number): void {
 	if (!databaseId.safeParse(id).success) throw error(400, 'Invalid event id');
 }
 
 function requireFound(event: AppEvent | undefined): AppEvent {
 	if (!event) throw error(404, 'Event not found');
-	return { ...event, created_at: Number(event.created_at) };
+	return toEvent(event);
 }
 
 function requireUnlocked(event: AppEvent): AppEvent {

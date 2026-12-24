@@ -132,11 +132,15 @@ Tests are part of a change, not a follow-up. For a domain function, write the te
 - **Unit tests** (`npm test`) sit beside the code. Every domain function has them.
 - **End-to-end checks** (`npm run test:e2e`; CI builds first and then runs only `test:events`)
   need Docker and Chrome, or the path of another Chromium in `CHROME_PATH`. They start their own
-  PostgreSQL and the built server and never touch your database. Each file in `scripts/e2e/` covers one area and is called from `run.mjs`:
+  PostgreSQL and the built server and never touch your database. `scripts/e2e/run.mjs` calls
+  the checks, one file per area:
   - `migrations.mjs`: an empty database, and one from before events existed
   - `events.mjs`: events side by side, gate reuse, submitting and locking
   - `api-contract.mjs`: gate registration, bad input, repeated uploads
   - `rally.mjs`, `rallycross.mjs`, `relay.mjs`, `training.mjs`: whole races through the gate endpoints
   - `ui.mjs`: clicks through every page in a browser
+
+  The other files there are helpers: `database.mjs` and `server.mjs` start what is tested,
+  `ratings.mjs` holds assertions that several checks share, and `support.mjs` waiting and ports.
 
 Before a pull request: `npm run check && npm run lint && npm test && npm run test:e2e`.

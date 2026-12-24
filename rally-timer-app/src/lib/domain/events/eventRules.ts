@@ -1,5 +1,10 @@
 import type { AppEvent } from './events';
 
+/** Why an event can't be renamed; `locked` is what it is to be after the change. */
+export function eventRenameError(event: AppEvent, locked: boolean): string | null {
+	return event.is_locked && locked ? 'Unlock the event before editing' : null;
+}
+
 export function eventLockError(
 	event: AppEvent,
 	locked: boolean,

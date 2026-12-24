@@ -4,6 +4,7 @@ import {
 	eventDeleteError,
 	eventLockError,
 	eventReadyToSubmit,
+	eventRenameError,
 	eventSubmissionError,
 	trainingSubmissionError
 } from './eventRules';
@@ -41,6 +42,13 @@ it('manual locking requires releasing gates but permits an empty event', () => {
 	expect(eventLockError(event(1), true, true)).toBeTruthy();
 	expect(eventLockError(event(1), true, false)).toBeNull();
 	expect(eventLockError(event(1), false, true)).toBeNull();
+});
+
+it('a locked event can only be renamed by a change that also unlocks it', () => {
+	const locked = { ...event(1), is_locked: true };
+	expect(eventRenameError(locked, true)).toBeTruthy();
+	expect(eventRenameError(locked, false)).toBeNull();
+	expect(eventRenameError(event(1), true)).toBeNull();
 });
 
 describe('event deletion', () => {

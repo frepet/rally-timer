@@ -1,7 +1,6 @@
-import { assignPositionsAndDeltas } from '$lib/domain/common/ranking';
-
-import type { DisplayStageRow, StageData, StageStatus } from './display';
+import type { StageData, StageStatus } from './display';
 import { resolveStageOutcome, type StageFinish, type StageOutcome } from './stageOutcome';
+import { rankStageRows } from './stageRows';
 
 export type LiveDriver = {
 	id: number;
@@ -67,22 +66,17 @@ export function buildLiveStages(
 	finishes: LiveFinishEvent[]
 ): StageData[] {
 	return stages.map((stage) => {
-		const rows = liveOutcomes(stage.id, drivers, starts, finishes).map(
-			({ driver, outcome }): DisplayStageRow => ({
+		const results = liveOutcomes(stage.id, drivers, starts, finishes).map(
+			({ driver, outcome }) => ({
 				driver_uuid: driver.uuid,
 				driver_name: driver.name,
 				class_name: driver.class_name,
 				stage_ms: outcome.elapsed_ms,
 				penalty_ms: outcome.finish.penalty_ms,
-				delta_p1: null,
-				delta_prev: null,
-				position: 0,
 				dnf: outcome.dnf,
 				synthetic: outcome.synthetic
 			})
 		);
-		rows.sort((a, b) => a.stage_ms - b.stage_ms);
-		assignPositionsAndDeltas(rows, (row) => row.stage_ms);
 		return {
 			id: stage.id,
 			name: stage.name,
@@ -90,7 +84,7 @@ export function buildLiveStages(
 				stage,
 				starts.some((start) => start.stage_id === stage.id)
 			),
-			rows
+			rows: rankStageRows(results)
 		};
 	});
 }

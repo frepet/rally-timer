@@ -32,8 +32,7 @@
 	});
 
 	async function confirmed(work: () => Promise<void>): Promise<void> {
-		await change.run(work);
-		modal.close();
+		if (await change.run(work)) modal.close();
 	}
 </script>
 

@@ -1,6 +1,6 @@
 import { error } from '@sveltejs/kit';
 
-import type { SubmittedRallyDetail } from '$lib/contracts/submittedRallies';
+import type { SubmittedRallyDetail } from '$lib/contracts/championships';
 import { t } from '$lib/stores/locale.svelte';
 
 import type { PageLoad } from './$types';

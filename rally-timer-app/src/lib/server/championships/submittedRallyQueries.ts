@@ -2,7 +2,7 @@ import type {
 	SubmittedDriverRating,
 	SubmittedRallyDetail,
 	SubmittedResult
-} from '$lib/contracts/submittedRallies';
+} from '$lib/contracts/championships';
 import type { ChampionshipEvent } from '$lib/domain/championships/championshipEvents';
 import { compareTrainingResults, type TrainingDriverResult } from '$lib/domain/training/training';
 import { toNumber } from '$lib/server/bigint';

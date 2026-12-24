@@ -5,6 +5,14 @@ import type { HeatEntry } from '$lib/domain/rallycross/heat';
 import { toNumber } from '$lib/server/bigint';
 import { sql, type Sql } from '$lib/server/db';
 
+const HEAT_COLUMNS = [
+	'id',
+	'number',
+	'required_laps',
+	'started_at',
+	'closed_at'
+] as const satisfies (keyof Heat)[];
+
 const toHeat = (row: Heat): Heat => ({
 	...row,
 	started_at: toNumber(row.started_at),
@@ -14,7 +22,7 @@ const toHeat = (row: Heat): Heat => ({
 /** The event's heats, first heat first. */
 export async function fetchHeats(eventId: number, tx: Sql = sql): Promise<Heat[]> {
 	const heats = await tx<Heat[]>`
-		SELECT id, number, required_laps, started_at, closed_at
+		SELECT ${tx(HEAT_COLUMNS)}
 		FROM rallycross_heats WHERE event_id = ${eventId} ORDER BY number
 	`;
 	return heats.map(toHeat);
@@ -22,7 +30,7 @@ export async function fetchHeats(eventId: number, tx: Sql = sql): Promise<Heat[]
 
 export async function fetchHeat(heatId: number, tx: Sql = sql): Promise<Heat> {
 	const [heat] = await tx<Heat[]>`
-		SELECT id, number, required_laps, started_at, closed_at
+		SELECT ${tx(HEAT_COLUMNS)}
 		FROM rallycross_heats WHERE id = ${heatId}
 	`;
 	if (!heat) throw error(404, 'Heat not found');
@@ -32,7 +40,7 @@ export async function fetchHeat(heatId: number, tx: Sql = sql): Promise<Heat> {
 /** The heat that is started but not closed; an event has at most one. */
 export async function fetchActiveHeat(eventId: number, tx: Sql = sql): Promise<Heat | null> {
 	const [heat] = await tx<Heat[]>`
-		SELECT id, number, required_laps, started_at, closed_at
+		SELECT ${tx(HEAT_COLUMNS)}
 		FROM rallycross_heats
 		WHERE event_id = ${eventId} AND started_at IS NOT NULL AND closed_at IS NULL
 		ORDER BY number DESC LIMIT 1
@@ -99,7 +107,7 @@ export async function createHeat(
 		INSERT INTO rallycross_heats (event_id, number, required_laps)
 		SELECT ${eventId}::int, COALESCE(MAX(number), 0) + 1, ${requiredLaps}::int
 		FROM rallycross_heats WHERE event_id = ${eventId}
-		RETURNING id, number, required_laps, started_at, closed_at
+		RETURNING ${tx(HEAT_COLUMNS)}
 	`;
 	await tx`
 		INSERT INTO rallycross_heat_entries (heat_id, driver_id)
