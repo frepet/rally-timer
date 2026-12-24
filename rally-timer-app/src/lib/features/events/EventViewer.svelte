@@ -3,6 +3,7 @@
 	import { goto } from '$app/navigation';
 
 	import { api } from '$lib/api/apiClient';
+	import { latestAnswer } from '$lib/api/latestAnswer';
 	import { startLiveRefresh } from '$lib/api/liveRefresh';
 	import type { EventListResponse, SettingsResponse } from '$lib/contracts/events';
 	import { selectHomepageEvent, sortEvents } from '$lib/domain/events/eventList';
@@ -34,15 +35,22 @@
 			: events?.find(({ id }) => id === eventId)
 	);
 
-	async function refresh(): Promise<void> {
-		try {
-			const [list, settings] = await Promise.all([
+	const load = latestAnswer(
+		() =>
+			Promise.all([
 				api.get<EventListResponse>('/api/events'),
 				api.get<SettingsResponse>('/api/settings')
-			]);
+			]),
+		([list, settings]) => {
 			events = sortEvents(list.events);
 			pinnedId = settings.pinned_event_id;
 			loadFailed = false;
+		}
+	);
+
+	async function refresh(): Promise<void> {
+		try {
+			await load();
 		} catch (e) {
 			loadFailed = true;
 			throw e;
@@ -52,7 +60,7 @@
 	function pin(id: number | null): void {
 		pinning.run(async () => {
 			await api.patch('/api/settings', { pinned_event_id: id });
-			pinnedId = id;
+			await refresh();
 		}, t.saveFailed);
 	}
 

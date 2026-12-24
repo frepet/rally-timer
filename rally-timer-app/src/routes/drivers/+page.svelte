@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { latestAnswer } from '$lib/api/latestAnswer';
 	import { startPolling } from '$lib/api/polling';
 	import ClassTabs from '$lib/components/ClassTabs.svelte';
 	import type { DriverClass } from '$lib/contracts/classes';
@@ -25,9 +26,7 @@
 	const loading = new UserAction();
 	const groups = $derived(groupDriversByClass(drivers));
 
-	async function loadDrivers(): Promise<void> {
-		drivers = await fetchDrivers();
-	}
+	const loadDrivers = latestAnswer(fetchDrivers, (answer) => (drivers = answer));
 
 	$effect(() => startPolling(loadDrivers));
 	$effect(() => {

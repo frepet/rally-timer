@@ -117,7 +117,8 @@ break a unique index goes through `refuseDuplicate`.
 `BIGINT` as text, so convert it with `toNumber` where the row is read.
 
 **Browser requests.** Use `api` or `eventApi(eventId)` from `src/lib/api/apiClient.ts`; they add
-the login and throw the server's message.
+the login and throw the server's message. What a page both polls and reloads after a change goes
+through `latestAnswer`, so an older answer never replaces a newer one.
 
 **Migrations.** Add `NNN_name.ts` with the next number, make it repeatable (`IF NOT EXISTS`,
 `ON CONFLICT DO NOTHING`), and register it in `migrations/index.ts`. They run once, before the

@@ -1,4 +1,5 @@
 import { eventApi, type ApiClient } from '$lib/api/apiClient';
+import { latestAnswer } from '$lib/api/latestAnswer';
 import type { Gate } from '$lib/contracts/gates';
 import type {
 	HeatSuggestions,
@@ -57,23 +58,24 @@ export class RallycrossAdmin {
 		this.drivers = new EventDrivers(eventId);
 	}
 
-	readonly refresh = async (): Promise<void> => {
-		const [state, leaderboard, live, suggestions] = await Promise.all([
-			this.#api.get<RallycrossState>('/api/rallycross'),
-			this.#api.get<OverallResult[]>('/api/rallycross/leaderboard'),
-			this.#api.get<LiveHeatResponse>('/api/rallycross/live'),
-			this.#api.get<HeatSuggestions>('/api/rallycross/suggest-heat')
-		]);
-		this.state = state;
-		this.leaderboard = leaderboard;
-		this.live = live;
-		this.candidates = suggestions.candidates;
-		this.suggestedGroups = suggestions.groups;
-	};
+	readonly refresh = latestAnswer(
+		() =>
+			Promise.all([
+				this.#api.get<RallycrossState>('/api/rallycross'),
+				this.#api.get<OverallResult[]>('/api/rallycross/leaderboard'),
+				this.#api.get<LiveHeatResponse>('/api/rallycross/live'),
+				this.#api.get<HeatSuggestions>('/api/rallycross/suggest-heat')
+			]),
+		([state, leaderboard, live, suggestions]) => {
+			this.state = state;
+			this.leaderboard = leaderboard;
+			this.live = live;
+			this.candidates = suggestions.candidates;
+			this.suggestedGroups = suggestions.groups;
+		}
+	);
 
-	async loadGates(): Promise<void> {
-		this.gates = await fetchGates();
-	}
+	readonly loadGates = latestAnswer(fetchGates, (gates) => (this.gates = gates));
 
 	/** Shows what the server has afterwards, also when the change was refused. */
 	async updateConfig(change: Partial<EditableConfig>): Promise<void> {

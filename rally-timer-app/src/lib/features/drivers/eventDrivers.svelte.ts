@@ -1,4 +1,5 @@
 import { api } from '$lib/api/apiClient';
+import { latestAnswer } from '$lib/api/latestAnswer';
 import type { EventDriver, EventDriversResponse } from '$lib/contracts/events';
 import { participantIdsAfterToggle } from '$lib/domain/events/participants';
 
@@ -11,9 +12,10 @@ export class EventDrivers {
 		this.#path = `/api/events/${eventId}/participants`;
 	}
 
-	async load(): Promise<void> {
-		this.all = (await api.get<EventDriversResponse>(this.#path)).drivers;
-	}
+	readonly load = latestAnswer(
+		() => api.get<EventDriversResponse>(this.#path),
+		({ drivers }) => (this.all = drivers)
+	);
 
 	async setActive(driverId: number, active: boolean): Promise<void> {
 		await api.put(this.#path, {

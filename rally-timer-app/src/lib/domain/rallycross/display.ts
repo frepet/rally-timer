@@ -9,7 +9,7 @@ export type RxHeatEntryDisplay = {
 	/** Finishers: total time. DNF: time of the last completed lap. */
 	total_ms: number | null;
 	best_lap_ms: number | null;
-	/** Completed laps; null when unknown (submitted results). */
+	/** Completed laps; null for results stored without lap times. */
 	lap_count: number | null;
 	/** Laps behind the winner for a finisher; null when not finished or unknown. */
 	laps_down: number | null;

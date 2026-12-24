@@ -1,4 +1,5 @@
 import { eventApi, type ApiClient } from '$lib/api/apiClient';
+import { latestAnswer } from '$lib/api/latestAnswer';
 import { playTone } from '$lib/audio/beep';
 import { LAP_TONE, OUT_LAP_TONE } from '$lib/audio/tones';
 import type { Gate } from '$lib/contracts/gates';
@@ -20,16 +21,16 @@ export class TrainingAdmin {
 	}
 
 	/** Beeps for every pass since the last time. */
-	readonly refresh = async (): Promise<void> => {
-		const state = await this.#api.get<TrainingState>('/api/training');
-		for (const pass of newPasses(this.state?.drivers ?? [], state.drivers))
-			playTone(pass === 'lap' ? LAP_TONE : OUT_LAP_TONE);
-		this.state = state;
-	};
+	readonly refresh = latestAnswer(
+		() => this.#api.get<TrainingState>('/api/training'),
+		(state) => {
+			for (const pass of newPasses(this.state?.drivers ?? [], state.drivers))
+				playTone(pass === 'lap' ? LAP_TONE : OUT_LAP_TONE);
+			this.state = state;
+		}
+	);
 
-	async loadGates(): Promise<void> {
-		this.gates = await fetchGates();
-	}
+	readonly loadGates = latestAnswer(fetchGates, (gates) => (this.gates = gates));
 
 	/** Shows what the server has afterwards, also when the change was refused. */
 	async updateConfig(change: Partial<EditableConfig>): Promise<void> {

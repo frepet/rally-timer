@@ -1,6 +1,7 @@
 <script lang="ts">
 	import { onDestroy } from 'svelte';
 
+	import { latestAnswer } from '$lib/api/latestAnswer';
 	import { startPolling } from '$lib/api/polling';
 	import { closeAudio } from '$lib/audio/beep';
 	import type { Gate } from '$lib/contracts/gates';
@@ -20,9 +21,7 @@
 	const registered = $derived(gates?.filter((gate) => gate.status !== 'pending') ?? null);
 	const monitor = new PassMonitor();
 
-	async function loadGates(): Promise<void> {
-		gates = await fetchGates();
-	}
+	const loadGates = latestAnswer(fetchGates, (answer) => (gates = answer));
 
 	$effect(() => startPolling(loadGates));
 	$effect(() => startPolling(async () => (driverNames = driverNamesByTag(await fetchDrivers()))));

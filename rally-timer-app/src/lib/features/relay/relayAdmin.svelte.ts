@@ -1,4 +1,5 @@
 import { eventApi, type ApiClient } from '$lib/api/apiClient';
+import { latestAnswer } from '$lib/api/latestAnswer';
 import type { Gate } from '$lib/contracts/gates';
 import type { RelayConfig, RelayState, RelayTeam } from '$lib/contracts/relay';
 import { relayStartBlocker, type RelayStartBlocker } from '$lib/domain/relay/adminRules';
@@ -35,13 +36,12 @@ export class RelayAdmin {
 		this.drivers = new EventDrivers(eventId);
 	}
 
-	readonly refresh = async (): Promise<void> => {
-		this.state = await this.#api.get('/api/relay');
-	};
+	readonly refresh = latestAnswer(
+		() => this.#api.get<RelayState>('/api/relay'),
+		(state) => (this.state = state)
+	);
 
-	async loadGates(): Promise<void> {
-		this.gates = await fetchGates();
-	}
+	readonly loadGates = latestAnswer(fetchGates, (gates) => (this.gates = gates));
 
 	/** Shows what the server has afterwards, also when the change was refused. */
 	async #change(request: Promise<unknown>): Promise<void> {

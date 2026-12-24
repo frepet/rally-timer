@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { latestAnswer } from '$lib/api/latestAnswer';
 	import { startPolling } from '$lib/api/polling';
 	import type { Gate } from '$lib/contracts/gates';
 	import type { StageTimingEvent } from '$lib/contracts/rally';
@@ -21,12 +22,11 @@
 	const loading = new UserAction();
 	const stageGates = $derived(gates?.filter((gate) => gate.stage_id === data.stageId));
 
-	async function loadEvents(): Promise<void> {
-		events = await fetchStageEvents(data.stageId);
-	}
-	async function loadGates(): Promise<void> {
-		gates = await fetchGates();
-	}
+	const loadEvents = latestAnswer(
+		() => fetchStageEvents(data.stageId),
+		(answer) => (events = answer)
+	);
+	const loadGates = latestAnswer(fetchGates, (answer) => (gates = answer));
 
 	$effect(() => {
 		loading.run(loadEvents);

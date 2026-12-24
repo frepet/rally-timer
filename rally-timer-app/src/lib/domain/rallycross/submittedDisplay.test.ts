@@ -116,6 +116,19 @@ describe('buildRxDisplayFromSubmission', () => {
 		]);
 	});
 
+	it('shows how far a DNF came, as the live view does', () => {
+		const [heat] = buildRxDisplayFromSubmission([
+			{ ...row(1, 'Broken', null, true), lap_times_ms: [15000, 16000] },
+			{ ...row(1, 'Parked', null, true), lap_times_ms: [] },
+			{ ...row(1, 'Unknown', null, true) }
+		]).heats;
+		expect(heat.entries.map((e) => [e.driver_name, e.total_ms, e.lap_count])).toEqual([
+			['Broken', 31000, 2],
+			['Parked', null, 0],
+			['Unknown', null, null]
+		]);
+	});
+
 	it('leaves the heat diff unknown for results stored without lap times', () => {
 		const display = buildRxDisplayFromSubmission([row(1, 'A', 60000), row(1, 'B', 61000)]);
 		expect(display.heats[0].entries.map((e) => e.delta_ms)).toEqual([null, null]);

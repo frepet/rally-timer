@@ -1,5 +1,6 @@
 <script lang="ts">
 	import { eventApi } from '$lib/api/apiClient';
+	import { latestAnswer } from '$lib/api/latestAnswer';
 	import { startLiveRefresh } from '$lib/api/liveRefresh';
 	import type { TrainingState } from '$lib/contracts/training';
 	import type { AppEvent } from '$lib/domain/events/events';
@@ -14,9 +15,10 @@
 
 	const deleting = new UserAction();
 
-	async function refresh(): Promise<void> {
-		training = await eventApi(event.id).get('/api/training');
-	}
+	const refresh = latestAnswer(
+		() => eventApi(event.id).get<TrainingState>('/api/training'),
+		(answer) => (training = answer)
+	);
 
 	$effect(() => startLiveRefresh(refresh, event.id));
 </script>

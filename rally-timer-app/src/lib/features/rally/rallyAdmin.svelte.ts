@@ -1,4 +1,5 @@
 import { eventApi, type ApiClient } from '$lib/api/apiClient';
+import { latestAnswer } from '$lib/api/latestAnswer';
 import type { Gate } from '$lib/contracts/gates';
 import type {
 	MissingDnfsResponse,
@@ -35,17 +36,17 @@ export class RallyAdmin {
 		await Promise.all([this.#loadStages(), this.loadGates(), this.#loadDnfs()]);
 	};
 
-	async #loadStages(): Promise<void> {
-		this.stages = await this.#api.get('/api/stage');
-	}
+	readonly #loadStages = latestAnswer(
+		() => this.#api.get<StageSummary[]>('/api/stage'),
+		(stages) => (this.stages = stages)
+	);
 
-	async loadGates(): Promise<void> {
-		this.gates = await fetchGates();
-	}
+	readonly loadGates = latestAnswer(fetchGates, (gates) => (this.gates = gates));
 
-	async #loadDnfs(): Promise<void> {
-		this.dnfs = listDnfs(await this.#api.get<RallyBundle>('/api/bundle'));
-	}
+	readonly #loadDnfs = latestAnswer(
+		() => this.#api.get<RallyBundle>('/api/bundle'),
+		(bundle) => (this.dnfs = listDnfs(bundle))
+	);
 
 	async addStage(name: string): Promise<void> {
 		await this.#api.post('/api/stage', { name });

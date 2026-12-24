@@ -2,6 +2,7 @@ import { minOrNull, roundedMedian, sum } from '$lib/domain/common/stats';
 
 import type { RxDisplay, RxHeatEntryDisplay } from './display';
 import { addBestTotalGaps, gapsToDriverAhead } from './gaps';
+import { heatElapsedMs } from './heatResults';
 import { timedLaps } from './laps';
 import { compareBestTotals, compareStandings, heatPoints } from './standingsRules';
 import { parseHeatStageName } from './submission';
@@ -38,15 +39,15 @@ function rankSubmittedHeat(rows: SubmittedHeatRow[]): RankedEntry[] {
 	const sorted = [...rows].sort(compareSubmittedRows);
 	const winnerLaps = Math.max(0, ...sorted.map((row) => row.lap_times_ms?.length ?? 0));
 	const isFinished = (row: SubmittedHeatRow): boolean => !row.dnf && row.elapsed_ms !== null;
+	// Only the time of a finisher is stored; the others show how far they came.
+	const times = sorted.map((row) =>
+		isFinished(row) ? row.elapsed_ms : heatElapsedMs({ laps: row.lap_times_ms ?? [] })
+	);
 	const gaps = gapsToDriverAhead(
-		sorted.map((row) =>
+		sorted.map((row, i) =>
 			row.lap_times_ms == null
 				? null
-				: {
-						finished: isFinished(row),
-						lap_count: row.lap_times_ms.length,
-						ms: isFinished(row) ? row.elapsed_ms : sum(row.lap_times_ms)
-					}
+				: { finished: isFinished(row), lap_count: row.lap_times_ms.length, ms: times[i] }
 		)
 	);
 	const points = heatPoints(sorted);
@@ -63,7 +64,7 @@ function rankSubmittedHeat(rows: SubmittedHeatRow[]): RankedEntry[] {
 				class_name: row.class_name,
 				position: i + 1,
 				dnf: row.dnf,
-				total_ms: row.elapsed_ms,
+				total_ms: times[i],
 				best_lap_ms: row.best_lap_ms,
 				lap_count: lapCount,
 				laps_down: finished && lapCount !== null ? winnerLaps - lapCount : null,
