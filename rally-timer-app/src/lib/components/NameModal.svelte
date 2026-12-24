@@ -9,6 +9,7 @@
 		title,
 		label,
 		name = '',
+		optional = false,
 		saveLabel,
 		savingLabel,
 		onsave
@@ -18,6 +19,8 @@
 		label: string;
 		/** The name to start from. */
 		name?: string;
+		/** Whether the name can be left empty. */
+		optional?: boolean;
 		saveLabel: string;
 		savingLabel: string;
 		onsave: (name: string) => Promise<unknown>;
@@ -26,10 +29,10 @@
 	const action = new UserAction();
 	// Starts over from the given name every time the dialog opens.
 	let draft = $derived(open ? name : '');
+	const valid = $derived(optional || draft.trim() !== '');
 
 	async function save(): Promise<void> {
-		const wanted = draft.trim();
-		if (wanted && (await action.run(() => onsave(wanted)))) open = false;
+		if (valid && (await action.run(() => onsave(draft.trim())))) open = false;
 	}
 </script>
 
@@ -43,7 +46,7 @@
 		/>
 		<div class="flex justify-end gap-2">
 			<Button color="light" onclick={() => (open = false)}>{t.cancel}</Button>
-			<Button onclick={save} disabled={action.running || !draft.trim()}>
+			<Button onclick={save} disabled={action.running || !valid}>
 				{action.running ? savingLabel : saveLabel}
 			</Button>
 		</div>

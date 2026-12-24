@@ -25,7 +25,6 @@ export const sv = {
 	lastCaptured: 'Senast fångad:',
 	cancelCapture: 'Avbryt fångst',
 	driversHeading: 'Förare',
-	clearAll: 'Rensa alla',
 	driverClassAriaLabel: 'Förarklass',
 
 	// Rally admin
@@ -36,7 +35,8 @@ export const sv = {
 	searchDriversPlaceholder: 'Sök förare...',
 	noMatches: 'Inga träffar.',
 	noDrivers: 'Inga förare.',
-	manageAddDrivers: 'Hantera / lägg till förare →'
+	manageAddDrivers: 'Hantera / lägg till förare →',
+	noClasses: 'Inga klasser än.'
 };
 
 export const en: typeof sv = {
@@ -66,7 +66,6 @@ export const en: typeof sv = {
 	lastCaptured: 'Last captured:',
 	cancelCapture: 'Cancel capture',
 	driversHeading: 'Drivers',
-	clearAll: 'Clear all',
 	driverClassAriaLabel: 'Driver class',
 
 	// Rally admin
@@ -77,5 +76,6 @@ export const en: typeof sv = {
 	searchDriversPlaceholder: 'Search drivers...',
 	noMatches: 'No matches.',
 	noDrivers: 'No drivers.',
-	manageAddDrivers: 'Manage / add drivers →'
+	manageAddDrivers: 'Manage / add drivers →',
+	noClasses: 'No classes yet.'
 };

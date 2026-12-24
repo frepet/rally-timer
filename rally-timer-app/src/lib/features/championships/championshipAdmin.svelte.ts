@@ -1,0 +1,67 @@
+import { api } from '$lib/api/apiClient';
+import type { Championship, ChampionshipDetail } from '$lib/contracts/championships';
+import {
+	type ChampionshipEvent,
+	initialChampionship
+} from '$lib/domain/championship/championshipEvents';
+import type { DriverStanding } from '$lib/domain/championship/standings';
+
+/** The championships, and the events and standings of the one being looked at. */
+export class ChampionshipAdmin {
+	/** Null until loaded. */
+	all = $state.raw<Championship[] | null>(null);
+	#selectedId = $state<string | null>(null);
+	readonly selected = $derived(this.all?.find(({ id }) => id === this.#selectedId) ?? null);
+	/** The submitted events, oldest first. */
+	events = $state.raw<ChampionshipEvent[]>([]);
+	/** Null while loading. */
+	standings = $state.raw<DriverStanding[] | null>(null);
+
+	/** Loads the championships and selects one, unless one is selected already. */
+	async load(requestedId: string | null = null): Promise<void> {
+		this.all = await api.get<Championship[]>('/api/championship');
+		if (this.selected) return;
+		const initial = initialChampionship(this.all, requestedId);
+		if (initial) await this.select(initial.id);
+	}
+
+	async select(id: string): Promise<void> {
+		this.#selectedId = id;
+		this.standings = null;
+		const path = `/api/championship/${id}`;
+		const [detail, standings] = await Promise.all([
+			api.get<ChampionshipDetail>(path),
+			api.get<DriverStanding[]>(`${path}/standings`)
+		]);
+		// Another one may have been selected while this one was loading.
+		if (this.#selectedId !== id) return;
+		this.events = detail.rallies;
+		this.standings = standings;
+	}
+
+	async create(name: string): Promise<void> {
+		await api.post('/api/championship', { name });
+		await this.load();
+	}
+
+	async rename(id: string, name: string): Promise<void> {
+		await api.patch(`/api/championship/${id}`, { name });
+		await this.load();
+	}
+
+	/** Makes it the one the page opens with, or no longer so when it already is. */
+	async toggleDefault(id: string): Promise<void> {
+		await api.put(`/api/championship/${id}/default`);
+		await this.load();
+	}
+
+	async delete(id: string): Promise<void> {
+		await api.delete(`/api/championship/${id}`);
+		await this.load();
+	}
+
+	async removeEvent(id: string, eventId: string): Promise<void> {
+		await api.delete(`/api/championship/${id}/rally/${eventId}`);
+		await this.select(id);
+	}
+}

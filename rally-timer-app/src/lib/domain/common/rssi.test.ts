@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { meanRssi, MIN_RSSI_SAMPLES, rssiDelta, rssiDeltaLevel } from './rssi';
+import { meanRssi, MIN_RSSI_SAMPLES, rssiDelta, rssiDeltaLevel, rssiLevel } from './rssi';
 
 describe('meanRssi', () => {
 	it('averages the reads that have a value', () => {
@@ -43,4 +43,14 @@ describe('rssiDeltaLevel', () => {
 		expect(rssiDeltaLevel(-12)).toBe('red');
 		expect(rssiDeltaLevel(-30)).toBe('red');
 	});
+});
+
+it('grades a single read by its strength', () => {
+	expect([-40, -55, -56, -70, -71].map(rssiLevel)).toEqual([
+		'good',
+		'good',
+		'fair',
+		'fair',
+		'poor'
+	]);
 });

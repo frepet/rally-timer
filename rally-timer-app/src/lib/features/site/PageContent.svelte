@@ -1,50 +1,30 @@
 <script lang="ts">
-	import { untrack } from 'svelte';
+	import { invalidateAll } from '$app/navigation';
 	import { Button, Textarea } from 'flowbite-svelte';
-	import { marked } from 'marked';
 
-	import { kcFetch } from '$lib/api/kcFetch';
+	import { api } from '$lib/api/apiClient';
 	import { auth } from '$lib/stores/auth.svelte';
 	import { t } from '$lib/stores/locale.svelte';
+	import { UserAction } from '$lib/ui/userAction.svelte';
 
-	let {
-		slug,
-		content: initialContent,
-		html: initialHtml
-	}: {
-		slug: string;
-		content: string;
-		html: string;
-	} = $props();
+	/** A text page, which admins edit as markdown. */
+	let { slug, content, html }: { slug: string; content: string; html: string } = $props();
 
 	let editing = $state(false);
-	let draft = $state(untrack(() => initialContent));
-	let html = $state(untrack(() => initialHtml));
-	let saving = $state(false);
-	let saveError = $state('');
+	let draft = $state('');
+	const action = new UserAction();
 
-	async function save() {
-		saving = true;
-		saveError = '';
-		try {
-			const res = await kcFetch(`/api/page/${slug}`, {
-				method: 'PUT',
-				headers: { 'Content-Type': 'application/json' },
-				body: JSON.stringify({ content: draft })
-			});
-			if (!res.ok) throw new Error(await res.text());
-			html = marked(draft) as string;
-			editing = false;
-		} catch (e) {
-			saveError = e instanceof Error ? e.message : t.saveFailed;
-		} finally {
-			saving = false;
-		}
+	function startEditing(): void {
+		draft = content;
+		editing = true;
 	}
 
-	function startEdit() {
-		draft = draft;
-		editing = true;
+	async function save(): Promise<void> {
+		const saved = await action.run(async () => {
+			await api.put(`/api/page/${slug}`, { content: draft });
+			await invalidateAll();
+		}, t.saveFailed);
+		if (saved) editing = false;
 	}
 </script>
 
@@ -52,23 +32,26 @@
 	<section class="panel panel-body sm:p-8">
 		{#if editing}
 			<div class="mb-3 flex gap-2">
-				<Button size="sm" onclick={save} disabled={saving}>{saving ? t.saving : t.save}</Button>
-				<Button size="sm" color="alternative" onclick={() => (editing = false)} disabled={saving}
-					>{t.cancel}</Button
+				<Button size="sm" onclick={save} disabled={action.running}
+					>{action.running ? t.saving : t.save}</Button
+				>
+				<Button
+					size="sm"
+					color="alternative"
+					onclick={() => (editing = false)}
+					disabled={action.running}>{t.cancel}</Button
 				>
 			</div>
 			<Textarea
 				bind:value={draft}
+				aria-label={t.edit}
 				class="mb-4 w-full font-mono text-sm"
 				style="field-sizing: content; min-height: 8rem"
 			/>
-			{#if saveError}
-				<p class="alert-error mb-2">{saveError}</p>
-			{/if}
 		{:else}
 			{#if auth.isAdmin}
 				<div class="mb-4 flex justify-end">
-					<Button color="alternative" size="sm" onclick={startEdit}>{t.edit}</Button>
+					<Button color="alternative" size="sm" onclick={startEditing}>{t.edit}</Button>
 				</div>
 			{/if}
 			<div

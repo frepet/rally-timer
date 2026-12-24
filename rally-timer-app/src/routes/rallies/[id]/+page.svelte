@@ -3,10 +3,10 @@
 
 	import { api } from '$lib/api/apiClient';
 	import EditableName from '$lib/components/EditableName.svelte';
+	import EventTypeChip from '$lib/components/EventTypeChip.svelte';
 	import SubmittedResults from '$lib/features/events/SubmittedResults.svelte';
 	import { auth } from '$lib/stores/auth.svelte';
 	import { t } from '$lib/stores/locale.svelte';
-	import { eventTypeChipClass, eventTypeLabel } from '$lib/ui/eventType';
 	import { localDate } from '$lib/ui/localDate';
 
 	import type { PageData } from './$types';
@@ -33,9 +33,7 @@
 		</EditableName>
 		<div class="hint flex flex-wrap items-center gap-2">
 			<span class="num">{localDate(data.submitted_at)}</span>
-			<span class="chip {eventTypeChipClass(data.event_type)}">
-				{eventTypeLabel(data.event_type)}
-			</span>
+			<EventTypeChip type={data.event_type} />
 			{#each data.championships as { id, name } (id)}
 				<a href="/championships?id={id}" class="chip chip--primary hover:brightness-95">{name}</a>
 			{/each}

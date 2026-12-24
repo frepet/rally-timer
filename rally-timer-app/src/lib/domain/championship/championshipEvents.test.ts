@@ -1,6 +1,10 @@
 import { describe, expect, it } from 'vitest';
 
-import { type ChampionshipEvent, championshipRounds } from './championshipEvents';
+import {
+	type ChampionshipEvent,
+	championshipRounds,
+	initialChampionship
+} from './championshipEvents';
 
 const event = (id: string, event_type: ChampionshipEvent['event_type']): ChampionshipEvent => ({
 	id,
@@ -19,4 +23,15 @@ describe('championship event presentation', () => {
 	it('keeps rallycross rounds in standings', () => {
 		expect(championshipRounds([event('rx', 'rallycross')])).toHaveLength(1);
 	});
+});
+
+it('opens the requested championship, else the default, else the first', () => {
+	const first = { id: 'a', is_default: false };
+	const standard = { id: 'b', is_default: true };
+	const other = { id: 'c', is_default: false };
+	const all = [first, standard, other];
+	expect(initialChampionship(all, 'c')).toBe(other);
+	expect(initialChampionship(all, 'gone')).toBe(standard);
+	expect(initialChampionship([first, other], null)).toBe(first);
+	expect(initialChampionship([], null)).toBeNull();
 });

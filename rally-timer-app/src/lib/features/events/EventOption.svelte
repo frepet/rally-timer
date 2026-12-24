@@ -1,9 +1,9 @@
 <script lang="ts">
 	import { CheckOutline } from 'flowbite-svelte-icons';
 
+	import EventTypeChip from '$lib/components/EventTypeChip.svelte';
 	import type { AppEvent } from '$lib/domain/events/events';
 	import { t } from '$lib/stores/locale.svelte';
-	import { eventTypeChipClass, eventTypeLabel } from '$lib/ui/eventType';
 	import { localDate } from '$lib/ui/localDate';
 
 	/** One choice in the event menu. */
@@ -42,7 +42,7 @@
 			</span>
 			<span class="mt-1 flex items-center gap-2 text-xs text-surface-400">
 				{#if event}
-					<span class="chip {eventTypeChipClass(event.type)}">{eventTypeLabel(event.type)}</span>
+					<EventTypeChip type={event.type} />
 					<span class="num">{localDate(event.created_at)}</span>
 				{:else}
 					{t.eventHomepage}

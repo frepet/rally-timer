@@ -1,7 +1,5 @@
 <script lang="ts">
-	import { Button } from 'flowbite-svelte';
-	import { TrashBinOutline } from 'flowbite-svelte-icons';
-
+	import EditActions from '$lib/components/EditActions.svelte';
 	import RssiReading from '$lib/components/RssiReading.svelte';
 	import type { StageTimingEvent } from '$lib/contracts/rally';
 	import {
@@ -74,29 +72,14 @@
 	</td>
 	{#if auth.isAdmin}
 		<td>
-			<div class="flex justify-end gap-2">
-				{#if draft === null}
-					<Button
-						size="xs"
-						color="alternative"
-						onclick={() => (draft = toDateTimeInput(event.timestamp))}
-					>
-						{t.edit}
-					</Button>
-					<Button
-						size="xs"
-						color="red"
-						onclick={remove}
-						disabled={change.running}
-						aria-label={t.delete}
-					>
-						<TrashBinOutline size="xs" />
-					</Button>
-				{:else}
-					<Button size="xs" onclick={save} disabled={change.running}>{t.save}</Button>
-					<Button size="xs" color="light" onclick={() => (draft = null)}>{t.cancel}</Button>
-				{/if}
-			</div>
+			<EditActions
+				editing={draft !== null}
+				busy={change.running}
+				onedit={() => (draft = toDateTimeInput(event.timestamp))}
+				ondelete={remove}
+				onsave={save}
+				oncancel={() => (draft = null)}
+			/>
 		</td>
 	{/if}
 </tr>

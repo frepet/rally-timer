@@ -1,40 +1,36 @@
 <script lang="ts">
-	import { kcFetch } from '$lib/api/kcFetch';
+	import { invalidate } from '$app/navigation';
+
+	import { api } from '$lib/api/apiClient';
 	import { t } from '$lib/stores/locale.svelte';
 	import type { SiteTheme } from '$lib/themes/siteTheme';
+	import { UserAction } from '$lib/ui/userAction.svelte';
 
-	// Admin-only switch for the site-wide seasonal theme (stored in settings).
-	let { theme, onchange }: { theme: SiteTheme; onchange: (theme: SiteTheme) => void } = $props();
+	import { SITE_DATA } from './siteData';
 
-	let saving = $state(false);
+	/** Turns the Christmas look on or off for everyone. */
+	let { theme }: { theme: SiteTheme } = $props();
+
+	const change = new UserAction();
 	const on = $derived(theme === 'christmas');
+	const label = $derived(on ? t.christmasThemeOff : t.christmasThemeOn);
 
-	async function toggle() {
+	function toggle(): void {
 		const next: SiteTheme = on ? 'default' : 'christmas';
-		saving = true;
-		try {
-			const res = await kcFetch('/api/settings/theme', {
-				method: 'PUT',
-				headers: { 'content-type': 'application/json' },
-				body: JSON.stringify({ theme: next })
-			});
-			if (!res.ok) throw new Error(await res.text());
-			onchange(next);
-		} catch (e) {
-			console.error('Theme change failed', e);
-		} finally {
-			saving = false;
-		}
+		change.run(async () => {
+			await api.put('/api/settings/theme', { theme: next });
+			await invalidate(SITE_DATA);
+		}, t.saveFailed);
 	}
 </script>
 
 <button
 	onclick={toggle}
 	type="button"
-	disabled={saving}
+	disabled={change.running}
 	aria-pressed={on}
-	aria-label={on ? t.christmasThemeOff : t.christmasThemeOn}
-	title={on ? t.christmasThemeOff : t.christmasThemeOn}
+	aria-label={label}
+	title={label}
 	class="rounded-lg p-2 text-sm transition hover:bg-surface-100 focus:ring-2 focus:ring-surface-200 focus:outline-none disabled:opacity-50 dark:hover:bg-white/10 dark:focus:ring-white/10 {on
 		? 'text-secondary-600 dark:text-secondary-400'
 		: 'text-surface-500 hover:text-surface-900 dark:text-surface-400 dark:hover:text-white'}"

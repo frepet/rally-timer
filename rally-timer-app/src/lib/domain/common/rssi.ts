@@ -31,3 +31,12 @@ export function rssiDeltaLevel(delta: number | null | undefined): RssiDeltaLevel
 	if (delta <= -5) return 'yellow';
 	return 'ok';
 }
+
+export type RssiLevel = 'good' | 'fair' | 'poor';
+
+/** How well a single read was received, regardless of other reads. */
+export function rssiLevel(rssi: number): RssiLevel {
+	if (rssi >= -55) return 'good';
+	if (rssi >= -70) return 'fair';
+	return 'poor';
+}

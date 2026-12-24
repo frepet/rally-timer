@@ -1,8 +1,6 @@
 export const sv = {
 	// Gates page
 	justNow: 'just nu',
-	agoSuffix: 'sedan',
-	enterGateName: 'Ange nytt namn på grinden:',
 	unassignGateConfirm: (name: string) => `Koppla bort grinden "${name}" från sträckan?`,
 	deleteGateConfirm: (name: string) => `Ta bort grinden "${name}"? Detta går inte att ångra.`,
 	registeredGates: 'Registrerade grindar',
@@ -43,14 +41,15 @@ export const sv = {
 	gateLabel: 'Grind',
 	finishGate: 'Mållinjegrind',
 	chooseGate: '— Välj grind —',
-	gateCooldownLabel: 'Cooldown (s)'
+	gateCooldownLabel: 'Cooldown (s)',
+	ago: (age: string) => `${age} sedan`,
+	renameGate: 'Byt namn på grind',
+	tagPrefix: 'tagg='
 };
 
 export const en: typeof sv = {
 	// Gates page
 	justNow: 'just now',
-	agoSuffix: 'ago',
-	enterGateName: 'Enter new name for the gate:',
 	unassignGateConfirm: (name: string) => `Disconnect gate "${name}" from the stage?`,
 	deleteGateConfirm: (name: string) => `Delete gate "${name}"? This cannot be undone.`,
 	registeredGates: 'Registered gates',
@@ -90,5 +89,8 @@ export const en: typeof sv = {
 	gateLabel: 'Gate',
 	finishGate: 'Finish line gate',
 	chooseGate: '— Choose gate —',
-	gateCooldownLabel: 'Cooldown (s)'
+	gateCooldownLabel: 'Cooldown (s)',
+	ago: (age: string) => `${age} ago`,
+	renameGate: 'Rename gate',
+	tagPrefix: 'tag='
 };

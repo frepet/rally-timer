@@ -60,9 +60,13 @@ export function calculateStandings(
 	);
 }
 
-export function groupStandingsByClass(
-	standings: DriverStanding[]
-): Record<string, DriverStanding[]> {
-	const byClass = Map.groupBy(standings, (standing) => standing.class_name);
-	return Object.fromEntries([...byClass].sort(([a], [b]) => (a < b ? -1 : 1)));
+export type ClassStandings<T> = { className: string; standings: T[] };
+
+/** The standings of each class, classes by name. */
+export function groupStandingsByClass<T extends { class_name: string }>(
+	standings: T[]
+): ClassStandings<T>[] {
+	return [...Map.groupBy(standings, (standing) => standing.class_name)]
+		.map(([className, members]) => ({ className, standings: members }))
+		.sort((a, b) => a.className.localeCompare(b.className));
 }
