@@ -1,12 +1,13 @@
 import type { HeatSuggestions } from '$lib/contracts/rallycross';
-import type { OverallResult, OverallStanding } from '$lib/domain/rallycross/heat';
+import type { OverallResult } from '$lib/domain/rallycross/heat';
+import { heatCandidates } from '$lib/domain/rallycross/heatCandidates';
 import { suggestNextHeatGroups } from '$lib/domain/rallycross/heatGroups';
 import { buildOverallLeaderboard } from '$lib/domain/rallycross/overallLeaderboard';
 import { sql } from '$lib/server/db';
 import { fetchRatings } from '$lib/server/drivers/driverQueries';
 
 import { fetchRallycrossConfig } from './configQueries';
-import { fetchClosedHeatResults, fetchStartedHeatResults } from './heatResultQueries';
+import { fetchBegunHeatResults, fetchClosedHeatResults } from './heatResultQueries';
 
 /**
  * Rating each driver had before this event: the stored "before" once the event is
@@ -43,21 +44,11 @@ export async function fetchLeaderboard(eventId: number): Promise<OverallResult[]
 	});
 }
 
-type HeatlessDriver = Pick<
-	OverallStanding,
-	| 'driver_id'
-	| 'driver_name'
-	| 'class_id'
-	| 'class_name'
-	| 'best_total_ms'
-	| 'best_total_laps'
-	| 'heat_results'
->;
-
-/** The participants as standings without any heat behind them. */
-async function fetchUnranked(eventId: number): Promise<HeatlessDriver[]> {
-	const drivers = await sql<
-		Pick<OverallStanding, 'driver_id' | 'driver_name' | 'class_id' | 'class_name'>[]
+/** Everyone who can be put in the next heat, and suggested line-ups from the results so far. */
+export async function fetchHeatSuggestions(eventId: number): Promise<HeatSuggestions> {
+	const { cooldown_ms, max_per_heat } = await fetchRallycrossConfig(eventId);
+	const participants = await sql<
+		{ driver_id: number; driver_name: string; class_id: number; class_name: string }[]
 	>`
 		SELECT d.id AS driver_id, d.name AS driver_name, d.class_id, c.name AS class_name
 		FROM drivers d
@@ -65,33 +56,7 @@ async function fetchUnranked(eventId: number): Promise<HeatlessDriver[]> {
 		JOIN event_participants ep ON ep.driver_id = d.id AND ep.event_id = ${eventId}
 		ORDER BY c.start_priority DESC, d.name
 	`;
-	return drivers.map((driver) => ({
-		...driver,
-		best_total_ms: null,
-		best_total_laps: null,
-		heat_results: []
-	}));
-}
-
-/** Suggested line-ups for the next heats, from the results so far. */
-export async function fetchHeatSuggestions(eventId: number): Promise<HeatSuggestions> {
-	const { cooldown_ms, max_per_heat } = await fetchRallycrossConfig(eventId);
-	const ranked = buildOverallLeaderboard(await fetchStartedHeatResults(eventId, cooldown_ms));
-	const rankedIds = new Set(ranked.map((standing) => standing.driver_id));
-	const unranked = await fetchUnranked(eventId);
-	const standings: HeatlessDriver[] = [
-		...ranked,
-		...unranked.filter((driver) => !rankedIds.has(driver.driver_id))
-	];
-	return {
-		groups: suggestNextHeatGroups(standings, max_per_heat),
-		standings: standings.map((standing) => ({
-			driver_id: standing.driver_id,
-			driver_name: standing.driver_name,
-			class_id: standing.class_id,
-			class_name: standing.class_name,
-			best_total_ms: standing.best_total_ms,
-			heat_count: standing.heat_results.length
-		}))
-	};
+	const results = await fetchBegunHeatResults(eventId, cooldown_ms);
+	const candidates = heatCandidates(participants, results);
+	return { groups: suggestNextHeatGroups(candidates, max_per_heat), candidates };
 }

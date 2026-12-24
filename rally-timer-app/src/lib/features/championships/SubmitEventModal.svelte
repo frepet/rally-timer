@@ -26,6 +26,7 @@
 		/** What submitting means for this type of event. */
 		description: string;
 		doneText: string;
+		/** The event has been submitted and the user has closed the dialog. */
 		onsubmitted: () => void;
 	} = $props();
 
@@ -37,8 +38,14 @@
 	$effect(() => {
 		if (!open) return;
 		chosen.clear();
-		submitted = false;
 		submission.run(async () => (championships = await api.get('/api/championship')));
+	});
+
+	// Only now, as the page may take this dialog away once the event is locked.
+	$effect(() => {
+		if (open || !submitted) return;
+		submitted = false;
+		onsubmitted();
 	});
 
 	function toggle(id: string): void {
@@ -48,7 +55,6 @@
 	async function submit(): Promise<void> {
 		const body: SubmitEventRequest = { championship_ids: [...chosen] };
 		submitted = await submission.run(() => eventApi(eventId).post(endpoint, body), t.submitFailed);
-		if (submitted) onsubmitted();
 	}
 </script>
 

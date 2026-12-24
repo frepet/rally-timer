@@ -1,6 +1,7 @@
 import type { Heat } from '$lib/contracts/rallycross';
 import type { HeatEntry, HeatResult } from '$lib/domain/rallycross/heat';
 import { buildHeatLeaderboard } from '$lib/domain/rallycross/heatResults';
+import { heatStatus } from '$lib/domain/rallycross/heatStatus';
 import { sql, type Sql } from '$lib/server/db';
 import { fetchPassesByTag } from '$lib/server/gates/passQueries';
 
@@ -72,13 +73,13 @@ export async function fetchClosedHeatResults(
 	return fetchResultsOf(closed, eventId, cooldownMs, tx);
 }
 
-/** Results of every timed heat, including the one still running. */
-export async function fetchStartedHeatResults(
+/** Results of every closed heat and of the one still running. */
+export async function fetchBegunHeatResults(
 	eventId: number,
 	cooldownMs: number
 ): Promise<HeatResultWithUuid[]> {
-	const started = (await fetchHeats(eventId)).filter((heat) => heat.started_at !== null);
-	return fetchResultsOf(started, eventId, cooldownMs, sql);
+	const begun = (await fetchHeats(eventId)).filter((heat) => heatStatus(heat) !== 'pending');
+	return fetchResultsOf(begun, eventId, cooldownMs, sql);
 }
 
 /** The running heat with its results so far; null when no heat is running. */

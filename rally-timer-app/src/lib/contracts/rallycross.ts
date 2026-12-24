@@ -1,5 +1,6 @@
 import type { PassStatus } from '$lib/domain/rallycross/countedPasses';
 import type { HeatResult } from '$lib/domain/rallycross/heat';
+import type { HeatCandidate } from '$lib/domain/rallycross/heatCandidates';
 
 export type RallycrossConfig = {
 	gate_id: string | null;
@@ -30,20 +31,12 @@ export type RallycrossState = RallycrossConfig & {
 /** `GET /api/rallycross/live` */
 export type LiveHeatResponse = { heat: Heat | null; results: HeatResult[] };
 
-export type HeatCandidate = {
-	driver_id: number;
-	driver_name: string;
-	class_id: number;
-	class_name: string;
-	best_total_ms: number | null;
-	heat_count: number;
-};
-
 /** `GET /api/rallycross/suggest-heat` */
 export type HeatSuggestions = {
 	/** Driver ids per suggested heat. */
 	groups: number[][];
-	standings: HeatCandidate[];
+	/** Everyone who can be put in a heat. */
+	candidates: HeatCandidate[];
 };
 
 /** Every gate pass of one heat, driver by driver, and what became of it. */

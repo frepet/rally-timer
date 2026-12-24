@@ -31,7 +31,7 @@ function serve(heats: ReturnType<typeof heat>[], live: LiveHeatResponse): void {
 	answers.set('/api/rallycross/leaderboard', [
 		{ heat_results: [result('closed 1', 1), result('closed 2', 2)] }
 	]);
-	answers.set('/api/rallycross/suggest-heat', { standings: [], groups: [] });
+	answers.set('/api/rallycross/suggest-heat', { candidates: [], groups: [] });
 }
 
 it('has the running heat with its results so far as the latest heat', async () => {

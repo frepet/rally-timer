@@ -299,6 +299,8 @@ export async function verifyUi({ base, request, get }) {
 			await dialog.getByText(`UI cup ${run}`).click();
 			await button('Send', dialog).click();
 			await visible(dialog.getByText('Training submitted!'));
+			await button('Close', dialog).last().click();
+			await gone(page.getByLabel('Gate', { exact: true }));
 			await open('/championships');
 			const picker = page.getByRole('combobox', { name: 'Championships' });
 			await picker.selectOption({ label: `UI cup ${run}` });

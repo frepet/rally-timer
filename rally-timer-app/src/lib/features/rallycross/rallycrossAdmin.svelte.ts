@@ -1,12 +1,12 @@
 import { eventApi, type ApiClient } from '$lib/api/apiClient';
 import type { Gate } from '$lib/contracts/gates';
 import type {
-	HeatCandidate,
 	HeatSuggestions,
 	LiveHeatResponse,
 	RallycrossConfig,
 	RallycrossState
 } from '$lib/contracts/rallycross';
+import type { HeatCandidate } from '$lib/domain/rallycross/heatCandidates';
 import { eventReadyToSubmit } from '$lib/domain/events/eventRules';
 import type { OverallResult } from '$lib/domain/rallycross/heat';
 import { getHeatResults } from '$lib/domain/rallycross/heatResults';
@@ -67,7 +67,7 @@ export class RallycrossAdmin {
 		this.state = state;
 		this.leaderboard = leaderboard;
 		this.live = live;
-		this.candidates = suggestions.standings;
+		this.candidates = suggestions.candidates;
 		this.suggestedGroups = suggestions.groups;
 	};
 

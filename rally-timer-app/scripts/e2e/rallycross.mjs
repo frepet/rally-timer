@@ -257,6 +257,13 @@ export async function verifyRallycross({ request, get, db }) {
 	);
 	const suggest = await get(`/api/rallycross/suggest-heat${q}`);
 	assert.deepEqual(
+		Object.fromEntries(suggest.candidates.map((c) => [c.driver_name, c.heat_count])),
+		Object.fromEntries(
+			Object.entries({ A: 2, B: 2, C: 2, D: 1, E: 1, F: 1 }).map(([key, n]) => [d[key].name, n])
+		),
+		'a judged heat counts as raced'
+	);
+	assert.deepEqual(
 		suggest.groups.flat().sort((a, b) => a - b),
 		field.map((x) => x.id).sort((a, b) => a - b),
 		'suggested heats place every participant exactly once'
