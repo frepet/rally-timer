@@ -38,15 +38,17 @@
 		selected = gateId ?? '';
 	}
 
-	async function save(): Promise<void> {
-		await onpick(selected || null);
+	async function save(pickedId: string): Promise<void> {
+		await onpick(pickedId || null);
 		showCurrent();
 	}
 
 	function pick(): void {
-		const held = choices.held.find((choice) => choice.gate.id === selected);
-		if (held) moveRequest = { ...held, onmoved: save, oncancel: showCurrent };
-		else save();
+		// The select may lose its choice while the gate is being moved, so it is remembered here.
+		const pickedId = selected;
+		const held = choices.held.find(({ gate }) => gate.id === pickedId);
+		if (held) moveRequest = { ...held, onmoved: () => save(pickedId), oncancel: showCurrent };
+		else save(pickedId);
 	}
 </script>
 

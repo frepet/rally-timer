@@ -3,7 +3,7 @@ import type { HeatResult } from '$lib/domain/rallycross/heat';
 import { newFinishers } from '$lib/domain/rallycross/heatResults';
 import { t } from '$lib/stores/locale.svelte';
 
-type RunningHeat = { id: number; results: HeatResult[] };
+export type AnnouncedHeat = { id: number; closed: boolean; results: HeatResult[] };
 
 /** Speaks the name and position of drivers as they finish a heat. */
 export class FinishAnnouncer {
@@ -15,7 +15,7 @@ export class FinishAnnouncer {
 	 * Call it from a user gesture, or the browser stays silent. Drivers who have
 	 * already finished `heat` are not announced.
 	 */
-	enable(heat?: RunningHeat): void {
+	enable(heat?: Pick<AnnouncedHeat, 'id' | 'results'>): void {
 		primeSpeech();
 		this.#heatId = heat?.id ?? null;
 		this.#announced = heat
@@ -28,10 +28,15 @@ export class FinishAnnouncer {
 		this.enabled = false;
 	}
 
-	/** Announces whoever has finished since the last call. */
-	announce(heat: RunningHeat): void {
+	/**
+	 * Announces whoever has finished since the last call. A heat closes itself as
+	 * its last driver finishes, so a closed heat is announced too if it was followed
+	 * while it was running.
+	 */
+	announce(heat: AnnouncedHeat): void {
 		if (!this.enabled) return;
 		if (heat.id !== this.#heatId) {
+			if (heat.closed) return;
 			this.#heatId = heat.id;
 			this.#announced = [];
 		}

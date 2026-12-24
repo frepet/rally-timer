@@ -1,6 +1,6 @@
 /**
  * Relay race integration checks against real PostgreSQL + HTTP. Called from
- * verify-events.mjs once the dev server is up.
+ * verify-events.mjs once the server is up.
  *
  * Simulates a ~2 h, three-team relay through the public gate endpoints:
  * out-of-order batched uploads with duplicates and double reads, tyre-warming

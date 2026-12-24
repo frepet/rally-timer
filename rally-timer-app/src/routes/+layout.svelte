@@ -30,6 +30,7 @@
 </script>
 
 <svelte:head>
+	<title>{data.title}</title>
 	<link rel="icon" type="image/png" href="/favicon.png" />
 	<link rel="apple-touch-icon" href="/apple-touch-icon.png" />
 	{#if christmas}

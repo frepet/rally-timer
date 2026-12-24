@@ -3,6 +3,7 @@ import type { Gate } from '$lib/contracts/gates';
 import type {
 	HeatCandidate,
 	HeatSuggestions,
+	LiveHeatResponse,
 	RallycrossConfig,
 	RallycrossState
 } from '$lib/contracts/rallycross';
@@ -13,6 +14,8 @@ import { heatStatus } from '$lib/domain/rallycross/heatStatus';
 import { EventDrivers } from '$lib/features/drivers/eventDrivers.svelte';
 import { fetchGates } from '$lib/features/gates/gateActions';
 
+import type { AnnouncedHeat } from './finishAnnouncer.svelte';
+
 type EditableConfig = Omit<RallycrossConfig, 'started_at'>;
 
 /** The state behind a rallycross event's admin page, and everything an admin can do to it. */
@@ -20,16 +23,23 @@ export class RallycrossAdmin {
 	/** Null until loaded. */
 	state = $state<RallycrossState | null>(null);
 	gates = $state<Gate[]>([]);
+	/** Standings over the closed heats. */
 	leaderboard = $state<OverallResult[]>([]);
+	/** The running heat with its results so far. */
+	live = $state<LiveHeatResponse>({ heat: null, results: [] });
 	/** Drivers to pick from for the next heat. */
 	candidates = $state<HeatCandidate[]>([]);
 	/** Suggested line-ups for the next heat, as driver ids. */
 	suggestedGroups = $state<number[][]>([]);
 	readonly drivers: EventDrivers;
 
-	readonly activeResults = $derived.by(() => {
-		const heat = this.state?.active_heat;
-		return heat ? getHeatResults(this.leaderboard, heat.number) : [];
+	/** The running heat, otherwise the one that was closed last. */
+	readonly latestHeat = $derived.by<AnnouncedHeat | null>(() => {
+		const { heat, results } = this.live;
+		if (heat) return { id: heat.id, closed: false, results };
+		const last = this.state?.heats.findLast(({ closed_at }) => closed_at !== null);
+		if (!last) return null;
+		return { id: last.id, closed: true, results: getHeatResults(this.leaderboard, last.number) };
 	});
 	readonly pendingHeat = $derived(this.state?.heats.find((heat) => heatStatus(heat) === 'pending'));
 	readonly canSubmit = $derived.by(
@@ -48,13 +58,15 @@ export class RallycrossAdmin {
 	}
 
 	readonly refresh = async (): Promise<void> => {
-		const [state, leaderboard, suggestions] = await Promise.all([
+		const [state, leaderboard, live, suggestions] = await Promise.all([
 			this.#api.get<RallycrossState>('/api/rallycross'),
 			this.#api.get<OverallResult[]>('/api/rallycross/leaderboard'),
+			this.#api.get<LiveHeatResponse>('/api/rallycross/live'),
 			this.#api.get<HeatSuggestions>('/api/rallycross/suggest-heat')
 		]);
 		this.state = state;
 		this.leaderboard = leaderboard;
+		this.live = live;
 		this.candidates = suggestions.standings;
 		this.suggestedGroups = suggestions.groups;
 	};

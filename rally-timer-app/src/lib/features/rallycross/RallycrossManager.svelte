@@ -30,8 +30,7 @@
 	});
 
 	$effect(() => {
-		const heat = rallycross.state?.active_heat;
-		if (heat) announcer.announce({ id: heat.id, results: rallycross.activeResults });
+		if (rallycross.latestHeat) announcer.announce(rallycross.latestHeat);
 	});
 </script>
 

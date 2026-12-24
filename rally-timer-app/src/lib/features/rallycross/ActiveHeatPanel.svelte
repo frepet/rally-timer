@@ -20,7 +20,7 @@
 		announcer
 	}: { rallycross: RallycrossAdmin; heat: Heat; announcer: FinishAnnouncer } = $props();
 
-	const results = $derived(rallycross.activeResults);
+	const results = $derived(rallycross.live.results);
 
 	function toggleAnnouncements(): void {
 		if (announcer.enabled) announcer.disable();

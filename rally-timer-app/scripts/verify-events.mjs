@@ -10,6 +10,7 @@ import path from 'node:path';
 import postgres from 'postgres';
 import { verifyRallycross } from './verify-rallycross.mjs';
 import { verifyRelay } from './verify-relay.mjs';
+import { verifyUi } from './verify-ui.mjs';
 
 const root = fileURLToPath(new URL('..', import.meta.url));
 const container = `rally-events-test-${randomUUID()}`;
@@ -177,37 +178,28 @@ try {
 
 	const httpPort = await freePort();
 	const base = `http://127.0.0.1:${httpPort}`;
-	server = spawn(
-		process.execPath,
-		[
-			'node_modules/vite/bin/vite.js',
-			'dev',
-			'--host',
-			'127.0.0.1',
-			'--port',
-			String(httpPort),
-			'--strictPort'
-		],
-		{
-			cwd: root,
-			env: {
-				...process.env,
-				DATABASE_URL: databaseUrl,
-				SKIP_AUTH: 'true',
-				PUBLIC_SKIP_AUTH: 'true',
-				NODE_ENV: 'development'
-			},
-			stdio: ['ignore', 'pipe', 'pipe']
-		}
-	);
+	server = spawn(process.execPath, ['build'], {
+		cwd: root,
+		env: {
+			...process.env,
+			HOST: '127.0.0.1',
+			PORT: String(httpPort),
+			DATABASE_URL: databaseUrl,
+			SKIP_AUTH: 'true',
+			PUBLIC_SKIP_AUTH: 'true',
+			// Authentication can't be skipped in production.
+			NODE_ENV: 'development'
+		},
+		stdio: ['ignore', 'pipe', 'pipe']
+	});
 	for (const stream of [server.stdout, server.stderr])
 		stream.on('data', (chunk) => {
 			logs = (logs + chunk).slice(-16000);
 		});
 	await waitFor(async () => {
-		if (server.exitCode !== null) throw new Error(`Dev server exited ${server.exitCode}`);
+		if (server.exitCode !== null) throw new Error(`Server exited ${server.exitCode}`);
 		return (await fetch(`${base}/api/events`)).ok;
-	}, 'dev server');
+	}, 'the server');
 	async function request(method, url, body, expected = 200) {
 		const response = await fetch(base + url, {
 			method,
@@ -383,10 +375,11 @@ try {
 	);
 	await verifyRallycross({ request, get, db });
 	await verifyRelay({ request, get, db });
+	await verifyUi({ base, request, get });
 	console.log('All event integration checks passed.');
 } catch (error) {
 	console.error(error);
-	if (logs) console.error(`Dev server output (last 16000 characters):\n${logs}`);
+	if (logs) console.error(`Server output (last 16000 characters):\n${logs}`);
 	process.exitCode = 1;
 } finally {
 	await cleanup();
