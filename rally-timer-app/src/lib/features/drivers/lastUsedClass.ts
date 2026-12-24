@@ -1,4 +1,4 @@
-import type { DriverClass } from '$lib/contracts/drivers';
+import type { DriverClass } from '$lib/contracts/classes';
 
 const STORAGE_KEY = 'rally:lastClassId';
 

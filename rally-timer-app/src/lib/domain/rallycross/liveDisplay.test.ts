@@ -30,6 +30,7 @@ function overall(partial: Partial<OverallResult> & { driver_name: string }): Ove
 		class_name: 'A',
 		driver_uuid: `uuid-${partial.driver_name}`,
 		total_points: 0,
+		best_position: 1,
 		best_total_ms: null,
 		best_total_laps: null,
 		best_total_full_distance: false,

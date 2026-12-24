@@ -41,6 +41,8 @@ export type OverallStanding = {
 	class_id: number;
 	class_name: string;
 	total_points: number;
+	/** Best position in any heat, all classes together. */
+	best_position: number;
 	/** Best heat: most laps, then fastest time. Lapped finishes count with their lap total. */
 	best_total_ms: number | null;
 	best_total_laps: number | null;

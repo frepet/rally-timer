@@ -15,7 +15,8 @@ npm run test:e2e     # build, then end-to-end checks (see Tests)
 ## Where to look
 
 Every feature uses the same name in every layer, so a change to relay teams is found under
-`relay` in each of them.
+`relay` in each of them. Only the texts of a rally are split further: `rallyAdmin`, `rallyResults`
+and `stages`; texts used by several features are in `common`.
 
 | To change…                                   | Look in                                                      |
 | -------------------------------------------- | ------------------------------------------------------------ |

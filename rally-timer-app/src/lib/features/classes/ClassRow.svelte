@@ -3,7 +3,7 @@
 
 	import ClassChip from '$lib/components/ClassChip.svelte';
 	import EditActions from '$lib/components/EditActions.svelte';
-	import type { DriverClass } from '$lib/contracts/drivers';
+	import type { DriverClass } from '$lib/contracts/classes';
 	import { t } from '$lib/stores/locale.svelte';
 	import { UserAction } from '$lib/ui/userAction.svelte';
 

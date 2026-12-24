@@ -2,7 +2,7 @@ import type { EChartsCoreOption } from 'echarts/core';
 
 import { formatMs, SECOND_MS } from '$lib/domain/common/duration';
 import type { ChartBounds } from '$lib/domain/training/chartRange';
-import type { TrainingPacePoint } from '$lib/domain/training/racePace';
+import { RACE_PACE_WINDOW, type TrainingPacePoint } from '$lib/domain/training/racePace';
 import type { TrainingChartSeries } from '$lib/domain/training/trainingChart';
 import { t } from '$lib/stores/locale.svelte';
 import { localClock } from '$lib/ui/localDate';
@@ -71,7 +71,10 @@ type TooltipParams = {
 export function tooltipHtml({ seriesName = '', seriesType, value }: TooltipParams): string {
 	if (!value) return '';
 	const [timestamp, ms] = value;
-	const label = seriesType === 'line' ? `${t.trainingChartPace}: ${formatMs(ms)}` : formatMs(ms);
+	const label =
+		seriesType === 'line'
+			? `${t.trainingChartPace(RACE_PACE_WINDOW)}: ${formatMs(ms)}`
+			: formatMs(ms);
 	return `${escapeHtml(seriesName)} · ${label} · ${localClock(timestamp, { seconds: true })}`;
 }
 

@@ -16,6 +16,7 @@ describe('resolveStageOutcome', () => {
 			elapsed_ms: 4000,
 			dnf: false,
 			synthetic: false,
+			start_ms: 1000,
 			finish: finish(5000)
 		});
 	});
@@ -42,6 +43,10 @@ describe('resolveStageOutcome', () => {
 	it('adds the penalty to the finish before choosing the earliest one', () => {
 		const finishes = [finish(3000, { penalty_ms: 10_000 }), finish(5000)];
 		expect(resolveStageOutcome([1000], finishes)?.elapsed_ms).toBe(4000);
+	});
+
+	it('ignores a finish before the restart even if its penalty reaches past it', () => {
+		expect(resolveStageOutcome([0, 30_000], [finish(20_000, { penalty_ms: 15_000 })])).toBeNull();
 	});
 
 	it('is a DNF only when no real finish is valid', () => {

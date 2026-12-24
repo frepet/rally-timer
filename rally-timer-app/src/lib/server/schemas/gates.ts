@@ -1,16 +1,17 @@
 import { z } from 'zod';
 
-import { idParam, tagText, uuidParam } from './common';
+import { idParam, nameText, tagText, uuidParam } from './common';
 
 // Bounded so that a client cannot flood the database and every live result
 // page with one request. Readers send at most 50 at a time.
 const MAX_SYNC_BATCH = 1000;
-const MAX_NAME_LENGTH = 100;
+// What a reader calls itself, which may be empty.
+const MAX_REPORTED_NAME_LENGTH = 100;
 const MAX_PUBLIC_KEY_LENGTH = 2000;
 
 export const gateRegisterSchema = z.object({
 	id: uuidParam,
-	name: z.string().max(MAX_NAME_LENGTH).optional(),
+	name: z.string().max(MAX_REPORTED_NAME_LENGTH).optional(),
 	public_key: z.string().max(MAX_PUBLIC_KEY_LENGTH)
 });
 export type GateRegistration = z.infer<typeof gateRegisterSchema>;
@@ -27,7 +28,6 @@ export const gateSyncSchema = z.object({ events: z.array(gatePassSchema).max(MAX
 
 export const gateUpdateSchema = z.object({
 	stage_id: idParam.nullable().optional(),
-	name: z.string().nullable().optional(),
+	name: nameText.nullable().optional(),
 	status: z.enum(['accepted', 'rejected']).optional()
 });
-export type GateUpdate = z.infer<typeof gateUpdateSchema>;

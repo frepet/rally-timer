@@ -1,7 +1,7 @@
 import { SECOND_MS } from '$lib/domain/common/duration';
 
 /** How often admin pages look for changes made elsewhere. */
-const POLL_INTERVAL_MS = 5 * SECOND_MS;
+export const POLL_INTERVAL_MS = 5 * SECOND_MS;
 
 /**
  * Runs `refresh` now and then at an interval. A failed refresh is skipped: the

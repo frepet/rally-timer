@@ -22,7 +22,7 @@ export function chequeredFlagMs(
 }
 
 /** The laps that count, and whether they end the driver's heat. */
-function lapsUntilFlag(
+export function lapsUntilFlag(
 	entry: HeatEntry,
 	requiredLaps: number,
 	cooldownMs: number,

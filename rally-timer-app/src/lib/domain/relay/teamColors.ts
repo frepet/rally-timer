@@ -15,7 +15,6 @@ export const RELAY_TEAM_COLORS = [
 ] as const;
 
 export type RelayTeamColor = (typeof RELAY_TEAM_COLORS)[number];
-export type RelayColorKey = RelayTeamColor['key'];
 
 /** A random colour no team uses yet (by hex); any colour once all are taken. */
 export function pickTeamColor(

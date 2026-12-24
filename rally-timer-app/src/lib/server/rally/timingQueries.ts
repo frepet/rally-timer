@@ -1,10 +1,10 @@
 import {
-	drivingTimes,
+	fixableDnf,
 	stageFinishers,
+	type FixableDnf,
 	type RecordedFinish,
 	type StageFinisher
 } from '$lib/domain/rally/countedFinishes';
-import { estimateDnfTime } from '$lib/domain/rally/dnfEstimation';
 import { buildStageTimes, type StageTimeResult, type StartRow } from '$lib/domain/rally/stageTimes';
 import { sql, type Sql } from '$lib/server/db';
 
@@ -60,13 +60,13 @@ export async function fetchStageFinishers(
 	return stageFinishers(stageId, starts, finishes);
 }
 
-/** The time the driver would likely have set on the stage; null without enough results. */
-export async function estimateStageTime(
+/** The driver's DNF on the stage, to be replaced; null when that is not their result. */
+export async function fetchFixableDnf(
 	tx: Sql,
 	eventId: number,
 	stageId: number,
 	driverTag: string
-): Promise<number | null> {
+): Promise<FixableDnf | null> {
 	const { starts, finishes } = await fetchRecordedTimes(eventId, tx);
-	return estimateDnfTime(driverTag, stageId, drivingTimes(starts, finishes));
+	return fixableDnf(driverTag, stageId, starts, finishes);
 }

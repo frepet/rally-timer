@@ -1,7 +1,8 @@
 <script lang="ts">
 	import { startPolling } from '$lib/api/polling';
 	import ClassTabs from '$lib/components/ClassTabs.svelte';
-	import type { Driver, DriverClass } from '$lib/contracts/drivers';
+	import type { DriverClass } from '$lib/contracts/classes';
+	import type { Driver } from '$lib/contracts/drivers';
 	import type { Gate } from '$lib/contracts/gates';
 	import { groupDriversByClass } from '$lib/domain/drivers/driverLists';
 	import { fetchClasses } from '$lib/features/classes/classActions';
@@ -11,6 +12,7 @@
 	import { fetchGates } from '$lib/features/gates/gateActions';
 	import { auth } from '$lib/stores/auth.svelte';
 	import { t } from '$lib/stores/locale.svelte';
+	import { UserAction } from '$lib/ui/userAction.svelte';
 
 	import type { PageData } from './$types';
 
@@ -20,6 +22,7 @@
 	let drivers = $derived<Driver[]>(data.drivers);
 	let classes = $state.raw<DriverClass[]>([]);
 	let gates = $state.raw<Gate[]>([]);
+	const loading = new UserAction();
 	const groups = $derived(groupDriversByClass(drivers));
 
 	async function loadDrivers(): Promise<void> {
@@ -31,7 +34,7 @@
 		if (auth.isAdmin) return startPolling(async () => (gates = await fetchGates()));
 	});
 	$effect(() => {
-		if (auth.isAdmin) fetchClasses().then((loaded) => (classes = loaded));
+		if (auth.isAdmin) loading.run(async () => (classes = await fetchClasses()));
 	});
 </script>
 

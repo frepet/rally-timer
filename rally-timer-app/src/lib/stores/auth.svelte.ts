@@ -28,6 +28,8 @@ const MIN_TOKEN_VALIDITY_SECONDS = 30;
 /** Makes `updateToken` refresh even a token that is still valid. */
 const FORCE_REFRESH = -1;
 
+const HTTP_SERVER_ERROR = 500;
+
 const KC_TOKEN_KEY = 'kc_token';
 const KC_REFRESH_KEY = 'kc_refresh_token';
 
@@ -42,6 +44,36 @@ function updateAuth(): void {
 function clearStorage(): void {
 	localStorage.removeItem(KC_TOKEN_KEY);
 	localStorage.removeItem(KC_REFRESH_KEY);
+}
+
+/** Whether a refresh failed because the session is over, not because of the network. */
+function isRefused(e: unknown): boolean {
+	if (!keycloak.refreshToken) return true;
+	const { response } = e as { response?: Response };
+	return response !== undefined && response.status < HTTP_SERVER_ERROR;
+}
+
+/** Forgets a session that the login server no longer accepts. */
+function endSession(): void {
+	clearStorage();
+	auth.isAuthenticated = false;
+	auth.token = null;
+	auth.clientRoles = [];
+}
+
+/**
+ * Makes sure the token is valid a little longer. When the login server refuses,
+ * the user is logged out here too; when it can't be reached, the session is
+ * kept and the next request tries again.
+ */
+export async function refreshToken(minValiditySeconds = MIN_TOKEN_VALIDITY_SECONDS): Promise<void> {
+	try {
+		if (await keycloak.updateToken(minValiditySeconds)) updateAuth();
+	} catch (e) {
+		if (!isRefused(e)) return;
+		await keycloak.clearToken();
+		endSession();
+	}
 }
 
 export async function initKeycloak(): Promise<void> {
@@ -61,15 +93,7 @@ export async function initKeycloak(): Promise<void> {
 				token: storedToken,
 				refreshToken: storedRefreshToken
 			});
-			try {
-				await keycloak.updateToken(FORCE_REFRESH);
-				updateAuth();
-			} catch {
-				// Refresh token expired or revoked — reset adapter state so
-				// kcFetch won't see authenticated=true with an unusable token
-				clearStorage();
-				keycloak.clearToken();
-			}
+			await refreshToken(FORCE_REFRESH);
 		} else {
 			// No stored tokens — initialise without redirect; user can click Login.
 			// init() still processes an auth code in the URL if returning from a login redirect.
@@ -79,16 +103,7 @@ export async function initKeycloak(): Promise<void> {
 			}
 		}
 
-		keycloak.onTokenExpired = async () => {
-			try {
-				await keycloak.updateToken(MIN_TOKEN_VALIDITY_SECONDS);
-				updateAuth();
-			} catch {
-				clearStorage();
-				auth.isAuthenticated = false;
-				auth.token = null;
-			}
-		};
+		keycloak.onTokenExpired = () => refreshToken();
 	} catch (e) {
 		console.error('Keycloak init error', e);
 	}

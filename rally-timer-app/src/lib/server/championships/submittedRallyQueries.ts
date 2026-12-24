@@ -3,7 +3,7 @@ import type {
 	SubmittedRallyDetail,
 	SubmittedResult
 } from '$lib/contracts/submittedRallies';
-import type { ChampionshipEvent } from '$lib/domain/championship/championshipEvents';
+import type { ChampionshipEvent } from '$lib/domain/championships/championshipEvents';
 import type { TrainingDriverResult } from '$lib/domain/training/training';
 import { toNumber } from '$lib/server/bigint';
 import { sql, type Sql } from '$lib/server/db';

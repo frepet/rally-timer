@@ -4,7 +4,7 @@ export const sv = {
 	unassignGateConfirm: (name: string) => `Koppla bort grinden "${name}" från sträckan?`,
 	deleteGateConfirm: (name: string) => `Ta bort grinden "${name}"? Detta går inte att ångra.`,
 	registeredGates: 'Registrerade grindar',
-	autoUpdates: 'Uppdateras automatiskt var 5:e sekund',
+	autoUpdates: (seconds: number) => `Uppdateras automatiskt med ${seconds} sekunders mellanrum`,
 	noGatesRegistered: 'Inga grindar registrerade. Grindar visas här när de ansluter.',
 	statusHeader: 'Status',
 	gateOnline: 'Online',
@@ -26,7 +26,7 @@ export const sv = {
 	noRssi: 'ingen RSSI',
 
 	// Rally admin
-	gateMovedToStage: (id: number) => ` Grinden flyttades till sträcka #${id}.`,
+	gateMovedToStage: (stageName: string) => ` Grinden flyttades till ${stageName}.`,
 	unassignGateFromStageConfirm: (name: string) =>
 		`Koppla bort grinden "${name}" från denna sträcka?`,
 	gateHeldGroup: 'Används på annat håll',
@@ -53,7 +53,7 @@ export const en: typeof sv = {
 	unassignGateConfirm: (name: string) => `Disconnect gate "${name}" from the stage?`,
 	deleteGateConfirm: (name: string) => `Delete gate "${name}"? This cannot be undone.`,
 	registeredGates: 'Registered gates',
-	autoUpdates: 'Auto-updates every 5 seconds',
+	autoUpdates: (seconds: number) => `Auto-updates every ${seconds} seconds`,
 	noGatesRegistered: 'No gates registered. Gates appear here when they connect.',
 	statusHeader: 'Status',
 	gateOnline: 'Online',
@@ -75,7 +75,7 @@ export const en: typeof sv = {
 	noRssi: 'no RSSI',
 
 	// Rally admin
-	gateMovedToStage: (id: number) => ` Gate moved to stage #${id}.`,
+	gateMovedToStage: (stageName: string) => ` Gate moved to ${stageName}.`,
 	unassignGateFromStageConfirm: (name: string) => `Disconnect gate "${name}" from this stage?`,
 	gateHeldGroup: 'In use elsewhere',
 	gateMoveTitle: 'Move gate?',

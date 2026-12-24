@@ -1,9 +1,9 @@
 import { json, type RequestEvent } from '@sveltejs/kit';
 
 import { throwIfNotAdmin } from '$lib/server/auth/keycloak';
-import { createClass, listClasses } from '$lib/server/drivers/classQueries';
+import { createClass, listClasses } from '$lib/server/classes/classQueries';
 import { readBody } from '$lib/server/http/body';
-import { classCreateSchema } from '$lib/server/schemas/drivers';
+import { classCreateSchema } from '$lib/server/schemas/classes';
 
 export async function GET(): Promise<Response> {
 	return json(await listClasses());

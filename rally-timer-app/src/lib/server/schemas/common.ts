@@ -23,3 +23,8 @@ export const cooldownMs = z.number().int().nonnegative().max(MAX_COOLDOWN_MS);
 
 /** The gate that times an event; null disconnects the current one. */
 export const eventGateId = uuidParam.nullable();
+
+const MAX_NAME_LENGTH = 100;
+
+/** The name of a driver, class or gate. */
+export const nameText = requiredText(MAX_NAME_LENGTH);

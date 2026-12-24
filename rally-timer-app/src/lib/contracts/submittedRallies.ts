@@ -1,4 +1,4 @@
-import type { ChampionshipEvent } from '$lib/domain/championship/championshipEvents';
+import type { ChampionshipEvent } from '$lib/domain/championships/championshipEvents';
 import type { TrainingDriverResult } from '$lib/domain/training/training';
 
 /** One stage or heat result, stored as a snapshot when the event was submitted. */

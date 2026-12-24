@@ -63,7 +63,7 @@
 		</div>
 	{:else}
 		<div class="space-y-4">
-			<p class="text-sm text-amber-700 dark:text-amber-300">{description}</p>
+			<p class="warning-text">{description}</p>
 			<div>
 				<p class="field-label">{t.eventName}</p>
 				<p class="font-semibold text-surface-900 dark:text-white">{eventName}</p>

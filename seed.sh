@@ -3,15 +3,13 @@
 #
 # Requires: curl, jq
 #
-# Usage:
-#   TOKEN=<bearer_token> ./seed.sh [BASE_URL]
+# Usage: ./seed.sh [BASE_URL]
 #
-# To get a token: log in via the app UI and copy the token from
-# localStorage (key: "kc_token"), or use the Keycloak admin console.
-# Without TOKEN, assumes the app is running with SKIP_AUTH=true (npm run dev:noauth).
+# Needs an app without login (npm run dev:noauth): the gate passes it sends are
+# not signed.
 #
 # Creates:
-#   - 2 championships
+#   - 3 championships
 #   - 4 drivers (one per class + Diana in Group A), 1 finish gate
 #   - one rally event per scenario (the submitted rally takes the event's name):
 #     - Rally Finland 2024 → Nordic Rally Championship + Regional Cup
@@ -31,29 +29,19 @@ set -euo pipefail
 
 BASE="${1:-http://localhost:5173}"
 
-if [[ -z "${TOKEN:-}" ]]; then
-  echo "NOTE: TOKEN not set — assuming SKIP_AUTH=true (npm run dev:noauth)"
-fi
-
-auth=(-H "Content-Type: application/json")
-if [[ -n "${TOKEN:-}" ]]; then
-  auth=(-H "Authorization: Bearer $TOKEN" -H "Content-Type: application/json")
-fi
-anon=(-H "Content-Type: application/json")
-
 post() {
-  local url="$1" data="$2"; shift 2
-  curl -sf -X POST "$BASE$url" -d "$data" "$@"
+  local url="$1" data="$2"
+  curl -sf -X POST "$BASE$url" -H "Content-Type: application/json" -d "$data"
 }
 
 patch() {
-  local url="$1" data="$2"; shift 2
-  curl -sf -X PATCH "$BASE$url" -d "$data" "$@"
+  local url="$1" data="$2"
+  curl -sf -X PATCH "$BASE$url" -H "Content-Type: application/json" -d "$data"
 }
 
 put() {
-  local url="$1" data="$2"; shift 2
-  curl -sf -X PUT "$BASE$url" -d "$data" "$@"
+  local url="$1" data="$2"
+  curl -sf -X PUT "$BASE$url" -H "Content-Type: application/json" -d "$data"
 }
 
 # Record a start for a driver at the given timestamp.
@@ -61,7 +49,7 @@ put() {
 start_at() {
   local stage_id="$1" driver_id="$2" ts="$3"
   local row
-  row=$(post /api/start "{\"stage_id\":$stage_id,\"driver_id\":$driver_id,\"ts_ms\":$ts}" "${auth[@]}")
+  row=$(post /api/start "{\"stage_id\":$stage_id,\"driver_id\":$driver_id,\"ts_ms\":$ts}")
   echo "$row" | jq -r '.id'
 }
 
@@ -70,23 +58,23 @@ finish_at() {
   local gate_id="$1" tag="$2" ts="$3" rssi="$4"
   post /api/gate-event \
     "{\"gate_id\":\"$gate_id\",\"timestamp_ms\":$ts,\"tag\":\"$tag\",\"rssi\":$rssi}" \
-    "${anon[@]}" > /dev/null
+    > /dev/null
 }
 
 # Create a rally event and register the seeded drivers as its participants.
 # Prints the new event id.
 new_event() {
   local name="$1" ev
-  ev=$(post /api/events "{\"name\":\"$name\",\"type\":\"rally\"}" "${auth[@]}" | jq -r '.id')
+  ev=$(post /api/events "{\"name\":\"$name\",\"type\":\"rally\"}" | jq -r '.id')
   put /api/events/"$ev"/participants \
-    "{\"driver_ids\":[$id_a,$id_b,$id_s,$id_d]}" "${auth[@]}" > /dev/null
+    "{\"driver_ids\":[$id_a,$id_b,$id_s,$id_d]}" > /dev/null
   echo "$ev"
 }
 
 # Create a stage in the given event. Prints the new stage id.
 new_stage() {
   local ev="$1" name="$2"
-  post "/api/stage?event_id=$ev" "{\"name\":\"$name\"}" "${auth[@]}" | jq -r '.id'
+  post "/api/stage?event_id=$ev" "{\"name\":\"$name\"}" | jq -r '.id'
 }
 
 # Submit the event's results as a rally — named after the event — and print its
@@ -99,12 +87,12 @@ submit_rally() {
   ids_json=$(printf '"%s",' "$@" | sed 's/,$//')
   for sid in $(curl -sf "$BASE/api/stage?event_id=$ev" \
       | jq -r '.[] | select(.is_closed == false) | .id'); do
-    post /api/stage/"$sid"/close "" "${auth[@]}" > /dev/null
+    post /api/stage/"$sid"/close "" > /dev/null
   done
   local row
   row=$(post "/api/submit-rally?event_id=$ev" \
     "{\"championship_ids\":[$ids_json]}" \
-    "${auth[@]}")
+   )
   echo "$row" | jq -r '.id'
 }
 
@@ -119,20 +107,20 @@ class_s=$(echo "$classes" | jq -r '.[] | select(.name == "Group S") | .id')
 echo "    Group A=$class_a  Group B=$class_b  Group S=$class_s"
 
 echo "==> Creating championships..."
-champ1_id=$(post /api/championship '{"name":"Nordic Rally Championship"}' "${auth[@]}" | jq -r '.id')
-champ2_id=$(post /api/championship '{"name":"Regional Cup"}' "${auth[@]}" | jq -r '.id')
+champ1_id=$(post /api/championship '{"name":"Nordic Rally Championship"}' | jq -r '.id')
+champ2_id=$(post /api/championship '{"name":"Regional Cup"}' | jq -r '.id')
 echo "    Nordic Rally Championship id=$champ1_id"
 echo "    Regional Cup              id=$champ2_id"
 
 echo "==> Creating drivers..."
 driver_a=$(post /api/driver \
-  "{\"name\":\"Alice Andersson\",\"class_id\":$class_a,\"tag\":\"AABBCC001122\"}" "${auth[@]}")
+  "{\"name\":\"Alice Andersson\",\"class_id\":$class_a,\"tag\":\"AABBCC001122\"}")
 driver_b=$(post /api/driver \
-  "{\"name\":\"Bob Bergström\",\"class_id\":$class_b,\"tag\":\"DDEEFF334455\"}" "${auth[@]}")
+  "{\"name\":\"Bob Bergström\",\"class_id\":$class_b,\"tag\":\"DDEEFF334455\"}")
 driver_s=$(post /api/driver \
-  "{\"name\":\"Charlie Svensson\",\"class_id\":$class_s,\"tag\":\"112233AABBCC\"}" "${auth[@]}")
+  "{\"name\":\"Charlie Svensson\",\"class_id\":$class_s,\"tag\":\"112233AABBCC\"}")
 driver_d=$(post /api/driver \
-  "{\"name\":\"Diana Dahl\",\"class_id\":$class_a,\"tag\":\"FFEE00112233\"}" "${auth[@]}")
+  "{\"name\":\"Diana Dahl\",\"class_id\":$class_a,\"tag\":\"FFEE00112233\"}")
 id_a=$(echo "$driver_a" | jq -r '.id')
 id_b=$(echo "$driver_b" | jq -r '.id')
 id_s=$(echo "$driver_s" | jq -r '.id')
@@ -150,9 +138,9 @@ openssl genpkey -algorithm ed25519 -out "$_SEED_KEY" 2>/dev/null
 gate_pubkey=$(openssl pkey -in "$_SEED_KEY" -pubout 2>/dev/null | jq -Rs .)
 rm -f "$_SEED_KEY"
 post /api/gate/"$gate_id" \
-  "{\"id\":\"$gate_id\",\"name\":\"SS1 Finish Gate\",\"public_key\":$gate_pubkey}" "${anon[@]}" > /dev/null
+  "{\"id\":\"$gate_id\",\"name\":\"SS1 Finish Gate\",\"public_key\":$gate_pubkey}" > /dev/null
 patch /api/gate/"$gate_id" \
-  '{"status":"accepted"}' "${anon[@]}" > /dev/null
+  '{"status":"accepted"}' > /dev/null
 echo "    Gate $gate_id accepted (assigned to each rally's stage below)"
 
 # ---------------------------------------------------------------------------
@@ -164,7 +152,7 @@ echo ""
 echo "==> Rally Finland 2024..."
 ev1=$(new_event "Rally Finland 2024")
 stage_id=$(new_stage "$ev1" "SS1 - Forest Road")
-patch /api/gate/"$gate_id" "{\"stage_id\":$stage_id}" "${anon[@]}" > /dev/null
+patch /api/gate/"$gate_id" "{\"stage_id\":$stage_id}" > /dev/null
 echo "    Event id=$ev1  Stage id=$stage_id  Gate assigned"
 t1=$now
 
@@ -187,7 +175,7 @@ echo ""
 echo "==> Rally Sweden 2025..."
 ev2=$(new_event "Rally Sweden 2025")
 stage_id=$(new_stage "$ev2" "SS1 - Forest Road")
-patch /api/gate/"$gate_id" "{\"stage_id\":$stage_id}" "${anon[@]}" > /dev/null
+patch /api/gate/"$gate_id" "{\"stage_id\":$stage_id}" > /dev/null
 echo "    Event id=$ev2  Stage id=$stage_id  Gate assigned"
 t2=$now
 
@@ -224,7 +212,7 @@ echo ""
 echo "==> Rally Norway 2025 (2 stages, submitted to Nordic)..."
 ev3=$(new_event "Rally Norway 2025")
 stage_id=$(new_stage "$ev3" "SS1 - Forest Road")
-patch /api/gate/"$gate_id" "{\"stage_id\":$stage_id}" "${anon[@]}" > /dev/null
+patch /api/gate/"$gate_id" "{\"stage_id\":$stage_id}" > /dev/null
 echo "    Event id=$ev3  Stage id=$stage_id  Gate assigned"
 t3=$now
 t3_2=$((t3 + 2 * 3600 * 1000))
@@ -242,8 +230,8 @@ finish_at "$gate_id" "$tag_b" "$((t3 + 335000))"    -71  # 4:05
 # Reassign gate to SS2 - Mountain Pass (disconnect it first — a gate can only
 # be moved while unassigned)
 stage2_id=$(new_stage "$ev3" "SS2 - Mountain Pass")
-patch /api/gate/"$gate_id" '{"stage_id":null}' "${anon[@]}" > /dev/null
-patch /api/gate/"$gate_id" "{\"stage_id\":$stage2_id}" "${anon[@]}" > /dev/null
+patch /api/gate/"$gate_id" '{"stage_id":null}' > /dev/null
+patch /api/gate/"$gate_id" "{\"stage_id\":$stage2_id}" > /dev/null
 echo "    SS1 done. Gate reassigned to stage2 id=$stage2_id"
 
 # SS2 - Mountain Pass
@@ -270,7 +258,7 @@ echo ""
 echo "==> Rally DNF Test (Regional Cup)..."
 ev4=$(new_event "Rally DNF Test")
 stage_id=$(new_stage "$ev4" "SS1 - DNF Test")
-patch /api/gate/"$gate_id" "{\"stage_id\":$stage_id}" "${anon[@]}" > /dev/null
+patch /api/gate/"$gate_id" "{\"stage_id\":$stage_id}" > /dev/null
 echo "    Event id=$ev4  Stage id=$stage_id  Gate assigned"
 t4=$now
 
@@ -289,7 +277,7 @@ finish_at "$gate_id" "$tag_b" "$((t4 + 345000))"  -73  # 90000 offset + 255000
 
 # Close the stage: inserts synthetic finish event for Diana (DNF penalty = 240000+30000=270000ms)
 echo "    Closing stage (applying DNF penalties)..."
-close_result=$(post /api/stage/"$stage_id"/close "" "${auth[@]}")
+close_result=$(post /api/stage/"$stage_id"/close "")
 echo "    Close result: $close_result"
 
 rally_dnf_id=$(submit_rally "$ev4" "$champ2_id")
@@ -313,12 +301,12 @@ echo "    Event id=$ev5  Open stage id=$open_stage_id (not closed, no starts)"
 # ---------------------------------------------------------------------------
 echo ""
 echo "==> Penalty Test..."
-penalty_champ_id=$(post /api/championship '{"name":"Penalty Cup"}' "${auth[@]}" | jq -r '.id')
+penalty_champ_id=$(post /api/championship '{"name":"Penalty Cup"}' | jq -r '.id')
 echo "    Penalty Cup id=$penalty_champ_id"
 
 ev6=$(new_event "Rally Penalty Test")
 penalty_stage_id=$(new_stage "$ev6" "SS1 - Penalty Test")
-patch /api/gate/"$gate_id" "{\"stage_id\":$penalty_stage_id}" "${anon[@]}" > /dev/null
+patch /api/gate/"$gate_id" "{\"stage_id\":$penalty_stage_id}" > /dev/null
 echo "    Event id=$ev6  Penalty stage id=$penalty_stage_id, gate reassigned"
 
 t5=$now
@@ -330,7 +318,7 @@ finish_at "$gate_id" "$tag_b" "$((t5 + 340000))"  -72   # Bob raw 5:10 (30s offs
 
 alice_penalty_finish_id=$(curl -sf "$BASE/api/stage/$penalty_stage_id/finishers" \
   | jq -r '.[] | select(.driver_name == "Alice Andersson") | .finish_event_id')
-patch /api/finish/"$alice_penalty_finish_id" '{"penalty_ms":15000}' "${auth[@]}" > /dev/null
+patch /api/finish/"$alice_penalty_finish_id" '{"penalty_ms":15000}' > /dev/null
 echo "    Applied 15s penalty to Alice (finish_event_id=$alice_penalty_finish_id)"
 echo "    Alice effective: 315000ms  Bob: 310000ms → Bob P1"
 

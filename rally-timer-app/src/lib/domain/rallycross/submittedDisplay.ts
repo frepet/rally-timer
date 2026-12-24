@@ -91,6 +91,7 @@ function submittedStanding(entries: RankedEntry[]) {
 		driver_name: latest.row.driver_name,
 		class_name: latest.row.class_name,
 		total_points: sum(entries.map((entry) => entry.points)),
+		best_position: Math.min(...entries.map((entry) => entry.display.position)),
 		best_total_ms: best?.best_total_ms ?? null,
 		best_total_laps: best?.best_total_laps ?? null,
 		best_total_full_distance: best?.best_total_full_distance ?? false,
@@ -115,8 +116,11 @@ export function buildRxDisplayFromSubmission(results: SubmittedHeatRow[]): RxDis
 		heats.flatMap((heat) => heat.entries),
 		({ row }) => row.driver_uuid ?? row.driver_name
 	);
-	const standings = addBestTotalGaps([...byDriver.values()].map(submittedStanding)).sort(
-		compareStandings
+	const standings = addBestTotalGaps(
+		[...byDriver.values()]
+			.map(submittedStanding)
+			.sort(compareStandings)
+			.map(({ best_position: _, ...standing }) => standing)
 	);
 	return {
 		standings,

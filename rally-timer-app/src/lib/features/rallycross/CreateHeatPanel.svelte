@@ -62,7 +62,7 @@
 			{/each}
 		</div>
 		{#if tooMany}
-			<p class="mt-2 text-sm text-amber-700 dark:text-amber-300">
+			<p class="warning-text mt-2">
 				{t.rxTooManyDrivers(maxDrivers)}
 			</p>
 		{/if}

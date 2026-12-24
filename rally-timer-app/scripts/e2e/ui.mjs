@@ -11,7 +11,7 @@ import { randomUUID } from 'node:crypto';
 import { chromium } from 'playwright-core';
 
 const STEP_TIMEOUT_MS = 10_000;
-/** The first visit to a page compiles it. */
+/** For opening a page, which loads all its code and data. */
 const LOAD_TIMEOUT_MS = 60_000;
 
 export async function verifyUi({ base, request, get }) {

@@ -1,5 +1,6 @@
 <script lang="ts">
-	import type { Driver, DriverClass } from '$lib/contracts/drivers';
+	import type { DriverClass } from '$lib/contracts/classes';
+	import type { Driver } from '$lib/contracts/drivers';
 	import { auth } from '$lib/stores/auth.svelte';
 	import { t } from '$lib/stores/locale.svelte';
 

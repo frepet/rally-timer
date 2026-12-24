@@ -4,11 +4,6 @@ import { defineConfig } from 'vitest/config';
 
 export default defineConfig({
 	plugins: [tailwindcss(), sveltekit()],
-	server: {
-		watch: {
-			ignored: ['database.sqlite*']
-		}
-	},
 	test: {
 		include: ['src/**/*.test.ts']
 	}

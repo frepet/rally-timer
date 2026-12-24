@@ -17,10 +17,11 @@
 
 	// svelte-ignore state_referenced_locally
 	const training = new TrainingAdmin(eventId);
+	const loading = new UserAction();
 	const deleting = new UserAction();
 
 	$effect(() => {
-		training.loadGates();
+		loading.run(() => training.loadGates());
 		const stopRefreshing = startLiveRefresh(training.refresh, eventId);
 		return () => {
 			stopRefreshing();

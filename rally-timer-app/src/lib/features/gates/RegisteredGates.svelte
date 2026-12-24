@@ -1,5 +1,7 @@
 <script lang="ts">
+	import { POLL_INTERVAL_MS } from '$lib/api/polling';
 	import type { Gate } from '$lib/contracts/gates';
+	import { SECOND_MS } from '$lib/domain/common/duration';
 	import { auth } from '$lib/stores/auth.svelte';
 	import { t } from '$lib/stores/locale.svelte';
 
@@ -21,7 +23,7 @@
 <section class="panel panel-body">
 	<div class="mb-4 flex items-center justify-between gap-2">
 		<h2 class="panel-title">{t.registeredGates}</h2>
-		<p class="hint">{t.autoUpdates}</p>
+		<p class="hint">{t.autoUpdates(POLL_INTERVAL_MS / SECOND_MS)}</p>
 	</div>
 	{#if gates?.length}
 		<div class="overflow-x-auto">

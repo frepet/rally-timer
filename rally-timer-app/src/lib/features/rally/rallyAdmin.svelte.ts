@@ -13,13 +13,14 @@ import { fetchGates } from '$lib/features/gates/gateActions';
 
 /** The state behind a rally's admin page, and everything an admin can do to it. */
 export class RallyAdmin {
-	stages = $state.raw<StageSummary[]>([]);
+	/** Null until loaded. */
+	stages = $state.raw<StageSummary[] | null>(null);
 	gates = $state.raw<Gate[]>([]);
 	dnfs = $state.raw<DnfEntry[]>([]);
 	readonly drivers: EventDrivers;
 	readonly canSubmit = $derived.by(() =>
 		eventReadyToSubmit(
-			this.stages.map((stage) => stage.is_closed),
+			(this.stages ?? []).map((stage) => stage.is_closed),
 			this.gates.some((gate) => gate.assigned_event_id === this.eventId)
 		)
 	);

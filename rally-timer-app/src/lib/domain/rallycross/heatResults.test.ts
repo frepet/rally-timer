@@ -333,6 +333,7 @@ describe('getHeatResults', () => {
 		class_name: 'A',
 		driver_uuid: `uuid-${driver_id}`,
 		total_points: 0,
+		best_position: 1,
 		best_total_ms: null,
 		best_total_laps: null,
 		best_total_full_distance: false,

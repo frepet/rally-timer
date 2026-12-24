@@ -63,7 +63,7 @@
 	</div>
 	<p class="hint mt-2 text-xs">{started ? t.relayRulesLocked : t.relayMinChangeHint}</p>
 	{#if started && config.closed_at === null && !config.gate_id}
-		<p class="mt-2 text-sm text-amber-700 dark:text-amber-300">{t.relayGateRunningWarning}</p>
+		<p class="warning-text mt-2">{t.relayGateRunningWarning}</p>
 	{/if}
 	<RelayRaceControl {relay} {started} ended={config.closed_at !== null} />
 </section>

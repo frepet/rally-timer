@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { Input } from 'flowbite-svelte';
-	import { TrashBinOutline } from 'flowbite-svelte-icons';
 
+	import DeleteButton from '$lib/components/DeleteButton.svelte';
 	import type { RelayTeam } from '$lib/contracts/relay';
 	import { t } from '$lib/stores/locale.svelte';
 	import { UserAction } from '$lib/ui/userAction.svelte';
@@ -65,16 +65,12 @@
 				onchange={saveName}
 			/>
 		</div>
-		<button
-			type="button"
-			class="rounded p-1 text-surface-400 hover:bg-surface-100 hover:text-red-500 disabled:opacity-30 dark:hover:bg-white/10 dark:hover:text-red-400"
-			title={t.relayDeleteTeam}
-			aria-label={t.relayDeleteTeam}
-			disabled={change.running || !deletable}
+		<DeleteButton
+			label={t.relayDeleteTeam}
+			size="sm"
 			onclick={deleteTeam}
-		>
-			<TrashBinOutline size="sm" />
-		</button>
+			disabled={change.running || !deletable}
+		/>
 	</div>
 	<ul class="space-y-1">
 		{#each team.members as member (member.driver_id)}

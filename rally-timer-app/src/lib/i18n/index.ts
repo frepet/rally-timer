@@ -2,6 +2,7 @@
 // by side. Use them through `t` from `$lib/stores/locale.svelte`.
 import * as championships from './championships';
 import * as christmas from './christmas';
+import * as classes from './classes';
 import * as common from './common';
 import * as drivers from './drivers';
 import * as events from './events';
@@ -17,6 +18,7 @@ import * as training from './training';
 export const sv = {
 	...championships.sv,
 	...christmas.sv,
+	...classes.sv,
 	...common.sv,
 	...drivers.sv,
 	...events.sv,
@@ -33,6 +35,7 @@ export const sv = {
 export const en: typeof sv = {
 	...championships.en,
 	...christmas.en,
+	...classes.en,
 	...common.en,
 	...drivers.en,
 	...events.en,

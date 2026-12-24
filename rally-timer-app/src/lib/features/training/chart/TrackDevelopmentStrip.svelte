@@ -2,16 +2,21 @@
 	import { formatMs } from '$lib/domain/common/duration';
 	import type { ChartRange } from '$lib/domain/training/chartRange';
 	import type { TrackDevelopmentInterval } from '$lib/domain/training/trackDevelopment';
-	import { t } from '$lib/stores/locale.svelte';
 	import { localClock } from '$lib/ui/localDate';
 
 	import { CHART_MARGIN } from './layout';
 
 	let {
 		name,
+		description,
 		intervals,
 		range
-	}: { name: string; intervals: TrackDevelopmentInterval[]; range: ChartRange } = $props();
+	}: {
+		name: string;
+		description: string;
+		intervals: TrackDevelopmentInterval[];
+		range: ChartRange;
+	} = $props();
 
 	const percentOfRange = (ms: number): number => (ms / (range.max - range.min)) * 100;
 
@@ -35,7 +40,7 @@
 	<div
 		class="relative h-3 overflow-hidden rounded-full"
 		role="img"
-		aria-label="{name}: {t.trainingTrackDevelopmentDescription}"
+		aria-label="{name}: {description}"
 	>
 		{#each intervals as { start_timestamp: start, end_timestamp: end, ...interval } (start)}
 			<span

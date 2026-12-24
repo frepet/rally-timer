@@ -29,14 +29,6 @@ function rankWithinClass(
 	);
 }
 
-/**
- * Within each (rally_id, class_id), assigns positions using the canonical rally ranking order.
- * Input must already be aggregated per driver (one entry per driver per rally per class).
- */
-export function rankRallyResultsByClass(rows: RallyDriverResult[]): RankedRallyDriverResult[] {
-	return rankWithinClass(rows, compareRallyDrivers);
-}
-
 /** Orders drivers as in the rallycross event's own standings. */
 function rallycrossComparator(rows: ChampionshipResultRow[]): Comparator {
 	const order = buildRxDisplayFromSubmission(rows).standings.map(

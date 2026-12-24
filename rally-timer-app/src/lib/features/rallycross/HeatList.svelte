@@ -1,7 +1,8 @@
 <script lang="ts">
-	import { EyeOutline, TrashBinOutline } from 'flowbite-svelte-icons';
+	import { EyeOutline } from 'flowbite-svelte-icons';
 
 	import { eventApiUrl } from '$lib/api/eventUrl';
+	import DeleteButton from '$lib/components/DeleteButton.svelte';
 	import type { HeatSummary } from '$lib/contracts/rallycross';
 	import { t } from '$lib/stores/locale.svelte';
 	import { UserAction } from '$lib/ui/userAction.svelte';
@@ -38,16 +39,7 @@
 						>
 							<EyeOutline size="xs" />
 						</a>
-						<button
-							type="button"
-							class="rounded p-1 text-surface-400 hover:bg-surface-100 hover:text-red-500 dark:hover:bg-white/10 dark:hover:text-red-400"
-							onclick={() => deleteHeat(heat)}
-							disabled={deleting.running}
-							aria-label={t.delete}
-							title={t.delete}
-						>
-							<TrashBinOutline size="xs" />
-						</button>
+						<DeleteButton onclick={() => deleteHeat(heat)} disabled={deleting.running} />
 					</div>
 				</div>
 				{#if heat.closed_at === null && heat.drivers.length}

@@ -8,6 +8,7 @@
 	import StageEventRow from '$lib/features/stage-events/StageEventRow.svelte';
 	import { auth } from '$lib/stores/auth.svelte';
 	import { t } from '$lib/stores/locale.svelte';
+	import { UserAction } from '$lib/ui/userAction.svelte';
 
 	import type { PageData } from './$types';
 
@@ -17,6 +18,7 @@
 	/** Null until loaded. */
 	let events = $state.raw<StageTimingEvent[] | null>(null);
 	let gates = $state.raw<Gate[] | null>(null);
+	const loading = new UserAction();
 	const stageGates = $derived(gates?.filter((gate) => gate.stage_id === data.stageId));
 
 	async function loadEvents(): Promise<void> {
@@ -27,7 +29,7 @@
 	}
 
 	$effect(() => {
-		loadEvents();
+		loading.run(loadEvents);
 	});
 	$effect(() => startPolling(loadGates));
 </script>
@@ -40,7 +42,7 @@
 				<ConnectedGate {gate} ondisconnected={loadGates} />
 			{:else}
 				{#if stageGates}
-					<p class="text-sm text-amber-700 dark:text-amber-300">{t.noGateAssignedWarning}</p>
+					<p class="warning-text">{t.noGateAssignedWarning}</p>
 				{/if}
 			{/each}
 		</div>

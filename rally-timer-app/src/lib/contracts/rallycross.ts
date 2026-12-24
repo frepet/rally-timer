@@ -1,3 +1,4 @@
+import type { PassStatus } from '$lib/domain/rallycross/countedPasses';
 import type { HeatResult } from '$lib/domain/rallycross/heat';
 
 export type RallycrossConfig = {
@@ -45,7 +46,7 @@ export type HeatSuggestions = {
 	standings: HeatCandidate[];
 };
 
-/** Every gate pass of one heat, driver by driver, and which of them counted. */
+/** Every gate pass of one heat, driver by driver, and what became of it. */
 export type HeatPassLog = {
 	heat: Heat & { event_id: number };
 	cooldown_ms: number;
@@ -55,6 +56,6 @@ export type HeatPassLog = {
 		driver_name: string;
 		class_name: string;
 		tag: string;
-		passes: { timestamp: number; counted: boolean }[];
+		passes: { timestamp: number; status: PassStatus }[];
 	}[];
 };

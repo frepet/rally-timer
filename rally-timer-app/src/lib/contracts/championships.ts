@@ -1,4 +1,4 @@
-import type { ChampionshipEvent } from '$lib/domain/championship/championshipEvents';
+import type { ChampionshipEvent } from '$lib/domain/championships/championshipEvents';
 
 /** `GET /api/championship` */
 export type Championship = { id: string; name: string; created_at: number; is_default: boolean };

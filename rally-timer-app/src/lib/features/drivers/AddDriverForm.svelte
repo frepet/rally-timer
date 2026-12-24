@@ -2,7 +2,7 @@
 	import { Button, Input } from 'flowbite-svelte';
 	import { onDestroy, tick } from 'svelte';
 
-	import type { DriverClass } from '$lib/contracts/drivers';
+	import type { DriverClass } from '$lib/contracts/classes';
 	import type { Gate } from '$lib/contracts/gates';
 	import { t } from '$lib/stores/locale.svelte';
 	import { UserAction } from '$lib/ui/userAction.svelte';

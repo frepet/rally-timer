@@ -2,12 +2,19 @@
 	import ClassChip from '$lib/components/ClassChip.svelte';
 	import type { HeatPassLog } from '$lib/contracts/rallycross';
 	import { formatMs } from '$lib/domain/common/duration';
+	import type { PassStatus } from '$lib/domain/rallycross/countedPasses';
 	import { t } from '$lib/stores/locale.svelte';
 	import { preciseClock } from '$lib/ui/localDate';
 
 	/** One driver's gate passes in a heat. */
 	let { driver, startedAt }: { driver: HeatPassLog['drivers'][number]; startedAt: number } =
 		$props();
+
+	const STATUS_LABELS: Record<PassStatus, () => string> = {
+		counted: () => t.rxPassCounted,
+		cooldown: () => t.rxPassFiltered,
+		'after-finish': () => t.rxPassAfterFinish
+	};
 </script>
 
 <section class="panel panel-body">
@@ -31,9 +38,9 @@
 					</tr>
 				</thead>
 				<tbody>
-					{#each driver.passes as { timestamp, counted }, i (timestamp)}
+					{#each driver.passes as { timestamp, status }, i (timestamp)}
 						{@const previous = driver.passes.at(i - 1)}
-						<tr class={{ 'opacity-60': !counted }}>
+						<tr class={{ 'opacity-60': status !== 'counted' }}>
 							<td>{i + 1}</td>
 							<td>{preciseClock(timestamp)}</td>
 							<td class="text-right">{formatMs(timestamp - startedAt)}</td>
@@ -41,8 +48,8 @@
 								{formatMs(i === 0 || !previous ? null : timestamp - previous.timestamp)}
 							</td>
 							<td>
-								<span class="chip {counted ? 'chip--ok' : 'chip--danger'}">
-									{counted ? t.rxPassCounted : t.rxPassFiltered}
+								<span class="chip {status === 'counted' ? 'chip--ok' : 'chip--danger'}">
+									{STATUS_LABELS[status]()}
 								</span>
 							</td>
 						</tr>

@@ -71,31 +71,10 @@ export async function addMissingDnfs(tx: Sql, eventId: number): Promise<MissingD
 	return { startsAdded: missing.length, dnfsAdded };
 }
 
-/**
- * Turns the driver's DNF into a finish with the given stage time, marked as
- * synthetic. Returns the finish's new timestamp; null when there is no DNF.
- */
-export async function replaceDnf(
-	tx: Sql,
-	stageId: number,
-	driverTag: string,
-	elapsedMs: number
-): Promise<number | null> {
-	const [dnf] = await tx<{ id: number; start_ms: number }[]>`
-		SELECT fe.id, se.ts_ms AS start_ms
-		FROM finish_events fe
-		JOIN drivers d ON d.tag = fe.tag
-		JOIN start_events se ON se.stage_id = fe.stage_id AND se.driver_id = d.id
-		WHERE fe.stage_id = ${stageId} AND fe.tag = ${driverTag} AND fe.dnf = true
-		-- A restart replaces earlier starts.
-		ORDER BY se.ts_ms DESC
-		LIMIT 1
-	`;
-	if (!dnf) return null;
-	const timestamp = Number(dnf.start_ms) + elapsedMs;
+/** Turns a placeholder into a finish at the given time, marked as synthetic. */
+export async function replaceDnf(tx: Sql, finishId: number, timestamp: number): Promise<void> {
 	await tx`
 		UPDATE finish_events SET timestamp = ${timestamp}, dnf = false, synthetic = true
-		WHERE id = ${dnf.id}
+		WHERE id = ${finishId}
 	`;
-	return timestamp;
 }

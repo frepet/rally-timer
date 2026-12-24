@@ -28,7 +28,8 @@
 		if (!confirm(t.closeStageConfirm)) return;
 		change.run(async () => {
 			const { dnfCount, gateMovedToStageId } = await rally.closeStage(stage.id);
-			const moved = gateMovedToStageId === null ? '' : t.gateMovedToStage(gateMovedToStageId);
+			const next = rally.stages?.find(({ id }) => id === gateMovedToStageId);
+			const moved = next ? t.gateMovedToStage(next.name) : '';
 			closedStatus = t.stageClosedStatus(dnfCount, moved);
 		});
 	}

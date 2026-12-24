@@ -5,7 +5,7 @@ import { requireMutableStageEvent } from '$lib/server/events/eventContext';
 import { assertEventSelection } from '$lib/server/events/eventSelection';
 import { readBody } from '$lib/server/http/body';
 import { replaceDnf } from '$lib/server/rally/dnfQueries';
-import { estimateStageTime } from '$lib/server/rally/timingQueries';
+import { fetchFixableDnf } from '$lib/server/rally/timingQueries';
 import { fixDnfSchema } from '$lib/server/schemas/rally';
 import { inTransaction } from '$lib/server/transaction';
 
@@ -17,11 +17,13 @@ export async function POST(event: RequestEvent): Promise<Response> {
 		await inTransaction(async (tx) => {
 			const { id: eventId } = await requireMutableStageEvent(stage_id, tx);
 			assertEventSelection(event.url, eventId);
-			const estimatedMs = await estimateStageTime(tx, eventId, stage_id, driver_tag);
-			if (estimatedMs === null) throw error(422, 'Not enough data to estimate time');
-			const timestamp = await replaceDnf(tx, stage_id, driver_tag, estimatedMs);
-			if (timestamp === null) throw error(404, 'DNF finish event not found');
-			return { estimated_ms: estimatedMs, new_timestamp: timestamp };
+			const dnf = await fetchFixableDnf(tx, eventId, stage_id, driver_tag);
+			if (dnf === null) throw error(404, 'The driver has no DNF on this stage');
+			const { finish_event_id, start_ms, estimated_ms } = dnf;
+			if (estimated_ms === null) throw error(422, 'Not enough data to estimate time');
+			const new_timestamp = start_ms + estimated_ms;
+			await replaceDnf(tx, finish_event_id, new_timestamp);
+			return { estimated_ms, new_timestamp };
 		})
 	);
 }

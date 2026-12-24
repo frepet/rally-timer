@@ -1,6 +1,6 @@
 import { error, json, type RequestEvent } from '@sveltejs/kit';
 
-import { buildChampionshipStandings } from '$lib/domain/championship/championshipStandings';
+import { buildChampionshipStandings } from '$lib/domain/championships/championshipStandings';
 import {
 	championshipExists,
 	fetchChampionshipResults

@@ -61,7 +61,7 @@
 		</div>
 	</div>
 	{#if !gateConnected}
-		<p class="mt-2 text-sm text-amber-700 dark:text-amber-300">{t.rxAssignGateBeforeStart}</p>
+		<p class="warning-text mt-2">{t.rxAssignGateBeforeStart}</p>
 	{/if}
 </section>
 

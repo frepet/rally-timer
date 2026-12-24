@@ -1,9 +1,9 @@
 import { describe, expect, it } from 'vitest';
 
 import type { HeatResult } from './heat';
-import { buildOverallLeaderboard, computeHeatPoints } from './overallLeaderboard';
+import { buildOverallLeaderboard, heatPlacings } from './overallLeaderboard';
 
-describe('computeHeatPoints', () => {
+describe('heatPlacings', () => {
 	const mkResult = (
 		driver_id: number,
 		driver_name: string,
@@ -31,37 +31,37 @@ describe('computeHeatPoints', () => {
 	});
 
 	it('1st of 3 gets 3 pts, last gets 1 pt', () => {
-		const pts = computeHeatPoints([
+		const pts = heatPlacings([
 			mkResult(1, 'Fast', 1, 100000, true),
 			mkResult(2, 'Mid', 1, 120000, true),
 			mkResult(3, 'Slow', 1, 140000, true)
 		]);
-		expect(pts.get(1)).toBe(3);
-		expect(pts.get(2)).toBe(2);
-		expect(pts.get(3)).toBe(1);
+		expect(pts.get(1)?.points).toBe(3);
+		expect(pts.get(2)?.points).toBe(2);
+		expect(pts.get(3)?.points).toBe(1);
 	});
 
 	it('points are overall across all classes', () => {
 		// 3 drivers from different classes race together
-		const pts = computeHeatPoints([
+		const pts = heatPlacings([
 			mkResult(1, 'A1', 1, 100000, true), // 1st overall → 3 pts
 			mkResult(2, 'B1', 2, 200000, true), // 3rd overall → 1 pt
 			mkResult(3, 'C1', 3, 150000, true) // 2nd overall → 2 pts
 		]);
-		expect(pts.get(1)).toBe(3);
-		expect(pts.get(3)).toBe(2);
-		expect(pts.get(2)).toBe(1);
+		expect(pts.get(1)?.points).toBe(3);
+		expect(pts.get(3)?.points).toBe(2);
+		expect(pts.get(2)?.points).toBe(1);
 	});
 
 	it('awards points by manual_position order', () => {
-		const pts = computeHeatPoints([
+		const pts = heatPlacings([
 			mkResult(1, 'Third', 1, null, true, 0, 3),
 			mkResult(2, 'First', 1, null, true, 0, 1),
 			mkResult(3, 'Second', 1, null, true, 0, 2)
 		]);
-		expect(pts.get(2)).toBe(3); // 1st place
-		expect(pts.get(3)).toBe(2); // 2nd place
-		expect(pts.get(1)).toBe(1); // 3rd place
+		expect(pts.get(2)?.points).toBe(3); // 1st place
+		expect(pts.get(3)?.points).toBe(2); // 2nd place
+		expect(pts.get(1)?.points).toBe(1); // 3rd place
 	});
 });
 

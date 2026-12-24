@@ -1,5 +1,5 @@
 <script lang="ts">
-	import type { DriverClass } from '$lib/contracts/drivers';
+	import type { DriverClass } from '$lib/contracts/classes';
 	import { classesInStartOrder } from '$lib/domain/drivers/driverLists';
 	import AddClassForm from '$lib/features/classes/AddClassForm.svelte';
 	import { fetchClasses } from '$lib/features/classes/classActions';

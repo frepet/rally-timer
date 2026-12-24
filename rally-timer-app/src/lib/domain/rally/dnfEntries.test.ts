@@ -2,16 +2,22 @@ import { expect, it } from 'vitest';
 
 import { listDnfs } from './dnfEntries';
 
-it('lists DNFs of known drivers with names', () => {
-	const dnfs = listDnfs({
-		drivers: [{ name: 'Alice', rfid_tag: 'A' }],
-		stages: [{ id: 1, name: 'SS1' }],
-		finish_events: [
-			{ stage_id: 1, tag: 'A', dnf: true },
-			{ stage_id: 1, tag: 'A', dnf: false },
-			{ stage_id: 1, tag: 'unknown', dnf: true },
-			{ stage_id: 9, tag: 'A', dnf: true }
-		]
-	});
-	expect(dnfs).toEqual([{ driver_name: 'Alice', driver_tag: 'A', stage_id: 1, stage_name: 'SS1' }]);
+const drivers = [
+	{ id: 1, name: 'Alice', rfid_tag: 'A' },
+	{ id: 2, name: 'Bo', rfid_tag: 'B' }
+];
+const stages = [{ id: 7, name: 'SS1' }];
+const start_events = [1, 2].map((driver_id) => ({ stage_id: 7, driver_id, ts: 1000 }));
+
+it('lists the DNFs that decide a result, not those a late finish has replaced', () => {
+	const finish_events = [
+		{ stage_id: 7, tag: 'A', ts: 90_000, dnf: true },
+		{ stage_id: 7, tag: 'B', ts: 90_000, dnf: true },
+		{ stage_id: 7, tag: 'B', ts: 95_000, dnf: false },
+		{ stage_id: 7, tag: 'unknown', ts: 90_000, dnf: true },
+		{ stage_id: 9, tag: 'A', ts: 90_000, dnf: true }
+	];
+	expect(listDnfs({ drivers, stages, start_events, finish_events })).toEqual([
+		{ driver_name: 'Alice', driver_tag: 'A', stage_id: 7, stage_name: 'SS1' }
+	]);
 });

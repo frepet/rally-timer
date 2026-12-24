@@ -1,6 +1,6 @@
 import type { Championship, ChampionshipDetail } from '$lib/contracts/championships';
-import type { ChampionshipEvent } from '$lib/domain/championship/championshipEvents';
-import type { ChampionshipResultRow } from '$lib/domain/championship/championshipRanking';
+import type { ChampionshipEvent } from '$lib/domain/championships/championshipEvents';
+import type { ChampionshipResultRow } from '$lib/domain/championships/championshipRanking';
 import { toNumber } from '$lib/server/bigint';
 import { sql } from '$lib/server/db';
 import { SETTINGS_ID } from '$lib/server/settings/settingsQueries';

@@ -1,7 +1,7 @@
 <script lang="ts">
 	import PositionBadge from '$lib/components/PositionBadge.svelte';
-	import type { ChampionshipEvent } from '$lib/domain/championship/championshipEvents';
-	import type { DriverStanding } from '$lib/domain/championship/standings';
+	import type { ChampionshipEvent } from '$lib/domain/championships/championshipEvents';
+	import type { DriverStanding } from '$lib/domain/championships/standings';
 	import { t } from '$lib/stores/locale.svelte';
 
 	/** The points of one class: in total, and for every round. */

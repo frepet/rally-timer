@@ -1,5 +1,6 @@
 <script lang="ts">
 	import { startLiveRefresh } from '$lib/api/liveRefresh';
+	import { UserAction } from '$lib/ui/userAction.svelte';
 
 	import { RelayAdmin } from './relayAdmin.svelte';
 	import RelayConfigPanel from './RelayConfigPanel.svelte';
@@ -11,10 +12,10 @@
 
 	// svelte-ignore state_referenced_locally
 	const relay = new RelayAdmin(eventId);
+	const loading = new UserAction();
 
 	$effect(() => {
-		relay.loadGates();
-		relay.drivers.load();
+		loading.run(() => Promise.all([relay.loadGates(), relay.drivers.load()]));
 		return startLiveRefresh(relay.refresh, eventId);
 	});
 </script>

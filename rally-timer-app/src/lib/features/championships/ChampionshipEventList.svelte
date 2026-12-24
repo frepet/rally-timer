@@ -2,7 +2,7 @@
 	import { CloseOutline } from 'flowbite-svelte-icons';
 
 	import { formatIsoDate } from '$lib/domain/common/dateTime';
-	import type { ChampionshipEvent } from '$lib/domain/championship/championshipEvents';
+	import type { ChampionshipEvent } from '$lib/domain/championships/championshipEvents';
 	import { auth } from '$lib/stores/auth.svelte';
 	import { t } from '$lib/stores/locale.svelte';
 	import { UserAction } from '$lib/ui/userAction.svelte';

@@ -1,6 +1,7 @@
 <script lang="ts">
 	import { startPolling } from '$lib/api/polling';
 	import { t } from '$lib/stores/locale.svelte';
+	import { UserAction } from '$lib/ui/userAction.svelte';
 
 	import AddStageForm from './AddStageForm.svelte';
 	import { RallyAdmin } from './rallyAdmin.svelte';
@@ -16,9 +17,10 @@
 
 	// svelte-ignore state_referenced_locally
 	const rally = new RallyAdmin(eventId);
+	const loading = new UserAction();
 
 	$effect(() => {
-		rally.drivers.load();
+		loading.run(() => rally.drivers.load());
 		return startPolling(rally.refresh);
 	});
 </script>
@@ -31,7 +33,7 @@
 			{#each rally.stages as stage (stage.id)}
 				<StageCard {rally} {stage} />
 			{:else}
-				<p class="empty">{t.noStagesYet}</p>
+				{#if rally.stages}<p class="empty">{t.noStagesYet}</p>{/if}
 			{/each}
 		</div>
 		<AddStageForm onadd={(name) => rally.addStage(name)} />

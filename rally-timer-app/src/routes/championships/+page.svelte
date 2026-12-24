@@ -4,8 +4,8 @@
 
 	import ClassTabs from '$lib/components/ClassTabs.svelte';
 	import NameModal from '$lib/components/NameModal.svelte';
-	import { championshipRounds } from '$lib/domain/championship/championshipEvents';
-	import { groupStandingsByClass } from '$lib/domain/championship/standings';
+	import { championshipRounds } from '$lib/domain/championships/championshipEvents';
+	import { groupStandingsByClass } from '$lib/domain/championships/standings';
 	import { ChampionshipAdmin } from '$lib/features/championships/championshipAdmin.svelte';
 	import ChampionshipEventList from '$lib/features/championships/ChampionshipEventList.svelte';
 	import ChampionshipToolbar from '$lib/features/championships/ChampionshipToolbar.svelte';

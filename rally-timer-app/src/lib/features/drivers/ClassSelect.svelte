@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { Select } from 'flowbite-svelte';
 
-	import type { DriverClass } from '$lib/contracts/drivers';
+	import type { DriverClass } from '$lib/contracts/classes';
 	import { t } from '$lib/stores/locale.svelte';
 
 	let {

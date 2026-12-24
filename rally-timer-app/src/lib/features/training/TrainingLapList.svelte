@@ -1,6 +1,5 @@
 <script lang="ts">
-	import { TrashBinOutline } from 'flowbite-svelte-icons';
-
+	import DeleteButton from '$lib/components/DeleteButton.svelte';
 	import RssiReading from '$lib/components/RssiReading.svelte';
 	import { formatMs } from '$lib/domain/common/duration';
 	import type { TrainingLap } from '$lib/domain/training/training';
@@ -56,14 +55,7 @@
 					</span>
 				{/if}
 				{#if ondelete}
-					<button
-						type="button"
-						class="rounded p-1 text-surface-400 hover:bg-red-50 hover:text-red-600 dark:hover:bg-red-500/10 dark:hover:text-red-400"
-						onclick={() => ondelete(lap.gate_event_id)}
-						aria-label={t.delete}
-					>
-						<TrashBinOutline size="xs" />
-					</button>
+					<DeleteButton onclick={() => ondelete(lap.gate_event_id)} />
 				{/if}
 			</div>
 		</li>

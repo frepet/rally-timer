@@ -1,7 +1,7 @@
-import type { DriverClass } from '$lib/contracts/drivers';
+import type { DriverClass } from '$lib/contracts/classes';
 import { sql } from '$lib/server/db';
 import { refuseDuplicate } from '$lib/server/pgErrors';
-import type { ClassUpdate } from '$lib/server/schemas/drivers';
+import type { ClassUpdate } from '$lib/server/schemas/classes';
 
 const NAME_TAKEN = 'A class with that name already exists';
 

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { drivingTimes, stageFinishers, type RecordedFinish } from './countedFinishes';
+import { drivingTimes, fixableDnf, stageFinishers, type RecordedFinish } from './countedFinishes';
 import type { StartRow } from './stageTimes';
 
 const start = (driver_id: number, ts_ms: number, stage_id = 1): StartRow => ({
@@ -67,5 +67,33 @@ describe('drivingTimes', () => {
 		expect(drivingTimes(restarted.starts, restarted.finishes)).toEqual([
 			{ driver_tag: 'T1', stage_id: 1, elapsed_ms: 30_000 }
 		]);
+	});
+});
+
+describe('fixableDnf', () => {
+	// Driver 1 needs half of driver 2's time on SS2, and has a DNF on SS1.
+	const starts = [start(1, 0), start(2, 0), start(1, 0, 2), start(2, 0, 2)];
+	const placeholder = finish(1, 1, 90_000, { dnf: true });
+	const others = [
+		finish(2, 2, 60_000),
+		finish(3, 1, 20_000, { stage_id: 2 }),
+		finish(4, 2, 40_000, { stage_id: 2 })
+	];
+
+	it('gives the placeholder with the time the driver would likely have set', () => {
+		expect(fixableDnf('T1', 1, starts, [placeholder, ...others])).toEqual({
+			finish_event_id: 1,
+			start_ms: 0,
+			estimated_ms: 30_000
+		});
+	});
+
+	it('refuses when a real finish was uploaded late', () => {
+		const late = finish(5, 1, 95_000);
+		expect(fixableDnf('T1', 1, starts, [placeholder, late, ...others])).toBeNull();
+	});
+
+	it('has no estimate without other results', () => {
+		expect(fixableDnf('T1', 1, starts, [placeholder])?.estimated_ms).toBeNull();
 	});
 });

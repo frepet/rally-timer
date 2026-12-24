@@ -3,8 +3,8 @@ import type { Championship, ChampionshipDetail } from '$lib/contracts/championsh
 import {
 	type ChampionshipEvent,
 	initialChampionship
-} from '$lib/domain/championship/championshipEvents';
-import type { DriverStanding } from '$lib/domain/championship/standings';
+} from '$lib/domain/championships/championshipEvents';
+import type { DriverStanding } from '$lib/domain/championships/standings';
 
 /** The championships, and the events and standings of the one being looked at. */
 export class ChampionshipAdmin {

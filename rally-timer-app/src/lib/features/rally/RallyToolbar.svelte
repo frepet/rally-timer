@@ -80,7 +80,7 @@
 <PenaltyModal
 	bind:open={() => modal.name === 'penalty', modal.setOpen}
 	eventId={rally.eventId}
-	stages={rally.stages}
+	stages={rally.stages ?? []}
 />
 <FixDnfModal bind:open={() => modal.name === 'fixDnf', modal.setOpen} {rally} />
 <SubmitEventModal

@@ -35,7 +35,8 @@ describe('compareStandings', () => {
 			driver_name,
 			total_points: 2,
 			best_total_ms: null,
-			best_total_laps: null
+			best_total_laps: null,
+			best_position: 1
 		});
 		expect(compareStandings(standing('Ada'), standing('Bo'))).toBeLessThan(0);
 	});
@@ -66,9 +67,10 @@ describe('submitting an event', () => {
 		const heats: (HeatResult & { driver_uuid: string })[] = [
 			result(1, 1, 'Sam', 60_000),
 			result(1, 2, 'Bo', 70_000),
-			result(1, 3, 'Cy', null),
+			result(1, 3, 'Zoe', null),
 			result(2, 4, 'Sam', 50_000),
 			result(2, 5, 'Di', 65_000),
+			result(2, 7, 'Al', null),
 			result(2, 6, 'Ed', null)
 		];
 		const live = buildOverallLeaderboard(heats);
@@ -77,6 +79,6 @@ describe('submitting an event', () => {
 		expect(submitted.map((s) => [s.driver_uuid, s.total_points])).toEqual(
 			live.map((s) => [`uuid-${s.driver_id}`, s.total_points])
 		);
-		expect(live.map((s) => s.driver_id)).toEqual([4, 1, 5, 2, 3, 6]);
+		expect(live.map((s) => s.driver_id)).toEqual([4, 1, 5, 2, 7, 3, 6]);
 	});
 });

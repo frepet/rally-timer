@@ -5,11 +5,13 @@ import { heatResultComparator } from './heatResults';
 import { timedLaps } from './laps';
 import { compareBestTotals, compareStandings, heatPoints, type BestTotal } from './standingsRules';
 
-/** Returns driver_id → points for one heat, ranked overall (all classes together). */
-export function computeHeatPoints(heatResults: HeatResult[]): Map<number, number> {
+/** Each driver's position and points in one heat, all classes together, by driver id. */
+export function heatPlacings(
+	heatResults: HeatResult[]
+): Map<number, { position: number; points: number }> {
 	const ranked = [...heatResults].sort(heatResultComparator);
 	const points = heatPoints(ranked);
-	return new Map(ranked.map((r, i) => [r.driver_id, points[i]]));
+	return new Map(ranked.map((r, i) => [r.driver_id, { position: i + 1, points: points[i] }]));
 }
 
 /** The driver's best timed finish; undefined when they have none. */
@@ -25,19 +27,21 @@ function bestHeat(results: HeatResult[]): HeatResult | undefined {
 
 /** The event's standings over the given heats. */
 export function buildOverallLeaderboard(allHeatResults: HeatResult[]): OverallStanding[] {
-	const pointsByHeat = [...Map.groupBy(allHeatResults, (r) => r.heat_number).values()].map(
-		computeHeatPoints
+	const placings = [...Map.groupBy(allHeatResults, (r) => r.heat_number).values()].map(
+		heatPlacings
 	);
 	const byDriver = Map.groupBy(allHeatResults, (r) => r.driver_id);
 
 	const leaderboard = [...byDriver].map(([driver_id, results]): OverallStanding => {
 		const best = bestHeat(results);
+		const own = placings.flatMap((heat) => heat.get(driver_id) ?? []);
 		return {
 			driver_id,
 			driver_name: results[0].driver_name,
 			class_id: results[0].class_id,
 			class_name: results[0].class_name,
-			total_points: sum(pointsByHeat.map((points) => points.get(driver_id) ?? 0)),
+			total_points: sum(own.map((placing) => placing.points)),
+			best_position: Math.min(...own.map((placing) => placing.position)),
 			best_total_ms: best?.total_ms ?? null,
 			best_total_laps: best?.lap_count ?? null,
 			best_total_full_distance: best?.laps_down === 0,

@@ -1,4 +1,4 @@
-import type { StageResult } from './dnfEstimation';
+import { estimateDnfTime, type StageResult } from './dnfEstimation';
 import { resolveOutcomes, type FinishRow, type StartRow } from './stageTimes';
 
 export type RecordedFinish = FinishRow & { id: number };
@@ -47,4 +47,30 @@ export function drivingTimes(starts: StartRow[], finishes: RecordedFinish[]): St
 		stage_id: start.stage_id,
 		elapsed_ms: elapsed_ms - finish.penalty_ms
 	}));
+}
+
+export type FixableDnf = {
+	/** The placeholder. */
+	finish_event_id: number;
+	start_ms: number;
+	/** The time the driver would likely have set; null without enough results. */
+	estimated_ms: number | null;
+};
+
+/** The driver's DNF on the stage; null when a real finish counts, or none at all. */
+export function fixableDnf(
+	driverTag: string,
+	stageId: number,
+	starts: StartRow[],
+	finishes: RecordedFinish[]
+): FixableDnf | null {
+	const outcome = resolveOutcomes(starts, finishes).find(
+		({ start }) => start.driver_tag === driverTag && start.stage_id === stageId
+	)?.outcome;
+	if (!outcome?.dnf) return null;
+	return {
+		finish_event_id: outcome.finish.id,
+		start_ms: outcome.start_ms,
+		estimated_ms: estimateDnfTime(driverTag, stageId, drivingTimes(starts, finishes))
+	};
 }

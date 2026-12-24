@@ -1,5 +1,5 @@
 import { api } from '$lib/api/apiClient';
-import type { DriverClass } from '$lib/contracts/drivers';
+import type { DriverClass } from '$lib/contracts/classes';
 
 type ClassFields = Omit<DriverClass, 'id'>;
 

@@ -21,13 +21,19 @@ export function heatPoints(ordered: { dnf: boolean }[]): number[] {
 	return ordered.map((row, i) => (row.dnf ? 0 : positionToPoints(i + 1, ordered.length)));
 }
 
-type Standing = BestTotal & { total_points: number; driver_name: string };
+type Standing = BestTotal & {
+	total_points: number;
+	/** The driver's best position in a heat, which also separates those who only have DNFs. */
+	best_position: number;
+	driver_name: string;
+};
 
-/** Event standings: heat points, then best heat total, then name. */
+/** Event standings: heat points, then best heat total, then best position, then name. */
 export function compareStandings(a: Standing, b: Standing): number {
 	return (
 		b.total_points - a.total_points ||
 		compareBestTotals(a, b) ||
+		a.best_position - b.best_position ||
 		a.driver_name.localeCompare(b.driver_name)
 	);
 }

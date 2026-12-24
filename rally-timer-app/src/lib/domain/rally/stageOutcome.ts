@@ -11,6 +11,8 @@ export type StageOutcome<Finish extends StageFinish = StageFinish> = {
 	elapsed_ms: number;
 	dnf: boolean;
 	synthetic: boolean;
+	/** The start it is measured from. */
+	start_ms: number;
 	/** The finish that decided it. */
 	finish: Finish;
 };
@@ -29,7 +31,7 @@ export function resolveStageOutcome<Finish extends StageFinish>(
 ): StageOutcome<Finish> | null {
 	if (starts.length === 0) return null;
 	const latestStart = Math.max(...starts);
-	const valid = finishes.filter((finish) => effectiveTimestamp(finish) >= latestStart);
+	const valid = finishes.filter((finish) => finish.timestamp >= latestStart);
 	if (valid.length === 0) return null;
 
 	// A real finish that arrives late replaces the placeholder.
@@ -42,6 +44,7 @@ export function resolveStageOutcome<Finish extends StageFinish>(
 		elapsed_ms: effectiveTimestamp(winning) - latestStart,
 		dnf,
 		synthetic: !dnf && winning.synthetic,
+		start_ms: latestStart,
 		finish: winning
 	};
 }

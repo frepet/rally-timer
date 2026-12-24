@@ -38,7 +38,7 @@
 
 	{#if relay.unassigned.length}
 		<div class="mb-4 rounded border border-amber-300 p-3 dark:border-amber-700">
-			<p class="mb-2 text-sm text-amber-700 dark:text-amber-300">
+			<p class="warning-text mb-2">
 				{t.relayUnassignedWarning(relay.unassigned.length)}
 			</p>
 			<ul class="grid gap-2 sm:grid-cols-2">

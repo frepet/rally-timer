@@ -2,7 +2,8 @@
 	import { Input } from 'flowbite-svelte';
 
 	import EditActions from '$lib/components/EditActions.svelte';
-	import type { Driver, DriverClass } from '$lib/contracts/drivers';
+	import type { DriverClass } from '$lib/contracts/classes';
+	import type { Driver } from '$lib/contracts/drivers';
 	import { auth } from '$lib/stores/auth.svelte';
 	import { t } from '$lib/stores/locale.svelte';
 	import { UserAction } from '$lib/ui/userAction.svelte';

@@ -1,6 +1,7 @@
 <script lang="ts">
 	import { startLiveRefresh } from '$lib/api/liveRefresh';
 	import { buildRxDisplay } from '$lib/domain/rallycross/liveDisplay';
+	import { UserAction } from '$lib/ui/userAction.svelte';
 
 	import ActiveHeatPanel from './ActiveHeatPanel.svelte';
 	import CreateHeatPanel from './CreateHeatPanel.svelte';
@@ -20,12 +21,12 @@
 
 	// svelte-ignore state_referenced_locally
 	const rallycross = new RallycrossAdmin(eventId);
+	const loading = new UserAction();
 	const announcer = new FinishAnnouncer();
 	const display = $derived(buildRxDisplay(rallycross.leaderboard));
 
 	$effect(() => {
-		rallycross.loadGates();
-		rallycross.drivers.load();
+		loading.run(() => Promise.all([rallycross.loadGates(), rallycross.drivers.load()]));
 		return startLiveRefresh(rallycross.refresh, eventId);
 	});
 

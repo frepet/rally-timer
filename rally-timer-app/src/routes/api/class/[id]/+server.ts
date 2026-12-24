@@ -1,10 +1,10 @@
 import { error, json, type RequestEvent } from '@sveltejs/kit';
 
 import { throwIfNotAdmin } from '$lib/server/auth/keycloak';
-import { deleteClass, updateClass } from '$lib/server/drivers/classQueries';
+import { deleteClass, updateClass } from '$lib/server/classes/classQueries';
 import { readBody } from '$lib/server/http/body';
 import { requireId } from '$lib/server/http/params';
-import { classUpdateSchema } from '$lib/server/schemas/drivers';
+import { classUpdateSchema } from '$lib/server/schemas/classes';
 
 const NOT_FOUND = 'Class not found';
 
