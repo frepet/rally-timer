@@ -75,7 +75,27 @@ describe('computeTrainingDriverResult', () => {
 });
 
 describe('buildTrainingLeaderboard', () => {
-	it('ranks drivers by best lap, then lap count, then name', () => {
+	it('separates equal best laps by lap count, then name', () => {
+		const timed = (driver_id: number, driver_name: string, ...timestamps: number[]) => ({
+			driver_id,
+			driver_name,
+			class_id: 1,
+			class_name: 'A',
+			tag: driver_name,
+			passes: timestamps.map((timestamp, i) => pass(driver_id * 10 + i, timestamp))
+		});
+		const board = buildTrainingLeaderboard(
+			[
+				timed(1, 'Bo', 1000, 3000),
+				timed(2, 'Anna', 1000, 3000),
+				timed(3, 'Cecilia', 1000, 3000, 6000)
+			],
+			1000
+		);
+		expect(board.map((d) => d.driver_name)).toEqual(['Cecilia', 'Anna', 'Bo']);
+	});
+
+	it('ranks drivers by best lap, those without one last', () => {
 		const drivers = [
 			{
 				driver_id: 1,

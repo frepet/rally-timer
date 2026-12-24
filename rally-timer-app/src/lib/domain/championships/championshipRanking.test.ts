@@ -12,7 +12,6 @@ describe('rankChampionshipResults', () => {
 	): ChampionshipResultRow => ({
 		rally_id: 'rx1',
 		rally_name: 'Måndagsrace',
-		event_type: 'rallycross',
 		stage_name: 'Rallycross heat 1',
 		driver_uuid: `uuid-${driver_name}`,
 		driver_name,
@@ -75,7 +74,6 @@ describe('rankChampionshipResults', () => {
 		): ChampionshipResultRow => ({
 			...rx(driver_name, 0, elapsed_ms),
 			rally_id: 'r1',
-			event_type: 'rally',
 			stage_name: 'SS1',
 			heat_position: null,
 			...over

@@ -85,7 +85,7 @@ export const en: typeof sv = {
 	relayStatusFinished: 'All finished',
 	relayStatusClosed: 'Ended',
 	relayFlagOut: 'Chequered flag is out',
-	relayRequired: (n: number) => `${n} laps`,
+	relayRequired: (n: number) => `${n} ${n === 1 ? 'lap' : 'laps'}`,
 	relayColors: {
 		red: 'Red',
 		blue: 'Blue',

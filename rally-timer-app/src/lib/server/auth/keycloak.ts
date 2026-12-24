@@ -3,8 +3,8 @@ import { createRemoteJWKSet, type JWTPayload, jwtVerify } from 'jose';
 import { env } from '$env/dynamic/private';
 import { env as publicEnv } from '$env/dynamic/public';
 
+import { hasAdminRole, type TokenRoles } from '$lib/auth/adminRole';
 import {
-	ADMIN_ROLE,
 	DEFAULT_CLIENT_ID,
 	DEFAULT_KEYCLOAK_REALM,
 	DEFAULT_KEYCLOAK_URL
@@ -30,15 +30,14 @@ function getJwks(): ReturnType<typeof createRemoteJWKSet> {
 	return cachedJwks;
 }
 
-export type KCPayload = JWTPayload & {
-	preferred_username?: string;
-	realm_access?: { roles?: string[] };
-	resource_access?: Record<string, { roles?: string[] }>;
-	scope?: string;
-	azp?: string;
-	aud?: string | string[];
-	iss?: string;
-};
+export type KCPayload = JWTPayload &
+	TokenRoles & {
+		preferred_username?: string;
+		scope?: string;
+		azp?: string;
+		aud?: string | string[];
+		iss?: string;
+	};
 
 export async function verifyJwt(token: string): Promise<KCPayload> {
 	const { payload } = await jwtVerify(token, getJwks(), {
@@ -58,14 +57,6 @@ export async function verifyJwt(token: string): Promise<KCPayload> {
 	return p;
 }
 
-export function hasRealmRole(p: KCPayload, role: string): boolean {
-	return !!p.realm_access?.roles?.includes(role);
-}
-
-export function hasClientRole(p: KCPayload, clientId: string, role: string): boolean {
-	return !!p.resource_access?.[clientId]?.roles?.includes(role);
-}
-
 const BEARER_PREFIX = 'Bearer ';
 
 /** Extract Bearer token or return null */
@@ -83,11 +74,7 @@ export async function requireAdmin(event: RequestEvent): Promise<AdminCheck> {
 
 	try {
 		const p = await verifyJwt(token);
-
-		// Accept either the client role <client>:admin or a realm admin role
-		const ok = hasClientRole(p, getClientId(), ADMIN_ROLE) || hasRealmRole(p, ADMIN_ROLE);
-
-		if (!ok) return { ok: false, status: 403, msg: 'Admins only' };
+		if (!hasAdminRole(p, getClientId())) return { ok: false, status: 403, msg: 'Admins only' };
 
 		return { ok: true, payload: p };
 	} catch {

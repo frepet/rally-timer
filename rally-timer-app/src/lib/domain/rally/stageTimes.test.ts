@@ -43,6 +43,17 @@ const finishRow = (
 });
 
 describe('buildStageTimes', () => {
+	it('numbers the stages in the order they were first started, also after a restart', () => {
+		const starts = [startRow(1, 7, 100), startRow(1, 3, 200), startRow(2, 7, 900)];
+		const order = buildStageTimes(starts, []).map((r) => [r.stage_name, r.stage_order]);
+		expect(new Map(order as [string, number][])).toEqual(
+			new Map([
+				['SS7', 0],
+				['SS3', 1]
+			])
+		);
+	});
+
 	it('returns empty array when there are no start events', () => {
 		expect(buildStageTimes([], [])).toEqual([]);
 	});

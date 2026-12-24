@@ -29,6 +29,10 @@ export function parseHeatStageName(stageName: string): number | null {
 	return match === null ? null : Number(match[1]);
 }
 
+/**
+ * Whether saved results are ranked and shown as heats. The stage names tell, because
+ * the event type was not saved with the oldest submissions.
+ */
 export function isRallycrossSubmission(results: { stage_name: string }[]): boolean {
 	return results.some((r) => parseHeatStageName(r.stage_name) !== null);
 }

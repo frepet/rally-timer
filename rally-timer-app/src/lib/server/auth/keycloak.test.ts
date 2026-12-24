@@ -4,15 +4,7 @@ import { jwtVerify } from 'jose';
 
 import { DEFAULT_CLIENT_ID } from '$lib/auth/keycloakDefaults';
 
-import {
-	getBearer,
-	getClientId,
-	hasClientRole,
-	hasRealmRole,
-	type KCPayload,
-	requireAdmin,
-	verifyJwt
-} from './keycloak';
+import { getBearer, getClientId, type KCPayload, requireAdmin, verifyJwt } from './keycloak';
 
 const publicEnv = vi.hoisted((): Record<string, string | undefined> => ({}));
 vi.mock('$env/dynamic/public', () => ({ env: publicEnv }));
@@ -83,19 +75,8 @@ describe('verifyJwt azp enforcement', () => {
 	});
 });
 
-describe('role helpers', () => {
-	it('hasClientRole / hasRealmRole', () => {
-		const p = payload({
-			resource_access: { [CLIENT_ID]: { roles: ['admin'] } },
-			realm_access: { roles: ['offline_access'] }
-		});
-		expect(hasClientRole(p, CLIENT_ID, 'admin')).toBe(true);
-		expect(hasClientRole(p, CLIENT_ID, 'nope')).toBe(false);
-		expect(hasRealmRole(p, 'offline_access')).toBe(true);
-		expect(hasRealmRole(p, 'admin')).toBe(false);
-	});
-
-	it('getBearer extracts the token', () => {
+describe('getBearer', () => {
+	it('extracts the token', () => {
 		expect(getBearer(evt('Bearer abc'))).toBe('abc');
 		expect(getBearer(evt())).toBeNull();
 	});

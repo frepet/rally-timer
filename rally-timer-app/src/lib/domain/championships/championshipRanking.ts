@@ -1,16 +1,15 @@
-import type { SubmittableEventType } from '$lib/domain/events/events';
 import {
 	aggregateRallyResults,
 	compareRallyDrivers,
 	type RallyDriverResult,
 	type RallyStageRow
 } from '$lib/domain/rally/rallyResults';
+import { isRallycrossSubmission } from '$lib/domain/rallycross/submission';
 import { buildRxDisplayFromSubmission } from '$lib/domain/rallycross/submittedDisplay';
 
 export type RankedRallyDriverResult = RallyDriverResult & { position: number };
 
 export type ChampionshipResultRow = RallyStageRow & {
-	event_type: SubmittableEventType;
 	stage_name: string;
 	best_lap_ms: number | null;
 	heat_position: number | null;
@@ -52,9 +51,7 @@ export function rankChampionshipResults(rows: ChampionshipResultRow[]): RankedRa
 	return [...Map.groupBy(rows, (row) => row.rally_id).values()].flatMap((eventRows) =>
 		rankWithinClass(
 			aggregateRallyResults(eventRows),
-			eventRows[0].event_type === 'rallycross'
-				? rallycrossComparator(eventRows)
-				: compareRallyDrivers
+			isRallycrossSubmission(eventRows) ? rallycrossComparator(eventRows) : compareRallyDrivers
 		)
 	);
 }

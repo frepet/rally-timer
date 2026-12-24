@@ -48,7 +48,7 @@ Shared by all features:
 | `src/lib/api/`               | How the browser reaches the server: requests, live updates, polling       |
 | `src/lib/audio/`             | Beeps, speech and the start countdown                                     |
 | `src/lib/stores/`            | Login state and language                                                  |
-| `src/lib/auth/`              | Login server defaults and the admin role, for browser and server alike    |
+| `src/lib/auth/`              | Login server defaults and who is an admin, for browser and server alike   |
 | `src/lib/themes/`            | The list of themes, for browser and server alike, and their decorations   |
 | `src/lib/domain/common/`     | Durations, rankings, statistics, scoring tables                           |
 | `src/lib/server/http/`       | Request bodies, path parameters and event streams                         |
@@ -73,7 +73,7 @@ Imports only go down this list:
 2. `features`: components and controllers for one feature. They may use other features' public
    pieces, such as `GateOptions`.
 3. `components`, `ui`, `api`, `audio`, `stores`, `themes`, `i18n`, `auth`: know nothing about any
-   feature. `auth` and `themes/siteTheme.ts` are plain constants that the server uses too.
+   feature. `auth` and `themes/siteTheme.ts` have no state, and the server uses them too.
 4. `server`: SQL, authentication, notifications. Never imported by browser code. SQL reads and
    writes rows; it does not score, rank or aggregate (no `CASE`/`SUM`/`COUNT` that encode a rule).
 5. `contracts`: types of what the API returns, shared by server and browser. No code.

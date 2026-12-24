@@ -1,7 +1,8 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { kcFetch } from '$lib/api/kcFetch';
-import { ADMIN_ROLE, DEFAULT_CLIENT_ID } from '$lib/auth/keycloakDefaults';
+import { ADMIN_ROLE, type TokenRoles } from '$lib/auth/adminRole';
+import { DEFAULT_CLIENT_ID } from '$lib/auth/keycloakDefaults';
 
 import { auth, initKeycloak, keycloak, refreshToken } from './auth.svelte';
 
@@ -10,7 +11,7 @@ const adapter = vi.hoisted(() => ({
 	authenticated: false,
 	token: undefined as string | undefined,
 	refreshToken: undefined as string | undefined,
-	resourceAccess: undefined as Record<string, { roles: string[] }> | undefined,
+	tokenParsed: undefined as TokenRoles | undefined,
 	init: vi.fn(),
 	updateToken: vi.fn(),
 	clearToken: vi.fn(),
@@ -45,7 +46,7 @@ beforeEach(async () => {
 		authenticated: true,
 		token: 'first',
 		refreshToken: 'refresh-first',
-		resourceAccess: { [DEFAULT_CLIENT_ID]: { roles: [ADMIN_ROLE] } }
+		tokenParsed: { resource_access: { [DEFAULT_CLIENT_ID]: { roles: [ADMIN_ROLE] } } }
 	});
 	adapter.updateToken.mockResolvedValue(false);
 	adapter.clearToken.mockImplementation(async () => {

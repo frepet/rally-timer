@@ -7,7 +7,6 @@ function row(driver: string, elapsed_ms: number, dnf = false): ChampionshipResul
 	return {
 		rally_id: 'r1',
 		rally_name: 'Norway',
-		event_type: 'rally',
 		stage_name: 'SS1',
 		driver_uuid: driver,
 		driver_name: driver,

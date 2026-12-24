@@ -28,7 +28,8 @@ export const sv = {
 	trainingChartSubtitle: 'Varven är placerade efter klockslaget då de avslutades.',
 	trainingChartFilter: 'Filtrera långsamma varv',
 	trainingChartThreshold: 'Över bästa',
-	trainingChartExcluded: (count: number) => `${count} långsamma varv dolda`,
+	trainingChartExcluded: (count: number) =>
+		count === 1 ? '1 långsamt varv dolt' : `${count} långsamma varv dolda`,
 	trainingChartPace: (laps: number) => `Tävlingsfart (${laps}-varvssnitt)`,
 	trainingTrackDevelopment: 'Banutveckling',
 	trainingTrackDevelopmentDescription: (laps: number, minutes: number) =>
@@ -75,7 +76,7 @@ export const en: typeof sv = {
 	trainingChartSubtitle: 'Laps are positioned by the wall-clock time when they finished.',
 	trainingChartFilter: 'Filter slow laps',
 	trainingChartThreshold: 'Above best',
-	trainingChartExcluded: (count: number) => `${count} slow laps hidden`,
+	trainingChartExcluded: (count: number) => `${count} slow ${count === 1 ? 'lap' : 'laps'} hidden`,
 	trainingChartPace: (laps: number) => `Race pace (${laps}-lap average)`,
 	trainingTrackDevelopment: 'Track development',
 	trainingTrackDevelopmentDescription: (laps: number, minutes: number) =>

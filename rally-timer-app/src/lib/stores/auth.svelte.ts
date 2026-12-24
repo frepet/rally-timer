@@ -1,8 +1,8 @@
 import Keycloak from 'keycloak-js';
 import { env } from '$env/dynamic/public';
 
+import { hasAdminRole } from '$lib/auth/adminRole';
 import {
-	ADMIN_ROLE,
 	DEFAULT_CLIENT_ID,
 	DEFAULT_KEYCLOAK_REALM,
 	DEFAULT_KEYCLOAK_URL
@@ -17,9 +17,7 @@ export const keycloak = new Keycloak({
 class AuthState {
 	isAuthenticated = $state(false);
 	token = $state<string | null>(null);
-	/** Roles for this app; others the user has are left out. */
-	clientRoles = $state<string[]>([]);
-	readonly isAdmin = $derived(this.clientRoles.includes(ADMIN_ROLE));
+	isAdmin = $state(false);
 }
 
 export const auth = new AuthState();
@@ -36,7 +34,7 @@ const KC_REFRESH_KEY = 'kc_refresh_token';
 function updateAuth(): void {
 	auth.isAuthenticated = true;
 	auth.token = keycloak.token ?? null;
-	auth.clientRoles = keycloak.resourceAccess?.[keycloak.clientId!]?.roles ?? [];
+	auth.isAdmin = hasAdminRole(keycloak.tokenParsed ?? {}, keycloak.clientId!);
 	if (keycloak.token) localStorage.setItem(KC_TOKEN_KEY, keycloak.token);
 	if (keycloak.refreshToken) localStorage.setItem(KC_REFRESH_KEY, keycloak.refreshToken);
 }
@@ -58,7 +56,7 @@ function endSession(): void {
 	clearStorage();
 	auth.isAuthenticated = false;
 	auth.token = null;
-	auth.clientRoles = [];
+	auth.isAdmin = false;
 }
 
 /**
@@ -79,7 +77,7 @@ export async function refreshToken(minValiditySeconds = MIN_TOKEN_VALIDITY_SECON
 export async function initKeycloak(): Promise<void> {
 	if (env.PUBLIC_SKIP_AUTH === 'true') {
 		auth.isAuthenticated = true;
-		auth.clientRoles = [ADMIN_ROLE];
+		auth.isAdmin = true;
 		return;
 	}
 	try {

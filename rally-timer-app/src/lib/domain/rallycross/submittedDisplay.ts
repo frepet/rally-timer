@@ -80,9 +80,9 @@ function rankSubmittedHeat(rows: SubmittedHeatRow[]): RankedEntry[] {
 	});
 }
 
-/** One driver's standing over all their heats, given in display order. */
+/** One driver's standing over all their heats, given latest first. */
 function submittedStanding(entries: RankedEntry[]) {
-	const latest = entries[entries.length - 1];
+	const [latest] = entries;
 	const [best] = entries
 		.map(({ row, display }) => ({
 			best_total_ms: row.dnf ? null : row.elapsed_ms,
@@ -92,7 +92,7 @@ function submittedStanding(entries: RankedEntry[]) {
 		.filter((total) => total.best_total_ms !== null)
 		.sort(compareBestTotals);
 	return {
-		driver_uuid: entries.findLast(({ row }) => row.driver_uuid)?.row.driver_uuid ?? null,
+		driver_uuid: entries.find(({ row }) => row.driver_uuid)?.row.driver_uuid ?? null,
 		driver_name: latest.row.driver_name,
 		class_name: latest.row.class_name,
 		total_points: sum(entries.map((entry) => entry.points)),
