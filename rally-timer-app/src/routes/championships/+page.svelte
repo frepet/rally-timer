@@ -50,7 +50,7 @@
 				{/if}
 			</section>
 		{:else}
-			<p class="hint">{t.loadingStandings}</p>
+			<p class="hint">{admin.loadFailed ? t.standingsLoadFailed : t.loadingStandings}</p>
 		{/if}
 	{:else if admin.all}
 		<section class="panel p-8 text-center">

@@ -89,12 +89,13 @@ export async function verifyUi({ base, request, get }) {
 		await visible(page.getByRole('heading', { name: `UI ${type} ${run}` }));
 	}
 
-	async function activateDriver() {
+	/** Makes the driver take part, or no longer if they already do. */
+	async function toggleDriver() {
 		await button('Active drivers').click();
 		await dialog.getByPlaceholder('Search drivers...').fill(driver.name);
 		await dialog.getByText(driver.name).waitFor();
 		await Promise.all([
-			page.waitForResponse((response) => response.request().method() === 'PUT' && response.ok()),
+			page.waitForResponse((response) => /participants\/\d+/.test(response.url()) && response.ok()),
 			dialog.locator('li label').click()
 		]);
 		await page.keyboard.press('Escape');
@@ -197,7 +198,7 @@ export async function verifyUi({ base, request, get }) {
 
 		await check('rally stage is set up and started', async () => {
 			await createEvent('rally');
-			await activateDriver();
+			await toggleDriver();
 			await page.getByRole('textbox', { name: 'Stage name' }).fill('UI stage');
 			await button('Add stage').click();
 			await visible(page.getByRole('heading', { name: 'UI stage' }));
@@ -232,9 +233,26 @@ export async function verifyUi({ base, request, get }) {
 
 		await check('rallycross heat is created, started and closed', async () => {
 			await createEvent('rallycross');
-			await activateDriver();
+			await toggleDriver();
 			await pickGate('Finish line gate');
+
+			// Steps taken while the first one is being saved count too.
+			const maxPerHeat = page.locator('#rallycross-max-per-heat');
+			const before = Number(await maxPerHeat.inputValue());
+			await page.route('**/api/rallycross?*', async (route) => {
+				await page.waitForTimeout(RENDER_MS);
+				await route.continue();
+			});
+			for (let step = 0; step < 3; step++) await maxPerHeat.press('ArrowUp');
+			await visible(page.getByText(`max ${before + 3})`));
+			assert.equal(Number(await maxPerHeat.inputValue()), before + 3);
+			await page.unroute('**/api/rallycross?*');
+
+			// Someone who leaves the event is no longer selected for the heat.
 			await page.getByText(`· 0 heats`).click();
+			await toggleDriver();
+			await visible(button('Create heat (0 drivers)'));
+			await toggleDriver();
 			await button('Create heat (1 driver)').click();
 			await button('Start heat').click();
 			await visible(page.getByText('Required:'));
@@ -257,7 +275,7 @@ export async function verifyUi({ base, request, get }) {
 
 		await check('relay is set up, started and ended', async () => {
 			await createEvent('relay');
-			await activateDriver();
+			await toggleDriver();
 			await button('Add team').click();
 			await visible(page.getByText('No drivers in this team yet.'));
 			await page.getByLabel('Add to team…').selectOption({ index: 1 });

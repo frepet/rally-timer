@@ -14,8 +14,11 @@ export class ChampionshipAdmin {
 	readonly selected = $derived(this.all?.find(({ id }) => id === this.#selectedId) ?? null);
 	/** The submitted events, oldest first. */
 	events = $state.raw<ChampionshipEvent[]>([]);
-	/** Null while loading. */
+	/** Null while loading, and when that failed. */
 	standings = $state.raw<DriverStanding[] | null>(null);
+	loadFailed = $state(false);
+	/** Counts the selections, as only the latest is shown. */
+	#selections = 0;
 
 	/** Loads the championships and selects one, unless one is selected already. */
 	async load(requestedId: string | null = null): Promise<void> {
@@ -26,17 +29,26 @@ export class ChampionshipAdmin {
 	}
 
 	async select(id: string): Promise<void> {
+		const selection = ++this.#selections;
+		if (this.#selectedId !== id) this.events = [];
 		this.#selectedId = id;
 		this.standings = null;
+		this.loadFailed = false;
 		const path = `/api/championship/${id}`;
-		const [detail, standings] = await Promise.all([
-			api.get<ChampionshipDetail>(path),
-			api.get<DriverStanding[]>(`${path}/standings`)
-		]);
-		// Another one may have been selected while this one was loading.
-		if (this.#selectedId !== id) return;
-		this.events = detail.rallies;
-		this.standings = standings;
+		try {
+			const [detail, standings] = await Promise.all([
+				api.get<ChampionshipDetail>(path),
+				api.get<DriverStanding[]>(`${path}/standings`)
+			]);
+			// Another one may have been selected while this one was loading.
+			if (this.#selections !== selection) return;
+			this.events = detail.rallies;
+			this.standings = standings;
+		} catch (e) {
+			if (this.#selections !== selection) return;
+			this.loadFailed = true;
+			throw e;
+		}
 	}
 
 	async create(name: string): Promise<void> {

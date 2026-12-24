@@ -13,10 +13,12 @@
 	let { rallycross, maxDrivers }: { rallycross: RallycrossAdmin; maxDrivers: number } = $props();
 
 	const selected = new SvelteSet<number>();
-	const tooMany = $derived(selected.size > maxDrivers);
 	const names = $derived(
 		new Map(rallycross.candidates.map(({ driver_id, driver_name }) => [driver_id, driver_name]))
 	);
+	// Someone who was selected can have left the event since.
+	const chosen = $derived([...selected].filter((id) => names.has(id)));
+	const tooMany = $derived(chosen.length > maxDrivers);
 	const creating = new UserAction();
 
 	function selectGroup(driverIds: number[]): void {
@@ -38,7 +40,7 @@
 				{#each rallycross.suggestedGroups as group, i (group.join())}
 					<Button
 						size="xs"
-						color={sameMembers(selected, group) ? 'blue' : 'alternative'}
+						color={sameMembers(chosen, group) ? 'blue' : 'alternative'}
 						onclick={() => selectGroup(group)}
 					>
 						{t.rxGroupLabel(i + 1)} ({group.map((id) => names.get(id)).join(', ')})
@@ -48,7 +50,7 @@
 		</div>
 	{/if}
 	<div class="mb-4">
-		<p class="hint mb-2">{t.rxSelectDrivers(selected.size, maxDrivers)}</p>
+		<p class="hint mb-2">{t.rxSelectDrivers(chosen.length, maxDrivers)}</p>
 		<div class="grid grid-cols-2 gap-2 sm:grid-cols-3">
 			{#each rallycross.candidates as driver (driver.driver_id)}
 				<Checkbox
@@ -69,9 +71,9 @@
 	</div>
 	<!-- The panel gives way to the created heat, so the selection starts over by itself. -->
 	<Button
-		onclick={() => creating.run(() => rallycross.createHeat([...selected]), t.rxCreateFailed)}
-		disabled={creating.running || selected.size === 0 || tooMany}
+		onclick={() => creating.run(() => rallycross.createHeat(chosen), t.rxCreateFailed)}
+		disabled={creating.running || chosen.length === 0 || tooMany}
 	>
-		{creating.running ? t.creating : t.rxCreateHeat(selected.size)}
+		{creating.running ? t.creating : t.rxCreateHeat(chosen.length)}
 	</Button>
 </section>

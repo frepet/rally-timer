@@ -27,6 +27,11 @@
 	const change = new UserAction();
 	const starLabel = $derived(selected.is_default ? t.unstarChampionship : t.starChampionship);
 
+	/** Has an action of its own, as another one can be chosen before the first has loaded. */
+	function select(id: string): void {
+		new UserAction().run(() => admin.select(id));
+	}
+
 	function remove(): void {
 		if (!confirm(t.deleteChampionshipConfirm(selected.name))) return;
 		change.run(() => admin.delete(selected.id));
@@ -39,7 +44,7 @@
 		placeholder=""
 		aria-label={t.navChampionships}
 		value={selected.id}
-		onchange={(e) => change.run(() => admin.select(e.currentTarget.value))}
+		onchange={(e) => select(e.currentTarget.value)}
 	>
 		{#each admin.all as { id, name } (id)}
 			<option value={id}>{name}</option>

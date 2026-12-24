@@ -1,6 +1,7 @@
 <script lang="ts">
-	import { t } from '$lib/stores/locale.svelte';
-	import { UserAction } from '$lib/ui/userAction.svelte';
+	import { untrack } from 'svelte';
+
+	import { AutoSave } from '$lib/ui/autoSave.svelte';
 
 	import NumberField from './NumberField.svelte';
 
@@ -24,15 +25,16 @@
 		onsave: (value: number) => Promise<unknown>;
 	} = $props();
 
-	// Only a new saved number replaces what is being typed, not every refresh of the page.
-	const saved = $derived(value);
+	const autoSave = new AutoSave<number>((number) => onsave(number));
+	// Only a new saved number replaces what is being typed: not every refresh of the
+	// page, and not the steps on the way while it is still being saved.
+	let settled = untrack(() => value);
+	const saved = $derived(autoSave.running ? settled : (settled = value));
 	let draft = $derived(saved);
-	const saving = new UserAction();
 
 	async function save(): Promise<void> {
 		// An emptied field gives null at runtime.
-		const done = draft != null && (await saving.run(() => onsave(draft), t.saveFailed));
-		if (!done) draft = saved;
+		if (draft == null || !(await autoSave.save(draft))) draft = saved;
 	}
 </script>
 
