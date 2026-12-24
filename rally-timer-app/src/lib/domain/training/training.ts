@@ -45,8 +45,8 @@ const passTime = (pass: TrainingPass): number => pass.timestamp;
 /**
  * Computes laps from a list of passes at a single gate. The first surviving
  * pass starts the clock; each subsequent pass yields one lap (delta to the
- * previous pass). Each lap is attributed to the pass that *ended* it, so
- * deleting that gate_event removes that specific lap.
+ * previous pass). Each lap is attributed to the pass that *ended* it. Without
+ * that pass, its time is part of the next lap, as after a false read.
  */
 export function computeTrainingLaps(passes: TrainingPass[], cooldownMs: number): TrainingLap[] {
 	const kept = filterByCooldown(passes, cooldownMs, passTime);

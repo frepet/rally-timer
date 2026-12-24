@@ -6,7 +6,7 @@ import { requireId } from '$lib/server/http/params';
 import { removeTrainingPass } from '$lib/server/training/trainingQueries';
 import { inTransaction } from '$lib/server/transaction';
 
-/** Removes the lap that ends with this gate pass. */
+/** Removes the gate pass that ends a lap; the lap's time goes to the next one. */
 export async function DELETE(event: RequestEvent): Promise<Response> {
 	await throwIfNotAdmin(event);
 	const passId = requireId(event.params.id);

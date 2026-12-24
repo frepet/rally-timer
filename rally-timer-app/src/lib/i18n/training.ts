@@ -14,7 +14,8 @@ export const sv = {
 	trainingMedianLap: 'Median',
 	trainingLastLap: 'Senaste',
 	trainingLapNumber: (n: number) => `Varv ${n}`,
-	trainingDeleteLapConfirm: 'Ta bort detta varv?',
+	trainingDeleteLapConfirm:
+		'Ta bort detta varv? Dess tid läggs till nästa varv, om det finns något.',
 	trainingDeleteLapFailed: 'Kunde inte ta bort varv:',
 	trainingClearFailed: 'Kunde inte starta ny session:',
 	trainingNewSessionConfirm: 'Starta ny session',
@@ -61,7 +62,7 @@ export const en: typeof sv = {
 	trainingMedianLap: 'Median',
 	trainingLastLap: 'Last',
 	trainingLapNumber: (n: number) => `Lap ${n}`,
-	trainingDeleteLapConfirm: 'Delete this lap?',
+	trainingDeleteLapConfirm: 'Delete this lap? Its time is added to the next lap, if there is one.',
 	trainingDeleteLapFailed: 'Failed to delete lap:',
 	trainingClearFailed: 'Failed to start new session:',
 	trainingNewSessionConfirm: 'Start new session',

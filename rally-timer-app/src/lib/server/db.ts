@@ -30,3 +30,8 @@ export const sql: Sql = new Proxy((() => {}) as unknown as Sql, {
 		return typeof value === 'function' ? (value as (...a: unknown[]) => unknown).bind(real) : value;
 	}
 });
+
+/** Throws when the database can't be reached. */
+export async function pingDatabase(): Promise<void> {
+	await sql`SELECT 1`;
+}

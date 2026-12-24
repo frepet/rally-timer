@@ -4,6 +4,8 @@ import { playTone } from '$lib/audio/beep';
 import { LAP_TONE, OUT_LAP_TONE } from '$lib/audio/tones';
 import type { EventGateChoice, Gate } from '$lib/contracts/gates';
 import type { TrainingConfig, TrainingState } from '$lib/contracts/training';
+import { sum } from '$lib/domain/common/stats';
+import { trainingSubmissionError } from '$lib/domain/events/eventRules';
 import { newPasses } from '$lib/domain/training/newPasses';
 import { fetchGates } from '$lib/features/gates/gateActions';
 
@@ -14,6 +16,14 @@ export class TrainingAdmin {
 	/** Null until loaded. */
 	state = $state.raw<TrainingState | null>(null);
 	gates = $state.raw<Gate[]>([]);
+	readonly canSubmit = $derived.by(
+		() =>
+			this.state !== null &&
+			trainingSubmissionError(
+				this.state.gate_id !== null,
+				sum(this.state.drivers.map((driver) => driver.lap_count))
+			) === null
+	);
 	readonly #api: ApiClient;
 
 	constructor(readonly eventId: number) {

@@ -9,6 +9,7 @@
 	import GateCooldownField from '$lib/features/gates/GateCooldownField.svelte';
 	import { t } from '$lib/stores/locale.svelte';
 	import { localDateTime } from '$lib/ui/localDate';
+	import { OpenModal } from '$lib/ui/openModal.svelte';
 	import { UserAction } from '$lib/ui/userAction.svelte';
 
 	import type { TrainingAdmin } from './trainingAdmin.svelte';
@@ -26,14 +27,12 @@
 		onsubmitted: () => void;
 	} = $props();
 
-	let submitModalOpen = $state(false);
-	let restartModalOpen = $state(false);
+	const modal = new OpenModal<'submit' | 'restart'>();
 	const disconnecting = new UserAction();
 	const restarting = new UserAction();
 
 	async function restart(): Promise<void> {
-		if (await restarting.run(() => training.restart(), t.trainingClearFailed))
-			restartModalOpen = false;
+		if (await restarting.run(() => training.restart(), t.trainingClearFailed)) modal.close();
 	}
 </script>
 
@@ -73,14 +72,14 @@
 			>
 				{t.trainingUnassignGate}
 			</Button>
-			<ResetButton class="ml-auto" onclick={() => (restartModalOpen = true)}>
+			<ResetButton class="ml-auto" onclick={() => (modal.name = 'restart')}>
 				{t.trainingClearButton}
 			</ResetButton>
 		{:else}
 			<Button
 				size="sm"
-				onclick={() => (submitModalOpen = true)}
-				disabled={!config.drivers.some((driver) => driver.lap_count > 0)}
+				onclick={() => (modal.name = 'submit')}
+				disabled={!training.canSubmit}
 				title={t.trainingSubmitDescription}
 			>
 				{t.trainingSubmitButton}
@@ -91,7 +90,7 @@
 </section>
 
 <ConfirmModal
-	bind:open={restartModalOpen}
+	bind:open={() => modal.name === 'restart', modal.setOpen}
 	title={t.trainingClearHeading}
 	description={t.trainingClearDescription}
 	confirmLabel={t.trainingNewSessionConfirm}
@@ -100,7 +99,7 @@
 	onconfirm={restart}
 />
 <SubmitEventModal
-	bind:open={submitModalOpen}
+	bind:open={() => modal.name === 'submit', modal.setOpen}
 	eventId={training.eventId}
 	{eventName}
 	endpoint="/api/submit-training"

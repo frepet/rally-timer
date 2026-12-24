@@ -27,6 +27,7 @@
 		});
 	});
 
+	// Like a UserAction, but with a status per row, so that several can be fixed at once.
 	async function fix(entry: DnfEntry): Promise<void> {
 		statuses.set(entry, { state: 'fixing' });
 		try {

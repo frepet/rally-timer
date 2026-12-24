@@ -27,9 +27,16 @@ describe('computeTrainingLaps', () => {
 		]);
 	});
 
-	it('attributes each lap to the ending gate_event so deletion is unambiguous', () => {
-		const laps = computeTrainingLaps([pass(10, 1000), pass(11, 3000)], 1000);
-		expect(laps[0].gate_event_id).toBe(11);
+	it('attributes each lap to the pass that ended it, without which its time goes to the next', () => {
+		const falseRead = pass(11, 3000);
+		const passes = [pass(10, 1000), falseRead, pass(12, 7000)];
+		const lapTimes = (kept: TrainingPass[]) =>
+			computeTrainingLaps(kept, 1000).map((lap) => [lap.gate_event_id, lap.lap_ms]);
+		expect(lapTimes(passes)).toEqual([
+			[11, 2000],
+			[12, 4000]
+		]);
+		expect(lapTimes(passes.filter((p) => p !== falseRead))).toEqual([[12, 6000]]);
 	});
 
 	it('drops double-blip passes via cooldown', () => {
