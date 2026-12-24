@@ -38,6 +38,7 @@ async function verifyBadInput({ base, request, get, createEvent, createStage }) 
 	await request('GET', url, undefined, 400);
 	const text = await (await fetch(base + url)).text();
 	assert.doesNotMatch(text, /invalid input syntax|postgres|syntax error/i);
+	await request('GET', '/api/events/9999999999', undefined, 400);
 	await request('POST', '/api/events', { type: 'rally', name: ' ' }, 400);
 
 	const [cls] = await get('/api/class');

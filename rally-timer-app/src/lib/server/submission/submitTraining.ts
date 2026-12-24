@@ -20,7 +20,7 @@ export async function prepareTrainingSubmission({
 	const inputs = await fetchTrainingDriverInputs(config, appEvent.id, tx);
 	const results = buildTrainingLeaderboard(inputs, config.cooldown_ms);
 	const lapCount = sum(results.map((result) => result.lap_count));
-	const reason = trainingSubmissionError(appEvent, gateAssigned, lapCount);
+	const reason = trainingSubmissionError(gateAssigned, lapCount);
 	if (reason) throw error(409, reason);
 
 	return async (submissionId) => {

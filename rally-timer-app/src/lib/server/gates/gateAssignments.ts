@@ -1,5 +1,6 @@
 import { error } from '@sveltejs/kit';
 
+import { sameMembers } from '$lib/domain/common/lists';
 import { type GateAssignment, gateAssignmentError } from '$lib/domain/gates/gateAssignment';
 import { toNumber } from '$lib/server/bigint';
 import type { Sql } from '$lib/server/db';
@@ -91,21 +92,30 @@ export async function releaseGate(tx: Sql, gateId: string, eventId: number): Pro
 	await tx`UPDATE relay SET gate_id = NULL WHERE gate_id = ${gateId} AND event_id = ${eventId}`;
 }
 
-export async function releaseEventGates(tx: Sql, eventId: number): Promise<void> {
+async function fetchEventGateIds(tx: Sql, eventId: number): Promise<string[]> {
 	const rows = await tx<{ gate_id: string }[]>`
 		SELECT gate_id FROM gate_assignments
 		WHERE event_id = ${eventId} AND released_at IS NULL
 		ORDER BY gate_id
 	`;
-	for (const row of rows) await releaseGate(tx, row.gate_id, eventId);
+	return rows.map((row) => row.gate_id);
 }
 
-/** Makes `gateId` the event's only gate; null leaves it without one. */
+export async function releaseEventGates(tx: Sql, eventId: number): Promise<void> {
+	for (const gateId of await fetchEventGateIds(tx, eventId)) await releaseGate(tx, gateId, eventId);
+}
+
+/**
+ * Makes `gateId` the event's only gate; null leaves it without one. A gate the
+ * event already has keeps its assignment.
+ */
 export async function replaceEventGate(
 	tx: Sql,
 	eventId: number,
 	gateId: string | null
 ): Promise<void> {
+	const wanted = gateId === null ? [] : [gateId];
+	if (sameMembers(await fetchEventGateIds(tx, eventId), wanted)) return;
 	await releaseEventGates(tx, eventId);
 	if (gateId !== null) await assignGate(tx, gateId, eventId);
 }

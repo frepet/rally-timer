@@ -18,7 +18,6 @@ export async function prepareRallycrossSubmission({
 }: SubmissionContext): Promise<SaveResults> {
 	const heats = await fetchHeats(appEvent.id, tx);
 	const reason = eventSubmissionError(
-		appEvent,
 		heats.map((heat) => heat.closed_at !== null),
 		gateAssigned
 	);

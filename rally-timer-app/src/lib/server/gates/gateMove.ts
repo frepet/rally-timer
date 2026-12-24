@@ -1,5 +1,7 @@
+import type { AppEvent, EventType } from '$lib/domain/events/events';
 import type { Sql } from '$lib/server/db';
-import { lockEvent } from '$lib/server/events/eventContext';
+import { lockEvent, requireMutableEvent, selectedEventId } from '$lib/server/events/eventContext';
+import type { EventGateChoice } from '$lib/server/schemas/common';
 
 import { openAssignment } from './gateAssignments';
 import { disconnectGate } from './gateDisconnect';
@@ -16,4 +18,18 @@ export async function releaseForMove(tx: Sql, gateId: string, eventId: number): 
 	const eventIds = [...new Set([current.event_id, eventId])].sort((a, b) => a - b);
 	for (const id of eventIds) await lockEvent(id, tx);
 	await disconnectGate(tx, gateId);
+}
+
+/**
+ * The event named by `?event_id=`, locked for a change of its settings. If those
+ * move a gate to it, the gate is free to be assigned afterwards.
+ */
+export async function lockEventForSettings(
+	tx: Sql,
+	url: URL,
+	type: EventType,
+	{ gate_id, move_gate }: EventGateChoice
+): Promise<AppEvent> {
+	if (move_gate && gate_id) await releaseForMove(tx, gate_id, selectedEventId(url));
+	return requireMutableEvent(url, type, tx);
 }

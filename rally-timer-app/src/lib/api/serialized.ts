@@ -1,7 +1,7 @@
 /**
  * Never runs `work` twice at the same time, so an older answer can't replace a
  * newer one. Asking while it runs gives one more run afterwards, however often
- * it was asked for.
+ * it was asked for. A failure is only reported if no other run follows it.
  */
 export function serialized(work: () => Promise<unknown>): () => Promise<void> {
 	let running = false;
@@ -16,7 +16,11 @@ export function serialized(work: () => Promise<unknown>): () => Promise<void> {
 		try {
 			do {
 				again = false;
-				await work();
+				try {
+					await work();
+				} catch (e) {
+					if (!again) throw e;
+				}
 			} while (again);
 		} finally {
 			running = false;

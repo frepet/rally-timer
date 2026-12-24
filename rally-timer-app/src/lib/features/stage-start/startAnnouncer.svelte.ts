@@ -74,7 +74,7 @@ export class StartAnnouncer {
 			speak(t.speechClassDone(lastStarted.class_name, waitingClass[0].class_name));
 			this.#pauseExplained = true;
 		} else if (noMoreDrivers && this.#calledFor !== null) {
-			speak(t.speechNoMoreDrivers);
+			speak(t.noMoreDrivers);
 			this.#pauseExplained = true;
 		}
 	}

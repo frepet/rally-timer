@@ -48,7 +48,6 @@ export const sv = {
 
 	// Relay - race control
 	relayStart: 'Starta loppet',
-	relayStarting: 'Startar…',
 	relayStartNeedsGate: 'Välj en grind innan start.',
 	relayStartNeedsTeams: 'Lägg till minst ett lag innan start.',
 	relayStartEmptyTeam: 'Varje lag behöver minst en förare.',
@@ -127,7 +126,6 @@ export const en: typeof sv = {
 
 	// Relay - race control
 	relayStart: 'Start race',
-	relayStarting: 'Starting…',
 	relayStartNeedsGate: 'Choose a gate before starting.',
 	relayStartNeedsTeams: 'Add at least one team before starting.',
 	relayStartEmptyTeam: 'Every team needs at least one driver.',

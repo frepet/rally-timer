@@ -63,7 +63,7 @@
 		<div class="modal-actions">
 			<Button color="alternative" onclick={() => (open = false)}>{t.cancel}</Button>
 			<Button onclick={save} disabled={saving.running || order.length === 0}>
-				{saving.running ? t.rxSavingOrder : t.rxSaveOrder}
+				{saving.running ? t.saving : t.rxSaveOrder}
 			</Button>
 		</div>
 	</div>

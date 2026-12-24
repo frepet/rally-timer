@@ -2,9 +2,10 @@ import { error } from '@sveltejs/kit';
 
 import type { AppEvent, EventType } from '$lib/domain/events/events';
 import { sql, type Sql } from '$lib/server/db';
+import { databaseId } from '$lib/server/schemas/common';
 
 function requireEventId(id: number): void {
-	if (!Number.isSafeInteger(id) || id <= 0) throw error(400, 'Invalid event id');
+	if (!databaseId.safeParse(id).success) throw error(400, 'Invalid event id');
 }
 
 function requireFound(event: AppEvent | undefined): AppEvent {

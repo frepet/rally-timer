@@ -56,7 +56,7 @@
 			title={blockerText}
 		>
 			<PlayOutline size="sm" class="mr-1" />
-			{secondsLeft ?? (change.running ? t.relayStarting : t.relayStart)}
+			{secondsLeft ?? (change.running ? t.starting : t.relayStart)}
 		</Button>
 		{#if blockerText}<span class="hint text-xs">{blockerText}</span>{/if}
 	{:else if ended}

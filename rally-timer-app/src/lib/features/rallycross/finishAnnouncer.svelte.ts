@@ -42,7 +42,7 @@ export class FinishAnnouncer {
 		}
 		for (const finisher of newFinishers(heat.results, this.#announced)) {
 			this.#announced.push(finisher.driver_id);
-			speak(t.speechRxFinished(finisher.driver_name, finisher.position));
+			speak(t.speechHeatFinisher(finisher.driver_name, finisher.position));
 		}
 	}
 }

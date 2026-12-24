@@ -19,7 +19,7 @@ export async function prepareRallySubmission({
 	gateAssigned
 }: SubmissionContext): Promise<SaveResults> {
 	const closedStages = await fetchClosedStages(tx, appEvent.id);
-	const reason = eventSubmissionError(appEvent, closedStages, gateAssigned);
+	const reason = eventSubmissionError(closedStages, gateAssigned);
 	if (reason) throw error(409, reason);
 
 	// On a closed stage everyone who started has a time, a DNF one if need be.

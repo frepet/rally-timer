@@ -18,7 +18,6 @@ export const sv = {
 	trainingDeleteLapFailed: 'Kunde inte ta bort varv:',
 	trainingClearFailed: 'Kunde inte starta ny session:',
 	trainingNewSessionConfirm: 'Starta ny session',
-	trainingRssi: 'RSSI',
 	trainingSubmitButton: 'Skicka träning till mästerskap',
 	trainingSubmitModal: 'Skicka träning till mästerskap',
 	trainingSubmitDescription:
@@ -66,7 +65,6 @@ export const en: typeof sv = {
 	trainingDeleteLapFailed: 'Failed to delete lap:',
 	trainingClearFailed: 'Failed to start new session:',
 	trainingNewSessionConfirm: 'Start new session',
-	trainingRssi: 'RSSI',
 	trainingSubmitButton: 'Submit training to championship',
 	trainingSubmitModal: 'Submit training to championship',
 	trainingSubmitDescription:

@@ -73,7 +73,7 @@
 				<Input id="newName" bind:value={name} placeholder={t.driverName} />
 			</div>
 			<div>
-				<label for="newClass" class="field-label">{t.classLabel}</label>
+				<label for="newClass" class="field-label">{t.classHeader}</label>
 				<ClassSelect id="newClass" {classes} bind:value={classId} />
 			</div>
 			<div>

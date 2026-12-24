@@ -24,3 +24,12 @@ it('can run again after a failure', async () => {
 	await run();
 	expect(work).toHaveBeenCalledTimes(2);
 });
+
+it('still runs once more when the run that was asked during fails', async () => {
+	const work = vi.fn().mockRejectedValueOnce(new Error('offline')).mockResolvedValue(undefined);
+	const run = serialized(work);
+	const done = run();
+	run();
+	await done;
+	expect(work).toHaveBeenCalledTimes(2);
+});

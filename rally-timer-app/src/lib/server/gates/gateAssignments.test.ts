@@ -2,7 +2,7 @@ import { beforeEach, expect, it, vi } from 'vitest';
 
 import type { Sql } from '$lib/server/db';
 
-import { assignGate, releaseGate } from './gateAssignments';
+import { assignGate, releaseGate, replaceEventGate } from './gateAssignments';
 
 vi.mock('$lib/server/db', () => ({ sql: vi.fn() }));
 const event = { id: 1, type: 'rally', name: 'A', created_at: 1, is_locked: false };
@@ -15,7 +15,9 @@ const tx = vi.fn(async (strings: TemplateStringsArray, ..._values: unknown[]) =>
 	if (query.includes('FROM events')) return [{ ...event, is_locked: locked }];
 	if (query.includes('FROM gates')) return [{ id: 'gate' }];
 	if (query.includes('FROM gate_assignments'))
-		return [{ id: 1, event_id: owner, stage_id: 5, assigned_at: 0, released_at: null }];
+		return [
+			{ id: 1, gate_id: 'gate', event_id: owner, stage_id: 5, assigned_at: 0, released_at: null }
+		];
 	if (query.includes('FROM stages')) return [{ id: 5 }];
 	return [];
 });
@@ -34,4 +36,9 @@ it('rejects assigning an occupied gate to a different event without changing own
 it('refuses to release a gate from a locked event', async () => {
 	locked = true;
 	await expect(releaseGate(tx as unknown as Sql, 'gate', 1)).rejects.toMatchObject({ status: 409 });
+});
+
+it('keeps the assignment of a gate that is chosen again', async () => {
+	await replaceEventGate(tx as unknown as Sql, 1, 'gate');
+	expect(queries.filter((q) => /INSERT|UPDATE/.test(q))).toEqual([]);
 });

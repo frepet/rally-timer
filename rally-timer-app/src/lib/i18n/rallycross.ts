@@ -15,7 +15,6 @@ export const sv = {
 	// Rallycross - leaderboard / heat list
 	rxHeatsHeading: 'Heat',
 	rxOverallStandings: 'Sammanlagd ställning',
-	rxPoints: 'Poäng',
 	rxBestTime: 'Bästa tid',
 	rxWaitingForHeats: 'Väntar på att heat ska köras.',
 
@@ -32,9 +31,9 @@ export const sv = {
 	rxDeltaColumn: 'Diff',
 	rxStartHeat: 'Starta heat',
 	rxAnnounceFinishers: 'Läs upp målgång',
+	speechHeatFinisher: (name: string, position: number) => `${name}, plats ${position}`,
 	moveUp: 'Flytta upp',
 	moveDown: 'Flytta ner',
-	rxStartingHeat: 'Startar…',
 	rxAssignGateBeforeStart: 'Tilldela en grind i inställningar innan start.',
 	rxCreateNextHeat: 'Skapa nästa heat',
 	rxSuggestedGroups: 'Förslag baserat på ställning:',
@@ -58,11 +57,9 @@ export const sv = {
 	rxManualOrderTitle: 'Manuell målgångsordning',
 	rxManualOrderHint: 'Ordna förarna i den ordning de korsade mållinjen. Överst = 1:a plats.',
 	rxSaveOrder: 'Spara ordning',
-	rxSavingOrder: 'Sparar…',
 	rxManualCloseFailed: 'Kunde inte spara ordning:',
 
 	// Rallycross - gate events detail page
-	rxViewEvents: 'Händelser',
 	rxEventsPageTitle: (n: number) => `Heat ${n} — händelser`,
 	rxEventsBack: '← Rallycross',
 	rxPassTime: 'Klockslag',
@@ -94,7 +91,6 @@ export const en: typeof sv = {
 	// Rallycross - leaderboard / heat list
 	rxHeatsHeading: 'Heats',
 	rxOverallStandings: 'Overall standings',
-	rxPoints: 'Points',
 	rxBestTime: 'Best time',
 	rxWaitingForHeats: 'Waiting for heats to run.',
 
@@ -111,9 +107,9 @@ export const en: typeof sv = {
 	rxDeltaColumn: 'Gap',
 	rxStartHeat: 'Start heat',
 	rxAnnounceFinishers: 'Announce finishers',
+	speechHeatFinisher: (name: string, position: number) => `${name}, position ${position}`,
 	moveUp: 'Move up',
 	moveDown: 'Move down',
-	rxStartingHeat: 'Starting…',
 	rxAssignGateBeforeStart: 'Assign a gate in settings before starting.',
 	rxCreateNextHeat: 'Create next heat',
 	rxSuggestedGroups: 'Suggested groups based on standings:',
@@ -137,11 +133,9 @@ export const en: typeof sv = {
 	rxManualOrderTitle: 'Manual finish order',
 	rxManualOrderHint: 'Arrange drivers in the order they crossed the finish line. Top = 1st place.',
 	rxSaveOrder: 'Save order',
-	rxSavingOrder: 'Saving…',
 	rxManualCloseFailed: 'Could not save order:',
 
 	// Rallycross - gate events detail page
-	rxViewEvents: 'Events',
 	rxEventsPageTitle: (n: number) => `Heat ${n} — events`,
 	rxEventsBack: '← Rallycross',
 	rxPassTime: 'Clock',

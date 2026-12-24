@@ -20,7 +20,6 @@ export const sv = {
 	openStartTitle: 'Öppna start',
 	selectGateFirst: 'Välj grind först',
 	closeStageButton: 'Stäng sträcka',
-	eventsButton: 'Händelser',
 	addStage: 'Lägg till',
 
 	// Penalty modal
@@ -69,7 +68,6 @@ export const en: typeof sv = {
 	openStartTitle: 'Open start',
 	selectGateFirst: 'Select gate first',
 	closeStageButton: 'Close stage',
-	eventsButton: 'Events',
 	addStage: 'Add stage',
 
 	// Penalty modal

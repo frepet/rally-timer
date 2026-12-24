@@ -37,7 +37,7 @@
 				<tr>
 					<th class="w-10">#</th>
 					<th>{t.driverHeader}</th>
-					<th>{t.classColumn}</th>
+					<th>{t.classHeader}</th>
 				</tr>
 			</thead>
 			<tbody>

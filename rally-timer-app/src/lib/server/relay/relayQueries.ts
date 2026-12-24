@@ -32,7 +32,7 @@ export async function updateRelayConfig(
 	const reason = relayConfigChangeError(current, rules);
 	if (reason) throw error(409, reason);
 
-	if (gate_id !== undefined && gate_id !== current.gate_id) {
+	if (gate_id !== undefined) {
 		await replaceEventGate(tx, eventId, gate_id);
 		await tx`UPDATE relay SET gate_id = ${gate_id} WHERE event_id = ${eventId}`;
 	}

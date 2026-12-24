@@ -56,7 +56,7 @@
 			</Button>
 			<Button size="sm" onclick={start} disabled={starting.running || !gateConnected}>
 				<PlayOutline size="sm" class="mr-1" />
-				{secondsLeft ?? (starting.running ? t.rxStartingHeat : t.rxStartHeat)}
+				{secondsLeft ?? (starting.running ? t.starting : t.rxStartHeat)}
 			</Button>
 		</div>
 	</div>

@@ -33,8 +33,8 @@
 						<a
 							href="/rallycross/heat/{heat.id}"
 							class="rounded p-1 text-surface-400 hover:bg-surface-100 hover:text-surface-700 dark:hover:bg-white/10 dark:hover:text-surface-200"
-							aria-label={t.rxViewEvents}
-							title={t.rxViewEvents}
+							aria-label={t.eventsButton}
+							title={t.eventsButton}
 						>
 							<EyeOutline size="xs" />
 						</a>

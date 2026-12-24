@@ -1,6 +1,6 @@
 import { z } from 'zod';
 
-import { idParam, tagText, titleText } from './common';
+import { databaseId, idParam, tagText, titleText } from './common';
 
 const MAX_START_DELAY_S = 600;
 const DEFAULT_LEAD_IN_S = 10;
@@ -35,5 +35,5 @@ export type FinishUpdate = z.infer<typeof finishUpdateSchema>;
 
 export const fixDnfSchema = z.object({
 	driver_tag: tagText,
-	stage_id: z.number().int().positive()
+	stage_id: databaseId
 });

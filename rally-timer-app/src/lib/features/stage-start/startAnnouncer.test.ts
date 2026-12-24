@@ -74,7 +74,7 @@ describe('when enabled', () => {
 		updateAt(15_000, [alice, bob], []);
 		updateAt(30_000, [alice, bob], []);
 		updateAt(31_000, [alice, bob], []);
-		expect(spoken()).toEqual([t.speechNextDriver('D2'), t.speechNoMoreDrivers]);
+		expect(spoken()).toEqual([t.speechNextDriver('D2'), t.noMoreDrivers]);
 	});
 
 	it('stays quiet when a class was stopped halfway', () => {

@@ -23,7 +23,7 @@
 				<tr>
 					<th class="w-12">#</th>
 					<th>{t.driverHeader}</th>
-					<th class="text-right">{t.rxPoints}</th>
+					<th class="text-right">{t.pointsHeader}</th>
 					<th class="text-right">{t.bestLapColumn}</th>
 					<th class="text-right">{t.medianLapColumn}</th>
 					<th class="text-right">{t.rxBestTime}</th>

@@ -50,7 +50,7 @@
 			<div class="flex items-center gap-3">
 				{#if lap.rssi !== null}
 					<span class="stat text-surface-400">
-						{t.trainingRssi}
+						{t.rssiHeader}
 						<RssiReading rssi={lap.rssi} delta={lap.rssi_delta ?? null} />
 					</span>
 				{/if}

@@ -12,7 +12,6 @@ export const sv = {
 	standingsLoadFailed: 'Tabellen kunde inte hämtas.',
 	noResultsSubmitRally: 'Inga poänggivande resultat än. Skicka in ett rally för att se tabellen.',
 	goToManage: 'Gå till Hantera →',
-	pointsHeader: 'Poäng',
 	positionHeader: 'Plac',
 	deleteChampionshipConfirm: (name: string) =>
 		`Ta bort mästerskapet "${name}"? Detta går inte att ångra.`,
@@ -46,7 +45,6 @@ export const en: typeof sv = {
 	standingsLoadFailed: 'The standings could not be loaded.',
 	noResultsSubmitRally: 'No point-scoring results yet. Submit a rally to see the standings.',
 	goToManage: 'Go to Manage →',
-	pointsHeader: 'Points',
 	positionHeader: 'Pos',
 	deleteChampionshipConfirm: (name: string) =>
 		`Delete championship "${name}"? This cannot be undone.`,

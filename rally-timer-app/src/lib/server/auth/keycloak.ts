@@ -30,14 +30,7 @@ function getJwks(): ReturnType<typeof createRemoteJWKSet> {
 	return cachedJwks;
 }
 
-export type KCPayload = JWTPayload &
-	TokenRoles & {
-		preferred_username?: string;
-		scope?: string;
-		azp?: string;
-		aud?: string | string[];
-		iss?: string;
-	};
+export type KCPayload = JWTPayload & TokenRoles & { azp?: string };
 
 export async function verifyJwt(token: string): Promise<KCPayload> {
 	const { payload } = await jwtVerify(token, getJwks(), {
@@ -65,7 +58,7 @@ export function getBearer(event: RequestEvent): string | null {
 	return auth.startsWith(BEARER_PREFIX) ? auth.slice(BEARER_PREFIX.length) : null;
 }
 
-type AdminCheck = { ok: false; status: number; msg: string } | { ok: true; payload: KCPayload };
+type AdminCheck = { ok: false; status: number; msg: string } | { ok: true };
 
 /** Whether the request comes from an admin, and if not how to answer it. */
 export async function requireAdmin(event: RequestEvent): Promise<AdminCheck> {
@@ -76,7 +69,7 @@ export async function requireAdmin(event: RequestEvent): Promise<AdminCheck> {
 		const p = await verifyJwt(token);
 		if (!hasAdminRole(p, getClientId())) return { ok: false, status: 403, msg: 'Admins only' };
 
-		return { ok: true, payload: p };
+		return { ok: true };
 	} catch {
 		return { ok: false, status: 401, msg: 'Invalid or expired token' };
 	}

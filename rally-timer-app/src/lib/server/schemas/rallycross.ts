@@ -1,18 +1,17 @@
 import { z } from 'zod';
 
-import { cooldownMs, eventGateChoice } from './common';
+import { cooldownMs, databaseId, eventGateChoice } from './common';
 
 const MAX_DRIVERS_PER_HEAT = 20;
 const MAX_LAPS = 50;
 
-export const rallycrossConfigSchema = z.object({
-	...eventGateChoice,
+export const rallycrossConfigSchema = eventGateChoice.extend({
 	cooldown_ms: cooldownMs.optional(),
 	max_per_heat: z.number().int().min(1).max(MAX_DRIVERS_PER_HEAT).optional(),
 	required_laps: z.number().int().min(1).max(MAX_LAPS).optional()
 });
 
-const driverIds = z.array(z.number().int().positive()).min(1);
+const driverIds = z.array(databaseId).min(1);
 
 export const heatCreateSchema = z.object({ driver_ids: driverIds });
 

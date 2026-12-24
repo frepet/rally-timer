@@ -2,12 +2,8 @@ import { json, type RequestEvent } from '@sveltejs/kit';
 
 import type { RallycrossState } from '$lib/contracts/rallycross';
 import { throwIfNotAdmin } from '$lib/server/auth/keycloak';
-import {
-	requireEvent,
-	requireMutableEvent,
-	selectedEventId
-} from '$lib/server/events/eventContext';
-import { releaseForMove } from '$lib/server/gates/gateMove';
+import { requireEvent, requireMutableEvent } from '$lib/server/events/eventContext';
+import { lockEventForSettings } from '$lib/server/gates/gateMove';
 import { fetchGateName } from '$lib/server/gates/gateQueries';
 import { readBody } from '$lib/server/http/body';
 import {
@@ -33,12 +29,10 @@ export async function GET({ url }: RequestEvent): Promise<Response> {
 
 export async function PATCH(event: RequestEvent): Promise<Response> {
 	await throwIfNotAdmin(event);
-	const { move_gate, ...update } = await readBody(event, rallycrossConfigSchema);
+	const settings = await readBody(event, rallycrossConfigSchema);
 	const config = await inTransaction(async (tx) => {
-		if (move_gate && update.gate_id)
-			await releaseForMove(tx, update.gate_id, selectedEventId(event.url));
-		const { id } = await requireMutableEvent(event.url, 'rallycross', tx);
-		await updateRallycrossConfig(tx, id, update);
+		const { id } = await lockEventForSettings(tx, event.url, 'rallycross', settings);
+		await updateRallycrossConfig(tx, id, settings);
 		return fetchRallycrossConfig(id, tx);
 	});
 	return json({ updated: true, ...config });
