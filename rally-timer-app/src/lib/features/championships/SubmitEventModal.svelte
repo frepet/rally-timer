@@ -75,7 +75,7 @@
 				<p class="font-semibold text-surface-900 dark:text-white">{eventName}</p>
 			</div>
 			<div>
-				<p class="mb-2 text-sm font-medium">{t.submitToChampionshipLabel}</p>
+				<p class="mb-2 text-sm font-medium">{t.submitToChampionship}</p>
 				<ul class="max-h-48 space-y-1 overflow-y-auto">
 					{#each championships as { id, name } (id)}
 						<li>
@@ -93,7 +93,7 @@
 						</li>
 					{:else}
 						<li class="text-sm text-surface-500 dark:text-surface-400">
-							{t.noChampionshipsYetCreate}
+							{t.noChampionshipsYet}
 							<a href="/championships" class="link">{t.createOne}</a>
 						</li>
 					{/each}

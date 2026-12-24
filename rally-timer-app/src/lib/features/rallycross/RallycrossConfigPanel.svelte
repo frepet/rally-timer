@@ -92,7 +92,7 @@
 				title={t.eventSubmissionWarning}
 			>
 				<AwardOutline size="sm" class="mr-1" />
-				{t.submitToChampionshipButton}
+				{t.submitToChampionship}
 			</Button>
 		{/if}
 		{#if !config.gate_id}<span class="hint text-xs">{t.rxAssignGateFirst}</span>{/if}

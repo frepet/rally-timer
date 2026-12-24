@@ -2,8 +2,8 @@
 	import { Button } from 'flowbite-svelte';
 	import { PlayOutline, StopOutline } from 'flowbite-svelte-icons';
 
-	import { runCountdown } from '$lib/audio/startCountdown';
 	import ConfirmModal from '$lib/components/ConfirmModal.svelte';
+	import CountdownButton from '$lib/components/CountdownButton.svelte';
 	import ResetButton from '$lib/components/ResetButton.svelte';
 	import ActiveDriversModal from '$lib/features/drivers/ActiveDriversModal.svelte';
 	import { t } from '$lib/stores/locale.svelte';
@@ -17,7 +17,6 @@
 
 	const modal = new OpenModal<'drivers' | 'end' | 'reset'>();
 	const change = new UserAction();
-	let secondsLeft = $state<number | null>(null);
 
 	const blockerText = $derived.by(() => {
 		switch (relay.startBlocker) {
@@ -32,13 +31,6 @@
 		}
 	});
 
-	function start(): void {
-		change.run(async () => {
-			await runCountdown((left) => (secondsLeft = left));
-			await relay.start();
-		});
-	}
-
 	async function confirmed(work: () => Promise<void>): Promise<void> {
 		await change.run(work);
 		modal.close();
@@ -50,14 +42,13 @@
 		{t.activeDriversButton}
 	</Button>
 	{#if !started}
-		<Button
-			onclick={start}
-			disabled={change.running || relay.startBlocker !== null}
+		<CountdownButton
+			action={change}
+			label={t.relayStart}
+			onstart={() => relay.start()}
+			disabled={relay.startBlocker !== null}
 			title={blockerText}
-		>
-			<PlayOutline size="sm" class="mr-1" />
-			{secondsLeft ?? (change.running ? t.starting : t.relayStart)}
-		</Button>
+		/>
 		{#if blockerText}<span class="hint text-xs">{blockerText}</span>{/if}
 	{:else if ended}
 		<Button onclick={() => change.run(() => relay.resume())} disabled={change.running}>

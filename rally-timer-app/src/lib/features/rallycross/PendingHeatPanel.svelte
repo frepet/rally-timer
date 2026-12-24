@@ -1,8 +1,7 @@
 <script lang="ts">
 	import { Button } from 'flowbite-svelte';
-	import { PlayOutline } from 'flowbite-svelte-icons';
 
-	import { runCountdown } from '$lib/audio/startCountdown';
+	import CountdownButton from '$lib/components/CountdownButton.svelte';
 	import type { HeatSummary } from '$lib/contracts/rallycross';
 	import { t } from '$lib/stores/locale.svelte';
 	import { UserAction } from '$lib/ui/userAction.svelte';
@@ -25,18 +24,14 @@
 		onstarting: () => void;
 	} = $props();
 
-	let secondsLeft = $state<number | null>(null);
 	let manualOrderOpen = $state(false);
 	const starting = new UserAction();
 
-	function start(): void {
-		onstarting();
-		const heatId = heat.id;
-		starting.run(async () => {
-			await runCountdown((left) => (secondsLeft = left));
-			await rallycross.startHeat(heatId);
-		}, t.rxStartFailed);
-	}
+	// The heat of the click, also if the page has moved on when the countdown ends.
+	const startHeat = $derived.by(() => {
+		const { id } = heat;
+		return () => rallycross.startHeat(id);
+	});
 </script>
 
 <section class="panel panel-body">
@@ -54,10 +49,15 @@
 			>
 				{t.rxManualOrder}
 			</Button>
-			<Button size="sm" onclick={start} disabled={starting.running || !gateConnected}>
-				<PlayOutline size="sm" class="mr-1" />
-				{secondsLeft ?? (starting.running ? t.starting : t.rxStartHeat)}
-			</Button>
+			<CountdownButton
+				size="sm"
+				action={starting}
+				label={t.rxStartHeat}
+				onclick={onstarting}
+				onstart={startHeat}
+				failedText={t.rxStartFailed}
+				disabled={!gateConnected}
+			/>
 		</div>
 	</div>
 	{#if !gateConnected}

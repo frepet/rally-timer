@@ -1,7 +1,7 @@
 @import '@fontsource/mountains-of-christmas/700.css';
 
 /* ── Christmas theme ───────────────────────────────────────────────────────
-   Layered on top of the default look in app.css. Nothing here applies unless
+   Layered on top of the default look in src/styles/. Nothing here applies unless
    <html data-theme="christmas"> is set (admin toggle → settings.theme), so the
    original theme stays untouched. Colours: lingonberry red, spruce green,
    gold, snow. */

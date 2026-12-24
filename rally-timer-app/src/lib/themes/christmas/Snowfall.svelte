@@ -1,6 +1,8 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
 
+	import { prefersReducedMotion } from './reducedMotion';
+
 	// Gentle snowfall behind the page content (panels are opaque, so it only
 	// shows in the gaps and never sits on top of text).
 
@@ -9,7 +11,7 @@
 	type Flake = { x: number; y: number; r: number; vy: number; sway: number; phase: number };
 
 	onMount(() => {
-		if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+		if (prefersReducedMotion()) return;
 		const ctx = canvas.getContext('2d');
 		if (!ctx) return;
 

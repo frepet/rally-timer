@@ -17,7 +17,8 @@
 
 	const row = new RowEditor(() => onchanged());
 	let name = $state('');
-	let priority = $state(0);
+	/** Nothing when the field is emptied. */
+	let priority = $state<number>();
 
 	function startEditing(): void {
 		({ name, start_priority: priority } = driverClass);
@@ -28,7 +29,7 @@
 		row.save(() =>
 			updateClass(driverClass.id, {
 				name: name.trim() || driverClass.name,
-				start_priority: priority
+				start_priority: priority ?? driverClass.start_priority
 			})
 		);
 	}

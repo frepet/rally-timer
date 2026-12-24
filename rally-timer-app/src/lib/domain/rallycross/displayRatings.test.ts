@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
-import { applyRxRatings } from './displayRatings';
+import { applyRxRatings, ratingsBefore } from './displayRatings';
+import type { OverallResult } from './heat';
 import { buildRxDisplayFromSubmission } from './submittedDisplay';
 
 describe('applyRxRatings', () => {
@@ -29,4 +30,13 @@ describe('applyRxRatings', () => {
 		expect(amy.rating).toBe(1500 + (amy.rating_delta ?? 0));
 		expect(amy.rating_delta).toBeGreaterThan(-1);
 	});
+});
+
+it('takes the ratings from before the event from the drivers who have one', () => {
+	const results = [
+		{ driver_uuid: 'rated', rating_before: 1520 },
+		{ driver_uuid: 'new', rating_before: null },
+		{ driver_uuid: null, rating_before: 1480 }
+	] as OverallResult[];
+	expect(ratingsBefore(results)).toEqual(new Map([['rated', 1520]]));
 });

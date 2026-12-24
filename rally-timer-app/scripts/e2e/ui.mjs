@@ -167,6 +167,12 @@ export async function verifyUi({ base, request, get }) {
 			await page.getByRole('spinbutton', { name: 'Start priority' }).fill('7');
 			await button('Save').click();
 			await visible(row(className).filter({ hasText: '7' }));
+
+			// An emptied priority stays what it was.
+			await button('Edit', row(className)).click();
+			await page.getByRole('spinbutton', { name: 'Start priority' }).fill('');
+			await button('Save').click();
+			await visible(row(className).filter({ hasText: '7' }));
 		});
 
 		await check('driver is added with a tag captured at a gate', async () => {
@@ -229,6 +235,11 @@ export async function verifyUi({ base, request, get }) {
 			await visible(page.getByText('No events yet.'));
 			await button('Disconnect gate').click();
 			await visible(page.getByText('No gate assigned.'));
+
+			await open(`/events/${eventId}/manage`);
+			await button('Close stage').click();
+			await visible(page.getByText('Finished', { exact: true }));
+			await gone(button('Close stage'));
 		});
 
 		await check('rallycross heat is created, started and closed', async () => {

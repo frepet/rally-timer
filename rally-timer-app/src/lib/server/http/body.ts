@@ -9,6 +9,14 @@ function parseJson(text: string): unknown {
 	}
 }
 
+/** `message`, followed by the fields that are wrong and why. */
+function withFields(message: string, { issues }: z.ZodError): string {
+	const fields = issues
+		.filter((issue) => issue.path.length > 0)
+		.map((issue) => `${issue.path.join('.')}: ${issue.message}`);
+	return fields.length > 0 ? `${message} (${fields.join('; ')})` : message;
+}
+
 /** Validates `value`, or answers 400 with `message` and what was wrong with each field. */
 export function parseInput<Schema extends z.ZodType>(
 	schema: Schema,
@@ -16,7 +24,11 @@ export function parseInput<Schema extends z.ZodType>(
 	message = 'Invalid request body'
 ): z.output<Schema> {
 	const parsed = schema.safeParse(value);
-	if (!parsed.success) throw error(400, { message, errors: z.flattenError(parsed.error) });
+	if (!parsed.success)
+		throw error(400, {
+			message: withFields(message, parsed.error),
+			errors: z.flattenError(parsed.error)
+		});
 	return parsed.data;
 }
 

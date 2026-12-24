@@ -3,6 +3,8 @@
 
 	import { t } from '$lib/stores/locale.svelte';
 
+	import { prefersReducedMotion } from './reducedMotion';
+
 	// Spruce garland with lingonberries and a string of coloured bulbs. Like a
 	// real light controller it cycles through blink programs; a click starts
 	// a short disco.
@@ -91,7 +93,7 @@
 	}
 
 	onMount(() => {
-		if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+		if (prefersReducedMotion()) {
 			mode = 'glow';
 			return;
 		}

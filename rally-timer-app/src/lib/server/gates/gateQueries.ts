@@ -4,6 +4,8 @@ import type { Gate } from '$lib/contracts/gates';
 import type { GateCredentials } from '$lib/server/auth/gateAuth';
 import { sql, type Sql } from '$lib/server/db';
 
+import { openAssignment } from './gateAssignments';
+
 export async function listGates(): Promise<Gate[]> {
 	const gates = await sql<Gate[]>`
 		SELECT
@@ -63,11 +65,9 @@ export async function setGateStatus(
 
 export async function deleteGate(tx: Sql, gateId: string): Promise<void> {
 	// Gate mutex prevents a new assignment appearing between validation and deletion.
-	await tx`SELECT id FROM gates WHERE id = ${gateId} FOR UPDATE`;
-	const active = await tx`
-		SELECT id FROM gate_assignments WHERE gate_id = ${gateId} AND released_at IS NULL
-	`;
-	if (active.length) throw error(409, 'Disconnect this gate before deleting it');
+	const [gate] = await tx`SELECT id FROM gates WHERE id = ${gateId} FOR UPDATE`;
+	if (!gate) throw error(404, 'Gate not found');
+	if (await openAssignment(tx, gateId)) throw error(409, 'Disconnect this gate before deleting it');
 	const history = await tx`
 		SELECT ge.id FROM gate_events ge
 		JOIN gate_event_events gee ON gee.gate_event_id = ge.id

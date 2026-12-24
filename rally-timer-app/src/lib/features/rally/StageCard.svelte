@@ -12,6 +12,7 @@
 
 	import type { RallyAdmin } from './rallyAdmin.svelte';
 	import StageGatePicker from './StageGatePicker.svelte';
+	import { stageStatusLabel } from './stageStatusLabel';
 
 	/** One stage on the rally admin page. */
 	let { rally, stage }: { rally: RallyAdmin; stage: StageSummary } = $props();
@@ -53,7 +54,7 @@
 		{#each connectedGates as gate (gate.id)}
 			<ConnectedGate {gate} ondisconnected={() => rally.loadGates()} />
 		{:else}
-			<span class="hint text-xs">{t.noGateAssigned}</span>
+			{#if !stage.is_closed}<span class="hint text-xs">{t.noGateAssigned}</span>{/if}
 		{/each}
 		<div class="ml-auto flex items-center gap-1">
 			{#if !stage.is_closed}<StageGatePicker {rally} stageId={stage.id} />{/if}
@@ -83,10 +84,14 @@
 				<PlayOutline size="sm" />
 				{t.startButton}
 			</a>
-		{:else}
+		{:else if !stage.is_closed}
 			<span class="hint hidden text-xs sm:inline">{t.selectGateFirst}</span>
 		{/if}
-		<Button size="xs" onclick={closeStage} disabled={change.running}>{t.closeStageButton}</Button>
+		{#if stage.is_closed}
+			<span class="chip">{stageStatusLabel('closed')}</span>
+		{:else}
+			<Button size="xs" onclick={closeStage} disabled={change.running}>{t.closeStageButton}</Button>
+		{/if}
 		<Button size="xs" color="alternative" href={pageUrl('events')}>
 			{t.eventsButton} ({stage.event_count})
 		</Button>

@@ -24,6 +24,7 @@ async function verifyGateAdmission({ request, get, pass }) {
 	assert.equal((await request('PATCH', `/api/gate/${id}`, { status: 'accepted' })).updated, true);
 	assert.equal(await status(), 'accepted');
 	await request('PATCH', `/api/gate/${randomUUID()}`, { name: 'Unknown' }, 404);
+	await request('DELETE', `/api/gate/${randomUUID()}`, undefined, 404);
 	const again = await request('POST', '/api/gate', { id, public_key });
 	assert.equal(again.status, 'accepted', 'a gate registers again at every start');
 	const stranger = generateKeyPairSync('ed25519').publicKey.export({ type: 'spki', format: 'pem' });

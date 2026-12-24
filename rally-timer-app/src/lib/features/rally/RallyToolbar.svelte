@@ -66,7 +66,7 @@
 			title={t.eventSubmissionWarning}
 		>
 			<AwardOutline size="sm" class="mr-1" />
-			{t.submitToChampionshipButton}
+			{t.submitToChampionship}
 		</Button>
 		<ResetButton onclick={() => (modal.name = 'clear')}>{t.clearRallyButton}</ResetButton>
 	</div>

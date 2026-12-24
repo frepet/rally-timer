@@ -23,7 +23,10 @@ it('answers 400 to text that is not JSON', async () => {
 it('answers 400 with what is wrong per field', async () => {
 	await expect(readBody(requestWith('{"name":1}'), schema, 'Bad stage')).rejects.toMatchObject({
 		status: 400,
-		body: { message: 'Bad stage', errors: { fieldErrors: { name: [expect.any(String)] } } }
+		body: {
+			message: expect.stringMatching(/^Bad stage \(name: .+\)$/),
+			errors: { fieldErrors: { name: [expect.any(String)] } }
+		}
 	});
 });
 

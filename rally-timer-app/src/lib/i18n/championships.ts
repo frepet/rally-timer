@@ -19,14 +19,12 @@ export const sv = {
 		`Ta bort evenemanget "${name}" från det här mästerskapet?`,
 
 	// Rally admin
-	submitToChampionshipButton: 'Skicka till mästerskap',
+	submitToChampionship: 'Skicka till mästerskap',
 
 	// Submit to championship modal
 	submitRallyModal: 'Skicka rally till mästerskap',
 	rallySubmitted: 'Rally inskickat!',
 	viewChampionships: 'Visa mästerskap →',
-	submitToChampionshipLabel: 'Skicka till mästerskap',
-	noChampionshipsYetCreate: 'Inga mästerskap än.',
 	createOne: 'Skapa ett →',
 	submittedEventNotFound: 'Eventet hittades inte'
 };
@@ -52,14 +50,12 @@ export const en: typeof sv = {
 		`Remove event "${name}" from this championship?`,
 
 	// Rally admin
-	submitToChampionshipButton: 'Submit to championship',
+	submitToChampionship: 'Submit to championship',
 
 	// Submit to championship modal
 	submitRallyModal: 'Submit rally to championship',
 	rallySubmitted: 'Rally submitted!',
 	viewChampionships: 'View championships →',
-	submitToChampionshipLabel: 'Submit to championship',
-	noChampionshipsYetCreate: 'No championships yet.',
 	createOne: 'Create one →',
 	submittedEventNotFound: 'The event was not found'
 };
