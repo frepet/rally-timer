@@ -11,7 +11,11 @@ export function createDriver(driver: DriverFields): Promise<SavedDriver> {
 	return api.post('/api/driver', driver);
 }
 
-export function updateDriver(id: number, driver: DriverFields): Promise<SavedDriver> {
+/** `keep_times` is for a new tag: the times driven with the old one stay the driver's. */
+export function updateDriver(
+	id: number,
+	driver: DriverFields & { keep_times: boolean }
+): Promise<SavedDriver> {
 	return api.patch(`/api/driver/${id}`, driver);
 }
 

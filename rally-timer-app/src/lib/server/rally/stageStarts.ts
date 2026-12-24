@@ -10,7 +10,7 @@ import {
 } from '$lib/domain/rally/startOrder';
 import { buildStartSchedule } from '$lib/domain/rally/startSchedule';
 import { startSequenceError } from '$lib/domain/rally/stageRules';
-import { rallyTotals } from '$lib/domain/rally/stageTimes';
+import { rallyProgress } from '$lib/domain/rally/stageTimes';
 import { sql, type Sql } from '$lib/server/db';
 
 import { renewDnfPlaceholder } from './dnfQueries';
@@ -24,7 +24,7 @@ export async function fetchStartOrder(
 	tx: Sql = sql
 ): Promise<StartOrderEntry[]> {
 	const [drivers, stageTimes] = await Promise.all([
-		tx<Omit<StartOrderDriver, 'total_ms'>[]>`
+		tx<Omit<StartOrderDriver, 'progress'>[]>`
 			SELECT
 				d.id,
 				d.name,
@@ -44,9 +44,9 @@ export async function fetchStartOrder(
 		`,
 		fetchStageTimes(eventId, tx)
 	]);
-	const totals = rallyTotals(stageTimes);
+	const progress = rallyProgress(stageTimes);
 	return computeStartOrder(
-		drivers.map((driver) => ({ ...driver, total_ms: totals.get(driver.id) ?? null }))
+		drivers.map((driver) => ({ ...driver, progress: progress.get(driver.id) ?? null }))
 	);
 }
 

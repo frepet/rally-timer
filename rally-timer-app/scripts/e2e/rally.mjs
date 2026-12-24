@@ -15,6 +15,7 @@ export async function verifyRally(context) {
 	await verifyWholeRally(context, field);
 	await verifyCorrections(context, field);
 	await verifyStartSequence(context, field);
+	await verifyNewTag(context, field);
 }
 
 /** A gate and two drivers of the same class. */
@@ -251,4 +252,42 @@ async function verifyStartSequence(
 	await closeStage(stage.id);
 	await startNext(409);
 	console.log('PASS rally start sequence: class order, gap, stop, two admins and a closed stage');
+}
+
+/** A car that gets a new tag keeps its times; a tag that was entered wrong takes them along. */
+async function verifyNewTag(
+	{ request, get, createEvent, setParticipants, createStage, closeStage, assignGate, pass },
+	{ run, gate, fast, slow }
+) {
+	const event = await createEvent('rally', `New tag ${run}`);
+	await setParticipants(event.id, [fast.id, slow.id]);
+	const stage = await createStage(event.id, 'SS1');
+	await assignGate(gate, stage.id);
+	const begin = Date.now();
+	for (const { id: driver_id } of [fast, slow])
+		await request('POST', '/api/start', { stage_id: stage.id, driver_id, ts_ms: begin }, 201);
+	await pass(gate, begin + 40 * S, fast.tag);
+	await pass(gate, begin + 50 * S, slow.tag);
+	await closeStage(stage.id);
+
+	const setTag = (tag, keep_times) =>
+		request('PATCH', `/api/driver/${fast.id}`, { tag, keep_times });
+	const secondsWith = async (tag) =>
+		(await get(`/api/stage/${stage.id}/events`))
+			.filter((e) => e.kind === 'finish' && e.tag === tag)
+			.map((e) => (e.timestamp - begin) / S);
+
+	const newTag = `NEW-${run}`;
+	await setTag(newTag, true);
+	assert.deepEqual(await secondsWith(newTag), [40], 'the time follows to the new tag');
+	await request('PATCH', `/api/driver/${fast.id}`, { tag: slow.tag, keep_times: true }, 409);
+	assert.deepEqual(await secondsWith(newTag), [40], 'a refused tag changes nothing');
+
+	const rightTag = `RIGHT-${run}`;
+	await setTag(rightTag, false);
+	assert.deepEqual(await secondsWith(newTag), [40], "another car's time stays with its tag");
+	assert.deepEqual(await secondsWith(rightTag), [80], 'the driver has not finished, so a DNF');
+	await setTag(fast.tag, true);
+	assert.deepEqual(await secondsWith(fast.tag), [80], 'a DNF always follows the driver');
+	console.log('PASS rally new tag: times kept, left behind, and a tag in use refused');
 }

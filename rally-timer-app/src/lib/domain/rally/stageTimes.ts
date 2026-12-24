@@ -1,3 +1,4 @@
+import type { RallyProgress } from './rallyResults';
 import { resolveStageOutcome, type StageFinish, type StageOutcome } from './stageOutcome';
 
 export type StartRow = {
@@ -72,13 +73,21 @@ export function buildStageTimes(startRows: StartRow[], finishRows: FinishRow[]):
 	}));
 }
 
-/** Each driver's time so far, over the stages they have completed. */
-export function rallyTotals(
+/** How far each driver has come; those without a completed stage are left out. */
+export function rallyProgress(
 	stageTimes: Pick<StageTimeResult, 'driver_id' | 'elapsed_ms'>[]
-): Map<number, number> {
-	const totals = new Map<number, number>();
+): Map<number, RallyProgress> {
+	const progress = new Map<number, RallyProgress>();
 	for (const { driver_id, elapsed_ms } of stageTimes) {
-		if (elapsed_ms !== null) totals.set(driver_id, (totals.get(driver_id) ?? 0) + elapsed_ms);
+		if (elapsed_ms === null) continue;
+		const { finished_stages, total_ms } = progress.get(driver_id) ?? {
+			finished_stages: 0,
+			total_ms: 0
+		};
+		progress.set(driver_id, {
+			finished_stages: finished_stages + 1,
+			total_ms: total_ms + elapsed_ms
+		});
 	}
-	return totals;
+	return progress;
 }

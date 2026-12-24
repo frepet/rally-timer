@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { Input } from 'flowbite-svelte';
+	import { Checkbox, Input } from 'flowbite-svelte';
 
 	import EditActions from '$lib/components/EditActions.svelte';
 	import type { DriverClass } from '$lib/contracts/classes';
@@ -21,9 +21,12 @@
 	let name = $state('');
 	let tag = $state('');
 	let classId = $state<number | null>(null);
+	let keepTimes = $state(true);
+	const newTag = $derived(tag.trim() || driver.tag);
 
 	function startEditing(): void {
 		({ name, tag, class_id: classId } = driver);
+		keepTimes = true;
 		row.open();
 	}
 
@@ -31,8 +34,9 @@
 		row.save(() =>
 			updateDriver(driver.id, {
 				name: name.trim() || driver.name,
-				tag: tag.trim() || driver.tag,
-				class_id: classId ?? driver.class_id
+				tag: newTag,
+				class_id: classId ?? driver.class_id,
+				keep_times: keepTimes
 			})
 		);
 	}
@@ -59,6 +63,9 @@
 		<td>
 			{#if row.editing}
 				<Input aria-label={t.rfidTag} bind:value={tag} {onkeydown} />
+				{#if newTag !== driver.tag}
+					<Checkbox bind:checked={keepTimes} class="mt-2">{t.keepTimesWithNewTag}</Checkbox>
+				{/if}
 			{:else}
 				{driver.tag}
 			{/if}

@@ -3,6 +3,8 @@ import { sql, type Sql } from '$lib/server/db';
 import { refuseDuplicate } from '$lib/server/pgErrors';
 import type { DriverUpdate } from '$lib/server/schemas/drivers';
 
+import { changeTag } from './tagChange';
+
 const TAG_TAKEN = 'Another driver already has that tag';
 
 export async function listDrivers(): Promise<Driver[]> {
@@ -28,19 +30,32 @@ export async function createDriver(
 }
 
 /** Changes the given fields; null when there is no such driver. */
-export async function updateDriver(id: number, update: DriverUpdate): Promise<SavedDriver | null> {
-	const [row] = await refuseDuplicate(
-		TAG_TAKEN,
-		() => sql<SavedDriver[]>`
-			UPDATE drivers SET
-				name     = COALESCE(${update.name ?? null}, name),
-				class_id = COALESCE(${update.class_id ?? null}, class_id),
-				tag      = COALESCE(${update.tag ?? null}, tag)
-			WHERE id = ${id}
-			RETURNING id, name, class_id, tag
-		`
-	);
-	return row ?? null;
+export async function updateDriver(
+	tx: Sql,
+	id: number,
+	{ keep_times: keepTimes, ...update }: DriverUpdate
+): Promise<SavedDriver | null> {
+	const [current] = await tx<{ tag: string }[]>`SELECT tag FROM drivers WHERE id = ${id}`;
+	if (!current) return null;
+	const { tag: to = current.tag } = update;
+
+	const save = async (): Promise<SavedDriver | null> => {
+		const [row] = await refuseDuplicate(
+			TAG_TAKEN,
+			() => tx<SavedDriver[]>`
+				UPDATE drivers SET
+					name     = COALESCE(${update.name ?? null}, name),
+					class_id = COALESCE(${update.class_id ?? null}, class_id),
+					tag      = ${to}
+				WHERE id = ${id}
+				RETURNING id, name, class_id, tag
+			`
+		);
+		return row ?? null;
+	};
+	return to === current.tag
+		? save()
+		: changeTag(tx, id, { from: current.tag, to, keepTimes }, save);
 }
 
 /** Returns whether there was such a driver. */

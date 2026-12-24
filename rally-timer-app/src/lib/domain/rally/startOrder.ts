@@ -1,3 +1,5 @@
+import { compareRallyProgress, type RallyProgress } from './rallyResults';
+
 export type StartOrderDriver = {
 	id: number;
 	name: string;
@@ -5,7 +7,8 @@ export type StartOrderDriver = {
 	class_id: number;
 	class_name: string;
 	class_start_priority: number;
-	total_ms: number | null;
+	/** Null before their first completed stage. */
+	progress: RallyProgress | null;
 	rating: number;
 };
 
@@ -25,13 +28,12 @@ export function computeStartOrder(drivers: StartOrderDriver[]): StartOrderEntry[
 		if (a.class_name !== b.class_name) {
 			return a.class_name.localeCompare(b.class_name);
 		}
-		// Leader first: drivers with a time start ahead of those without, and
-		// among them the fastest (lowest cumulative time) starts first.
-		const aRanked = a.total_ms !== null;
-		const bRanked = b.total_ms !== null;
-		if (aRanked !== bRanked) return aRanked ? -1 : 1;
-		if (aRanked && bRanked && a.total_ms !== b.total_ms) {
-			return (a.total_ms as number) - (b.total_ms as number);
+		// Leader first, as in the results; drivers without a time start last.
+		if (a.progress && b.progress) {
+			const byProgress = compareRallyProgress(a.progress, b.progress);
+			if (byProgress !== 0) return byProgress;
+		} else if (a.progress || b.progress) {
+			return a.progress ? -1 : 1;
 		}
 		// No times to separate them (typically the first stage): the highest
 		// rated driver starts first.

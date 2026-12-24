@@ -2,6 +2,8 @@ import { describe, expect, it } from 'vitest';
 
 import { computeStartOrder, nextClassBatch, type StartOrderDriver } from './startOrder';
 
+const after = (finished_stages: number, total_ms: number) => ({ finished_stages, total_ms });
+
 function driver(
 	overrides: Partial<StartOrderDriver> & { id: number; name: string }
 ): StartOrderDriver {
@@ -10,7 +12,7 @@ function driver(
 		class_id: 1,
 		class_name: 'A',
 		class_start_priority: 0,
-		total_ms: null,
+		progress: null,
 		rating: 1500,
 		...overrides
 	};
@@ -19,6 +21,14 @@ function driver(
 describe('computeStartOrder', () => {
 	it('returns empty array for no drivers', () => {
 		expect(computeStartOrder([])).toEqual([]);
+	});
+
+	it('puts a driver who missed a stage behind those who drove them all, as in the results', () => {
+		const result = computeStartOrder([
+			driver({ id: 1, name: 'Missed one', progress: after(1, 60) }),
+			driver({ id: 2, name: 'Drove all', progress: after(2, 125) })
+		]);
+		expect(result.map((d) => d.name)).toEqual(['Drove all', 'Missed one']);
 	});
 
 	it('strips internal sort fields from output', () => {
@@ -60,9 +70,9 @@ describe('computeStartOrder', () => {
 
 	it('within a class, ranked drivers go first, unranked follow by rating', () => {
 		const result = computeStartOrder([
-			driver({ id: 1, name: 'Charlie', total_ms: 210000, rating: 1400 }),
-			driver({ id: 2, name: 'Bob', total_ms: null, rating: 1500 }),
-			driver({ id: 3, name: 'Alice', total_ms: null, rating: 1600 })
+			driver({ id: 1, name: 'Charlie', progress: after(1, 210000), rating: 1400 }),
+			driver({ id: 2, name: 'Bob', progress: null, rating: 1500 }),
+			driver({ id: 3, name: 'Alice', progress: null, rating: 1600 })
 		]);
 		expect(result.map((d) => d.name)).toEqual(['Charlie', 'Alice', 'Bob']);
 	});
@@ -86,25 +96,25 @@ describe('computeStartOrder', () => {
 
 	it('ignores rating once drivers have a cumulative time', () => {
 		const result = computeStartOrder([
-			driver({ id: 1, name: 'Alice', total_ms: 250000, rating: 1800 }),
-			driver({ id: 2, name: 'Bob', total_ms: 210000, rating: 1200 })
+			driver({ id: 1, name: 'Alice', progress: after(1, 250000), rating: 1800 }),
+			driver({ id: 2, name: 'Bob', progress: after(1, 210000), rating: 1200 })
 		]);
 		expect(result.map((d) => d.name)).toEqual(['Bob', 'Alice']);
 	});
 
 	it('within a class, ranked drivers lead fastest first (leader first)', () => {
 		const result = computeStartOrder([
-			driver({ id: 1, name: 'Alice', total_ms: 210000 }),
-			driver({ id: 2, name: 'Bob', total_ms: 250000 }),
-			driver({ id: 3, name: 'Carol', total_ms: 230000 })
+			driver({ id: 1, name: 'Alice', progress: after(1, 210000) }),
+			driver({ id: 2, name: 'Bob', progress: after(1, 250000) }),
+			driver({ id: 3, name: 'Carol', progress: after(1, 230000) })
 		]);
 		expect(result.map((d) => d.name)).toEqual(['Alice', 'Carol', 'Bob']);
 	});
 
 	it('breaks equal total_ms ties by name ascending', () => {
 		const result = computeStartOrder([
-			driver({ id: 1, name: 'Bob', total_ms: 210000 }),
-			driver({ id: 2, name: 'Alice', total_ms: 210000 })
+			driver({ id: 1, name: 'Bob', progress: after(1, 210000) }),
+			driver({ id: 2, name: 'Alice', progress: after(1, 210000) })
 		]);
 		expect(result.map((d) => d.name)).toEqual(['Alice', 'Bob']);
 	});
@@ -117,7 +127,7 @@ describe('computeStartOrder', () => {
 				class_id: 1,
 				class_name: 'A',
 				class_start_priority: 5,
-				total_ms: 440000
+				progress: after(1, 440000)
 			}),
 			driver({
 				id: 2,
@@ -125,7 +135,7 @@ describe('computeStartOrder', () => {
 				class_id: 1,
 				class_name: 'A',
 				class_start_priority: 5,
-				total_ms: 423000
+				progress: after(1, 423000)
 			}),
 			driver({
 				id: 3,
@@ -133,7 +143,7 @@ describe('computeStartOrder', () => {
 				class_id: 1,
 				class_name: 'A',
 				class_start_priority: 5,
-				total_ms: null
+				progress: null
 			}),
 			driver({
 				id: 4,
@@ -141,7 +151,7 @@ describe('computeStartOrder', () => {
 				class_id: 2,
 				class_name: 'N',
 				class_start_priority: 1,
-				total_ms: 510000
+				progress: after(1, 510000)
 			}),
 			driver({
 				id: 5,
@@ -149,7 +159,7 @@ describe('computeStartOrder', () => {
 				class_id: 2,
 				class_name: 'N',
 				class_start_priority: 1,
-				total_ms: null
+				progress: null
 			})
 		];
 		const result = computeStartOrder(drivers);

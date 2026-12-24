@@ -23,9 +23,15 @@ export type RallyDriverResult = {
 	is_dnf: boolean;
 };
 
-type Rankable = Pick<RallyDriverResult, 'finished_stages' | 'total_ms' | 'driver_name'> & {
-	driver_uuid?: string;
-};
+/** How far a driver has come in a rally. */
+export type RallyProgress = Pick<RallyDriverResult, 'finished_stages' | 'total_ms'>;
+
+type Rankable = RallyProgress & { driver_name: string; driver_uuid?: string };
+
+/** Who leads: most finished stages, then the lowest time. */
+export function compareRallyProgress(a: RallyProgress, b: RallyProgress): number {
+	return b.finished_stages - a.finished_stages || a.total_ms - b.total_ms;
+}
 
 /**
  * Canonical ranking comparator for rally results.
@@ -37,11 +43,11 @@ type Rankable = Pick<RallyDriverResult, 'finished_stages' | 'total_ms' | 'driver
  * still order deterministically.
  */
 export function compareRallyDrivers(a: Rankable, b: Rankable): number {
-	if (a.finished_stages !== b.finished_stages) return b.finished_stages - a.finished_stages;
-	if (a.total_ms !== b.total_ms) return a.total_ms - b.total_ms;
-	const byName = a.driver_name.localeCompare(b.driver_name);
-	if (byName !== 0) return byName;
-	return (a.driver_uuid ?? '').localeCompare(b.driver_uuid ?? '');
+	return (
+		compareRallyProgress(a, b) ||
+		a.driver_name.localeCompare(b.driver_name) ||
+		(a.driver_uuid ?? '').localeCompare(b.driver_uuid ?? '')
+	);
 }
 
 /**

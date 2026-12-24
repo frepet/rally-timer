@@ -185,6 +185,14 @@ export async function verifyUi({ base, request, get }) {
 			await button('Add').click();
 			await page.getByRole('tab', { name: className }).click();
 			await visible(row(driver.name).filter({ hasText: driver.tag }));
+
+			await button('Edit', row(driver.name)).click();
+			const keepTimes = page.getByRole('checkbox', { name: 'Keep the times' });
+			await gone(keepTimes);
+			await page.getByRole('textbox', { name: 'RFID tag' }).last().fill('another tag');
+			await visible(keepTimes);
+			await page.keyboard.press('Escape');
+			await visible(row(driver.name).filter({ hasText: driver.tag }));
 		});
 
 		await check('rally stage is set up and started', async () => {
