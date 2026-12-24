@@ -82,7 +82,7 @@ export function computeTrainingDriverResult(
 }
 
 /** Best lap, then most laps, then name; drivers without a lap last. */
-function compareTrainingResults(a: TrainingDriverResult, b: TrainingDriverResult): number {
+export function compareTrainingResults(a: TrainingDriverResult, b: TrainingDriverResult): number {
 	const byName = a.driver_name.localeCompare(b.driver_name);
 	if (a.best_lap_ms === null || b.best_lap_ms === null) {
 		return (a.best_lap_ms === null ? 1 : 0) - (b.best_lap_ms === null ? 1 : 0) || byName;

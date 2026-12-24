@@ -3,6 +3,7 @@
 
 	import { isActiveLink, type NavLinkItem } from './navLinks';
 
+	/** A link in the header or the mobile menu, marked when its page is open. */
 	let { link }: { link: NavLinkItem } = $props();
 </script>
 

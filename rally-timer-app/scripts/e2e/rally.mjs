@@ -80,6 +80,13 @@ export async function verifyRally({
 	assert.deepEqual(await addMissing(), { startsAdded: 1, dnfsAdded: 1 });
 	assert.deepEqual(await addMissing(), { startsAdded: 0, dnfsAdded: 0 }, 'only once');
 
+	// Entered again after their start was deleted, they get the same time, not a leftover one.
+	const [entered] = await db`
+		SELECT id FROM start_events WHERE stage_id = ${third.id} AND driver_id = ${fast.id}
+	`;
+	await request('DELETE', `/api/start/${entered.id}`, undefined, 204);
+	assert.deepEqual(await addMissing(), { startsAdded: 1, dnfsAdded: 1 });
+
 	// A driver who leaves the event keeps their results, on screen as when submitted.
 	await setParticipants(event.id, [slow.id]);
 	const { drivers } = await get(`/api/bundle?event_id=${event.id}`);

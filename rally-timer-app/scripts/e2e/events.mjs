@@ -8,6 +8,7 @@ import assert from 'node:assert/strict';
 import { sleep } from './support.mjs';
 
 const LEGACY_TAG = 'LEGACY-A';
+const UNKNOWN_ID = 999_999;
 
 export async function verifyEvents(context) {
 	const rallies = await verifySeparateRallies(context);
@@ -37,7 +38,12 @@ async function verifySeparateRallies({
 	const a = await createEvent('rally', 'Rally A'),
 		b = await createEvent('rally', 'Rally B');
 	await setParticipants(a.id, [driverA.id]);
-	await setParticipants(b.id, [driverA.id, driverB.id]);
+	// One at a time, as two admins with different lists on their screens would.
+	for (const driver of [driverA, driverB])
+		await request('PUT', `/api/events/${b.id}/participants/${driver.id}`);
+	await request('PUT', `/api/events/${b.id}/participants/${UNKNOWN_ID}`, undefined, 400);
+	await request('PUT', `/api/events/${a.id}/participants/${driverB.id}`);
+	await request('DELETE', `/api/events/${a.id}/participants/${driverB.id}`);
 	const a1 = await createStage(a.id, 'SS1'),
 		b1 = await createStage(b.id, 'SS1'),
 		a2 = await createStage(a.id, 'SS2');

@@ -16,7 +16,6 @@ export async function fetchHeatPassLog(heatId: number): Promise<HeatPassLog> {
 	return {
 		heat: { ...heat, event_id: event.id },
 		cooldown_ms: config.cooldown_ms,
-		gate_configured: config.gate_id !== null,
 		drivers: entries.map(({ driver_id, driver_name, class_name, tag }) => ({
 			driver_id,
 			driver_name,

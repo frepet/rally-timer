@@ -3,6 +3,7 @@ import { json, type RequestEvent } from '@sveltejs/kit';
 import { throwIfNotAdmin } from '$lib/server/auth/keycloak';
 import { readBody } from '$lib/server/http/body';
 import { requireId } from '$lib/server/http/params';
+import { renewDnfPlaceholder } from '$lib/server/rally/dnfQueries';
 import { deleteStart, lockStart, moveStart } from '$lib/server/rally/timingRecords';
 import { startUpdateSchema } from '$lib/server/schemas/rally';
 import { inTransaction } from '$lib/server/transaction';
@@ -14,7 +15,9 @@ export async function PATCH(event: RequestEvent): Promise<Response> {
 	return json(
 		await inTransaction(async (tx) => {
 			await lockStart(tx, id, event.url);
-			return moveStart(tx, id, timestamp);
+			const start = await moveStart(tx, id, timestamp);
+			await renewDnfPlaceholder(tx, start);
+			return start;
 		})
 	);
 }
@@ -24,7 +27,7 @@ export async function DELETE(event: RequestEvent): Promise<Response> {
 	const id = requireId(event.params.id);
 	await inTransaction(async (tx) => {
 		await lockStart(tx, id, event.url);
-		await deleteStart(tx, id);
+		await renewDnfPlaceholder(tx, await deleteStart(tx, id));
 	});
 	return new Response(null, { status: 204 });
 }

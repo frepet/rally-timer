@@ -1,6 +1,61 @@
 import { describe, expect, it } from 'vitest';
 
+import type { HeatEntry } from './heat';
+import { buildHeatLeaderboard } from './heatResults';
+import { buildRxDisplay } from './liveDisplay';
+import { buildOverallLeaderboard } from './overallLeaderboard';
+import { buildRallycrossSubmission } from './submission';
 import { buildRxDisplayFromSubmission } from './submittedDisplay';
+
+describe('submitting an event', () => {
+	const REQUIRED_LAPS = 3;
+	const COOLDOWN_MS = 5000;
+	const NAMES = ['Anna', 'Bo', 'Cid', 'Di'];
+
+	const entry = (driverId: number, outcome: Partial<HeatEntry>): HeatEntry => ({
+		driver_id: driverId,
+		driver_name: NAMES[driverId],
+		class_id: 1,
+		class_name: 'A',
+		tag: `T${driverId}`,
+		ts_ms: 0,
+		passes: [],
+		dnf: false,
+		manual_position: null,
+		...outcome
+	});
+	const heat = (number: number, entries: HeatEntry[]) =>
+		buildHeatLeaderboard(entries, number, REQUIRED_LAPS, COOLDOWN_MS).map((result) => ({
+			...result,
+			driver_uuid: `uuid-${result.driver_id}`
+		}));
+
+	it('changes nothing on the result page: lapped, broken down, never started and judged', () => {
+		const heats = [
+			...heat(1, [
+				entry(0, { passes: [20_000, 40_000, 60_000] }),
+				entry(1, { passes: [25_000, 61_000] }),
+				entry(2, { passes: [22_000, 45_000], dnf: true }),
+				entry(3, { dnf: true })
+			]),
+			...heat(2, [
+				entry(3, { manual_position: 1 }),
+				entry(1, { manual_position: 2 }),
+				entry(2, { dnf: true })
+			])
+		];
+		const live = buildRxDisplay(
+			buildOverallLeaderboard(heats).map((r) => ({ ...r, driver_uuid: `uuid-${r.driver_id}` }))
+		);
+		expect(buildRxDisplayFromSubmission(buildRallycrossSubmission(heats))).toEqual(live);
+		expect(live.standings.map((s) => [s.driver_name, s.finished])).toEqual([
+			['Bo', true],
+			['Anna', true],
+			['Di', true],
+			['Cid', false]
+		]);
+	});
+});
 
 describe('buildRxDisplayFromSubmission', () => {
 	const row = (

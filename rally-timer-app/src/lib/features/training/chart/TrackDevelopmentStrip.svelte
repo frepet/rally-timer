@@ -6,6 +6,7 @@
 
 	import { CHART_MARGIN } from './layout';
 
+	/** How fast one driver or the whole track was over time, as a strip from green to red. */
 	let {
 		name,
 		description,

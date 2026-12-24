@@ -58,8 +58,11 @@ export async function moveStart(tx: Sql, id: number, timestamp: number): Promise
 	return savedStart(row);
 }
 
-export async function deleteStart(tx: Sql, id: number): Promise<void> {
-	await tx`DELETE FROM start_events WHERE id = ${id}`;
+export async function deleteStart(tx: Sql, id: number): Promise<NewStart> {
+	const [row] = await tx<NewStart[]>`
+		DELETE FROM start_events WHERE id = ${id} RETURNING stage_id, driver_id, ts_ms
+	`;
+	return { ...row, ts_ms: Number(row.ts_ms) };
 }
 
 export async function updateFinish(

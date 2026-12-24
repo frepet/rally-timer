@@ -4,7 +4,7 @@ import type {
 	SubmittedResult
 } from '$lib/contracts/submittedRallies';
 import type { ChampionshipEvent } from '$lib/domain/championships/championshipEvents';
-import type { TrainingDriverResult } from '$lib/domain/training/training';
+import { compareTrainingResults, type TrainingDriverResult } from '$lib/domain/training/training';
 import { toNumber } from '$lib/server/bigint';
 import { sql, type Sql } from '$lib/server/db';
 
@@ -45,15 +45,15 @@ async function fetchTrainingResults(rallyId: string): Promise<TrainingDriverResu
 		       best_lap_ms, median_lap_ms, last_lap_ms, last_pass_ms, laps
 		FROM submitted_training_results
 		WHERE rally_id = ${rallyId}
-		ORDER BY best_lap_ms NULLS LAST, driver_name
 	`;
-	return rows.map((row) => ({
+	const results = rows.map((row) => ({
 		...row,
 		best_lap_ms: toNumber(row.best_lap_ms),
 		median_lap_ms: toNumber(row.median_lap_ms),
 		last_lap_ms: toNumber(row.last_lap_ms),
 		last_pass_ms: toNumber(row.last_pass_ms)
 	}));
+	return results.sort(compareTrainingResults);
 }
 
 /** Null when there is no such submission. */

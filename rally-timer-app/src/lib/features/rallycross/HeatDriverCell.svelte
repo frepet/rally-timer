@@ -2,6 +2,7 @@
 	import ClassChip from '$lib/components/ClassChip.svelte';
 	import { t } from '$lib/stores/locale.svelte';
 
+	/** The table cell that names a driver, in every table of heats and standings. */
 	let { driver }: { driver: { driver_name: string; class_name: string | null; dnf?: boolean } } =
 		$props();
 </script>

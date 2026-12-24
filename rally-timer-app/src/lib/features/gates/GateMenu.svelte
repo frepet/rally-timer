@@ -11,6 +11,7 @@
 
 	import { deleteGate, disconnectGate, renameGate } from './gateActions';
 
+	/** What an admin can do to a registered gate. */
 	let { gate, onchanged }: { gate: Gate; onchanged: () => Promise<unknown> } = $props();
 
 	let renaming = $state(false);

@@ -91,9 +91,9 @@ Constants are UPPER_SNAKE and named where they are used by more than one line or
 durations come from `domain/common/duration.ts`. Imports: packages, then `$lib/…`, then relative,
 separated by a blank line.
 
-**Components.** Svelte 5 runes only. A short `/** … */` above `$props()` says what it is for. Use
-Flowbite Svelte before writing your own. Display only: sorting, grouping and calculating belong in
-`domain`.
+**Components.** Svelte 5 runes only. A short `/** … */` above `$props()` says what it is for when
+its name does not. Use Flowbite Svelte before writing your own. Display only: sorting, grouping and
+calculating belong in `domain`.
 
 - Every button that calls the server goes through a `UserAction`, which guards against double
   clicks and shows failures.

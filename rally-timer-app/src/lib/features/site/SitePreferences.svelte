@@ -6,6 +6,7 @@
 	import LanguageSwitcher from './LanguageSwitcher.svelte';
 	import ThemeToggle from './ThemeToggle.svelte';
 
+	/** Language, dark mode and, for admins, the theme. */
 	let { theme, class: extraClass = '' }: { theme: SiteTheme; class?: string } = $props();
 </script>
 

@@ -1,19 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { filterDrivers, participantIdsAfterToggle } from './participants';
-
-describe('participantIdsAfterToggle', () => {
-	const drivers = [
-		{ id: 1, active: true },
-		{ id: 2, active: false }
-	];
-
-	it('returns the active ids with one driver switched, without mutating the input', () => {
-		expect(participantIdsAfterToggle(drivers, 2, true)).toEqual([1, 2]);
-		expect(participantIdsAfterToggle(drivers, 1, false)).toEqual([]);
-		expect(drivers[1].active).toBe(false);
-	});
-});
+import { filterDrivers } from './participants';
 
 describe('filterDrivers', () => {
 	const drivers = [

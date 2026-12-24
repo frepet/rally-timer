@@ -25,9 +25,7 @@
 		{#if heat.closed_at !== null}<span>→ {preciseClock(heat.closed_at)}</span>{/if}
 	</section>
 
-	{#if !data.gate_configured}
-		<p class="empty">{t.rxNoGateConfigured}</p>
-	{:else if startedAt === null}
+	{#if startedAt === null}
 		<p class="empty">{t.rxHeatNeverStarted}</p>
 	{:else}
 		{#each data.drivers as driver (driver.driver_id)}

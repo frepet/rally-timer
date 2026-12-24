@@ -35,7 +35,8 @@ export async function areParticipants(
 	return found.length === new Set(driverIds).size;
 }
 
-export async function setParticipants(
+/** Adds those who don't take part yet. */
+export async function addParticipants(
 	tx: Sql,
 	eventId: number,
 	driverIds: number[]
@@ -43,14 +44,27 @@ export async function setParticipants(
 	const ids = [...new Set(driverIds)];
 	const known = await tx`SELECT id FROM drivers WHERE id = ANY(${ids})`;
 	if (known.length !== ids.length) throw error(400, 'Unknown driver');
-	// Apply only the difference: removing a participant cascades to their
-	// relay team membership, so untouched drivers must keep their rows.
-	await tx`
-		DELETE FROM event_participants WHERE event_id = ${eventId} AND NOT (driver_id = ANY(${ids}))
-	`;
 	await tx`
 		INSERT INTO event_participants (event_id, driver_id)
 		SELECT ${eventId}::int, unnest(${ids}::int[])
 		ON CONFLICT DO NOTHING
 	`;
+}
+
+/** Also takes the driver out of their relay team, through the foreign key. */
+export async function removeParticipant(tx: Sql, eventId: number, driverId: number): Promise<void> {
+	await tx`DELETE FROM event_participants WHERE event_id = ${eventId} AND driver_id = ${driverId}`;
+}
+
+/** Drivers who stay keep their rows, and with them their relay team. */
+export async function setParticipants(
+	tx: Sql,
+	eventId: number,
+	driverIds: number[]
+): Promise<void> {
+	await tx`
+		DELETE FROM event_participants
+		WHERE event_id = ${eventId} AND NOT (driver_id = ANY(${driverIds}))
+	`;
+	await addParticipants(tx, eventId, driverIds);
 }

@@ -43,7 +43,6 @@ export type HeatSuggestions = {
 export type HeatPassLog = {
 	heat: Heat & { event_id: number };
 	cooldown_ms: number;
-	gate_configured: boolean;
 	drivers: {
 		driver_id: number;
 		driver_name: string;

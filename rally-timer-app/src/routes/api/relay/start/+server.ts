@@ -24,7 +24,7 @@ export async function POST(event: RequestEvent): Promise<Response> {
 	return json({ started_at: now });
 }
 
-/** Reset the race to not started. Captured passes are kept and count again after a new start. */
+/** Reset the race to not started. Captured passes are kept, but only those after the next start count. */
 export async function DELETE(event: RequestEvent): Promise<Response> {
 	await throwIfNotAdmin(event);
 	await inTransaction(async (tx) => {

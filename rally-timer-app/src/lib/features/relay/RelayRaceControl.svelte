@@ -12,6 +12,7 @@
 
 	import type { RelayAdmin } from './relayAdmin.svelte';
 
+	/** Starts, ends, resumes and resets the race, and tells what is missing before it can start. */
 	let { relay, started, ended }: { relay: RelayAdmin; started: boolean; ended: boolean } = $props();
 
 	const modal = new OpenModal<'drivers' | 'end' | 'reset'>();

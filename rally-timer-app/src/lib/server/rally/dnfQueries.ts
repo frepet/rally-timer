@@ -46,6 +46,21 @@ export async function addDnfPlaceholders(
 	return added;
 }
 
+/**
+ * Sets the placeholder of a driver whose starts were corrected again: its time
+ * is measured from their latest start. Does nothing for a driver without one.
+ */
+export async function renewDnfPlaceholder(
+	tx: Sql,
+	{ stage_id, driver_id }: StartPair
+): Promise<void> {
+	const removed = await tx`
+		DELETE FROM finish_events
+		WHERE stage_id = ${stage_id} AND dnf AND tag = (SELECT tag FROM drivers WHERE id = ${driver_id})
+	`;
+	if (removed.count > 0) await addDnfPlaceholders(tx, stage_id, new Set([driver_id]));
+}
+
 /** Enters every driver who started somewhere on the stages they missed, as DNF. */
 export async function addMissingDnfs(tx: Sql, eventId: number): Promise<MissingDnfsResponse> {
 	const started = await tx<StartPair[]>`

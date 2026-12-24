@@ -23,6 +23,11 @@
 	const found = $derived(filterDrivers(drivers.all, search));
 	const change = new UserAction();
 
+	// Another admin may have changed the list since the page was opened.
+	$effect(() => {
+		if (open) change.run(() => drivers.load());
+	});
+
 	async function setActive(id: number, active: boolean): Promise<void> {
 		await change.run(async () => {
 			await drivers.setActive(id, active);

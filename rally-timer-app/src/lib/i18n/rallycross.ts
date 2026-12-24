@@ -73,7 +73,6 @@ export const sv = {
 	rxPassAfterFinish: 'Efter målgång',
 	rxNoEvents: 'Inga passager registrerade',
 	rxHeatNeverStarted: 'Heat ej startat — inga händelser att visa',
-	rxNoGateConfigured: 'Ingen grind konfigurerad',
 	rxHeatStarted: (time: string) => `Start: ${time}`,
 	rxHeatCount: (n: number) => `${n} heat`
 };
@@ -153,7 +152,6 @@ export const en: typeof sv = {
 	rxPassAfterFinish: 'After the finish',
 	rxNoEvents: 'No passes recorded',
 	rxHeatNeverStarted: 'Heat not started — no events to show',
-	rxNoGateConfigured: 'No gate configured',
 	rxHeatStarted: (time: string) => `Start: ${time}`,
 	rxHeatCount: (n: number) => (n === 1 ? '1 heat' : `${n} heats`)
 };

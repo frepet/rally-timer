@@ -35,10 +35,13 @@ type RankedEntry = {
 	display: RxHeatEntryDisplay;
 };
 
+/** A finisher without a time or laps was placed by a judge. */
+const isFinished = (row: SubmittedHeatRow): boolean =>
+	!row.dnf && (row.elapsed_ms !== null || !row.lap_times_ms?.length);
+
 function rankSubmittedHeat(rows: SubmittedHeatRow[]): RankedEntry[] {
 	const sorted = [...rows].sort(compareSubmittedRows);
 	const winnerLaps = Math.max(0, ...sorted.map((row) => row.lap_times_ms?.length ?? 0));
-	const isFinished = (row: SubmittedHeatRow): boolean => !row.dnf && row.elapsed_ms !== null;
 	// Only the time of a finisher is stored; the others show how far they came.
 	const times = sorted.map((row) =>
 		isFinished(row) ? row.elapsed_ms : heatElapsedMs({ laps: row.lap_times_ms ?? [] })
@@ -67,7 +70,8 @@ function rankSubmittedHeat(rows: SubmittedHeatRow[]): RankedEntry[] {
 				total_ms: times[i],
 				best_lap_ms: row.best_lap_ms,
 				lap_count: lapCount,
-				laps_down: finished && lapCount !== null ? winnerLaps - lapCount : null,
+				laps_down:
+					finished && row.elapsed_ms !== null && lapCount !== null ? winnerLaps - lapCount : null,
 				median_lap_ms: roundedMedian(timedLaps(row.lap_times_ms ?? [])),
 				delta_ms: gaps[i],
 				rating_delta: null

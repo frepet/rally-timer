@@ -6,6 +6,7 @@
 	import TrainingDriverLaps from './TrainingDriverLaps.svelte';
 	import TrainingLeaderboard from './TrainingLeaderboard.svelte';
 
+	/** Everything a training shows: leaderboard, lap chart and the laps of each driver. */
 	let {
 		drivers,
 		ondeletelap

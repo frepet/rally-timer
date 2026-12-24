@@ -13,6 +13,7 @@ export async function GET({ params }: RequestEvent): Promise<Response> {
 	return json({ drivers: await listEventDrivers(event.id) });
 }
 
+/** Replaces the whole list, for scripts. Pages change one driver at a time, see `[driverId]`. */
 export async function PUT(event: RequestEvent): Promise<Response> {
 	await throwIfNotAdmin(event);
 	const id = requireId(event.params.id);
