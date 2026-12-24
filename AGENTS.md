@@ -26,6 +26,7 @@ docs/, RALLYCROSS_HEATS_PLAN.md   Plans written before features were built; hist
 1. UHF gates read the tags on the cars and queue each pass locally (`uhf-gate/`).
 2. The gate posts passes to `/api/gate-event` or, in batches, `/api/gate-sync`. It registers with
    a public key, an admin accepts it, and every later request is signed with its private key.
+   A gate id keeps its first key: a gate that has lost its key file needs a new `GATE_UUID`.
 3. The app stores every pass in PostgreSQL. All timing is computed from passes by the domain
    layer; there are no SQL timing views.
 4. Gates send heartbeats to `/api/gate/[id]/heartbeat` to show that they are online.

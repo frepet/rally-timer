@@ -27,7 +27,8 @@ export const sv = {
 	viewChampionships: 'Visa mästerskap →',
 	submitToChampionshipLabel: 'Skicka till mästerskap',
 	noChampionshipsYetCreate: 'Inga mästerskap än.',
-	createOne: 'Skapa ett →'
+	createOne: 'Skapa ett →',
+	submittedEventNotFound: 'Eventet hittades inte'
 };
 
 export const en: typeof sv = {
@@ -59,5 +60,6 @@ export const en: typeof sv = {
 	viewChampionships: 'View championships →',
 	submitToChampionshipLabel: 'Submit to championship',
 	noChampionshipsYetCreate: 'No championships yet.',
-	createOne: 'Create one →'
+	createOne: 'Create one →',
+	submittedEventNotFound: 'The event was not found'
 };

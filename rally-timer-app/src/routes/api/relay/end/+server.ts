@@ -1,6 +1,7 @@
 import { error, json, type RequestEvent } from '@sveltejs/kit';
 
-import { relayCloseAt, relayEndError, relayResumeError } from '$lib/domain/relay/adminRules';
+import { closingTime } from '$lib/domain/common/closingTime';
+import { relayEndError, relayResumeError } from '$lib/domain/relay/adminRules';
 import { throwIfNotAdmin } from '$lib/server/auth/keycloak';
 import { requireMutableEvent } from '$lib/server/events/eventContext';
 import {
@@ -18,7 +19,8 @@ export async function POST(event: RequestEvent): Promise<Response> {
 		const config = await fetchRelayConfig(id, tx);
 		const reason = relayEndError(config);
 		if (reason) throw error(409, reason);
-		const closed_at = relayCloseAt(Date.now(), await fetchLatestRelayPass(tx, id));
+		const latestPass = await fetchLatestRelayPass(tx, id);
+		const closed_at = closingTime(Date.now(), latestPass === null ? [] : [latestPass]);
 		await setRelayTimes(tx, id, { ...config, closed_at });
 		return closed_at;
 	});

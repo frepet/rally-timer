@@ -1,7 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
 import {
-	relayCloseAt,
 	relayConfigChangeError,
 	relayEndError,
 	relayResetError,
@@ -52,11 +51,5 @@ describe('race administration rules', () => {
 		expect(relayTeamDeleteError(fresh, 3)).toBeNull();
 		expect(relayTeamDeleteError(running, 0)).toBeNull();
 		expect(relayTeamDeleteError(running, 1)).not.toBeNull();
-	});
-
-	it('closes at the later of now and the latest pass', () => {
-		expect(relayCloseAt(100, null)).toBe(100);
-		expect(relayCloseAt(100, 90)).toBe(100);
-		expect(relayCloseAt(100, 120)).toBe(120);
 	});
 });

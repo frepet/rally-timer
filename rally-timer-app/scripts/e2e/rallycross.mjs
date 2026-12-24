@@ -272,7 +272,7 @@ export async function verifyRallycross({ request, get, db }) {
 	const submit = { name: 'RX verify', championship_ids: [champ.id] };
 	await request('POST', `/api/rallycross/submit${q}`, submit, 409); // gate still assigned
 	await request('PATCH', `/api/rallycross${q}`, { gate_id: null });
-	await request('POST', `/api/rallycross/submit${q}`, submit, 201);
+	const { id: submissionId } = await request('POST', `/api/rallycross/submit${q}`, submit, 201);
 	assert.equal((await get(`/api/events/${ev.id}`)).event.is_locked, true);
 	await createHeat(['A'], 409);
 	await request('DELETE', `/api/rallycross${q}`, undefined, 409);
@@ -282,7 +282,19 @@ export async function verifyRallycross({ request, get, db }) {
 		board,
 		'locked results are immutable'
 	);
-	console.log('PASS submit, lock guards and immutable results');
+
+	const submission = await get(`/api/submitted-rally/${submissionId}`);
+	assert.equal(submission.results.length, 3 + 3 + 3, 'one result per driver and heat');
+	const lapsOfA = submission.results.find((r) => r.driver_name === d.A.name).lap_times_ms;
+	assert.equal(lapsOfA.length, LAPS);
+	// Per class, in the order of the event: A 5, C 1, E 0 and B 4, D 3 (has a time), F 3.
+	const standings = await get(`/api/championship/${champ.id}/standings`);
+	const championshipPoints = { A: 3, B: 3, C: 2, D: 2, E: 1, F: 1 };
+	assert.deepEqual(
+		Object.fromEntries(standings.map((row) => [row.driver_name, row.total_points])),
+		Object.fromEntries(Object.entries(championshipPoints).map(([key, n]) => [d[key].name, n]))
+	);
+	console.log('PASS submit, lock guards, immutable results and championship standings');
 
 	// --- Reset -----------------------------------------------------------------
 	const ev2 = await request('POST', '/api/events', { type: 'rallycross', name: 'RX reset' }, 201);

@@ -1,6 +1,7 @@
 import { error } from '@sveltejs/kit';
 
 import type { RallycrossConfig } from '$lib/contracts/rallycross';
+import { rallycrossGateChangeError } from '$lib/domain/rallycross/heatRules';
 import { toNumber } from '$lib/server/bigint';
 import { sql, type Sql } from '$lib/server/db';
 import { releaseEventGates, replaceEventGate } from '$lib/server/gates/gateAssignments';
@@ -28,8 +29,8 @@ export async function updateRallycrossConfig(
 	{ gate_id, cooldown_ms, max_per_heat, required_laps }: RallycrossConfigUpdate
 ): Promise<void> {
 	if (gate_id !== undefined) {
-		if (await fetchActiveHeat(eventId, tx))
-			throw error(409, 'Close the active heat before changing gates');
+		const refusal = rallycrossGateChangeError((await fetchActiveHeat(eventId, tx)) !== null);
+		if (refusal) throw error(409, refusal);
 		await replaceEventGate(tx, eventId, gate_id);
 		await tx`UPDATE rallycross SET gate_id = ${gate_id} WHERE event_id = ${eventId}`;
 	}

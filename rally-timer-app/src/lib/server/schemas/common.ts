@@ -25,6 +25,10 @@ export const cooldownMs = z.number().int().nonnegative().max(MAX_COOLDOWN_MS);
 export const eventGateId = uuidParam.nullable();
 
 const MAX_NAME_LENGTH = 100;
+const MAX_TITLE_LENGTH = 200;
 
-/** The name of a driver, class or gate. */
+/** The name of a driver, class, relay team or gate. */
 export const nameText = requiredText(MAX_NAME_LENGTH);
+
+/** The name of an event or stage, which can be a whole phrase. */
+export const titleText = requiredText(MAX_TITLE_LENGTH);

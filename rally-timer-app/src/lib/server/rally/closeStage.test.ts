@@ -11,7 +11,7 @@ vi.mock('$lib/server/db', () => {
 	return { sql };
 });
 vi.mock('$lib/server/auth/keycloak', () => ({ throwIfNotAdmin: vi.fn() }));
-vi.mock('./eventContext', () => ({
+vi.mock('$lib/server/events/eventContext', () => ({
 	requireStageEvent: vi.fn(),
 	requireHeatEvent: vi.fn(),
 	requireMutableHeatEvent: vi.fn(),
@@ -25,13 +25,12 @@ const request = {
 	params: { id: '9' },
 	url: new URL('http://localhost/api/stage/9/close?event_id=42')
 } as unknown as RequestEvent;
-describe('stage closure isolation', () => {
+describe('closing a stage', () => {
 	beforeEach(() => {
 		vi.clearAllMocks();
 		m.stage.mockResolvedValue({ id: 42 });
 		m.query.mockImplementation(async (strings: TemplateStringsArray) => {
 			const q = strings.join('?');
-			if (q.includes('SELECT id FROM stages WHERE id =')) return [{ id: 9 }];
 			if (q.includes('SELECT id FROM gates WHERE stage_id =')) return [{ id: 'gate-two' }];
 			return [];
 		});

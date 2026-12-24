@@ -1,6 +1,6 @@
+import { countLaps } from '$lib/domain/common/chequeredFlag';
 import { minOrNull, roundedMedian, sum } from '$lib/domain/common/stats';
 
-import { lapsUntilFinish } from './finish';
 import type {
 	RelayCrossing,
 	RelayCrossingKind,
@@ -67,7 +67,9 @@ export function teamStanding(
 	rules: RelayRules,
 	flagMs: number | null
 ): UnrankedStanding {
-	const { laps, finished } = lapsUntilFinish(timeline.laps, rules.required_laps, flagMs);
+	const lapEnds = timeline.laps.map((lap) => lap.end_ms);
+	const { count, finished } = countLaps(lapEnds, rules.required_laps, flagMs);
+	const laps = timeline.laps.slice(0, count);
 	// Nothing after the team's finish counts: not laps, changes or nullified reads.
 	const finishMs = finished ? laps[laps.length - 1].end_ms : Number.POSITIVE_INFINITY;
 	const crossings = timeline.crossings.filter((c) => c.timestamp <= finishMs);

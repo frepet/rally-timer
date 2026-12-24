@@ -1,6 +1,7 @@
 /**
- * A two-stage rally: a driver who is sent back to the start, a penalty on the
- * finish that counts, and a DNF replaced by an estimated time.
+ * A three-stage rally: a driver who is sent back to the start, a penalty on the
+ * finish that counts, a DNF replaced by an estimated time and a missed stage,
+ * all the way to the championship.
  */
 import assert from 'node:assert/strict';
 import { randomUUID } from 'node:crypto';
@@ -34,6 +35,7 @@ export async function verifyRally({
 	await setParticipants(event.id, [fast.id, slow.id]);
 	const first = await createStage(event.id, 'SS1');
 	const second = await createStage(event.id, 'SS2');
+	const third = await createStage(event.id, 'SS3');
 	const start = (stage, driver, ts_ms) =>
 		request('POST', '/api/start', { stage_id: stage.id, driver_id: driver.id, ts_ms }, 201);
 	const finishers = (stage) => get(`/api/stage/${stage.id}/finishers`);
@@ -68,12 +70,19 @@ export async function verifyRally({
 	assert.equal(fixed.estimated_ms, 80 * S);
 	assert.equal(fixed.new_timestamp, begin + 280 * S);
 
+	// Fast misses the third stage: Slow's time plus the penalty of 30 s.
+	await start(third, slow, begin + 400 * S);
+	await pass(gate, begin + 460 * S, slow.tag);
+	await closeStage(third.id);
+	const addMissing = () => request('POST', `/api/add-missing-dnfs?event_id=${event.id}`);
+	assert.deepEqual(await addMissing(), { startsAdded: 1, dnfsAdded: 1 });
+	assert.deepEqual(await addMissing(), { startsAdded: 0, dnfsAdded: 0 }, 'only once');
+
+	const championship = await request('POST', '/api/championship', { name: `Cup ${run}` }, 201);
 	const { id } = await request(
 		'POST',
 		`/api/submit-rally?event_id=${event.id}`,
-		{
-			championship_ids: (await get('/api/championship')).slice(0, 1).map((c) => c.id)
-		},
+		{ championship_ids: [championship.id] },
 		201
 	);
 	const totals = await db`
@@ -81,8 +90,30 @@ export async function verifyRally({
 		WHERE rally_id = ${id} GROUP BY driver_uuid
 	`;
 	assert.deepEqual(Object.fromEntries(totals.map((row) => [row.uuid, row.total])), {
-		[fast.uuid]: (40 + 5 + 80) * S,
-		[slow.uuid]: (50 + 100) * S
+		[fast.uuid]: (40 + 5 + 80 + 90) * S,
+		[slow.uuid]: (50 + 100 + 60) * S
 	});
-	console.log('PASS rally restart, penalty, handover, estimated time and submission');
+
+	const submission = await get(`/api/submitted-rally/${id}`);
+	assert.deepEqual(submission.championships, [{ id: championship.id, name: championship.name }]);
+	assert.deepEqual(
+		submission.results
+			.filter((result) => result.driver_uuid === fast.uuid)
+			.map(({ stage_name, elapsed_ms, dnf, synthetic }) => [stage_name, elapsed_ms, dnf, synthetic])
+			.sort(),
+		[
+			['SS1', 45 * S, false, false],
+			['SS2', 80 * S, false, true],
+			['SS3', 90 * S, true, false]
+		]
+	);
+	const standings = await get(`/api/championship/${championship.id}/standings`);
+	assert.deepEqual(
+		standings.map(({ driver_name, total_points }) => [driver_name, total_points]),
+		[
+			['Slow', 2],
+			['Fast', 1]
+		]
+	);
+	console.log('PASS rally restart, penalty, handover, estimated time, missed stage and standings');
 }

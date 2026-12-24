@@ -2,7 +2,7 @@ import { z } from 'zod';
 
 import { DAY_MS } from '$lib/domain/common/duration';
 
-import { cooldownMs, eventGateId, requiredText } from './common';
+import { cooldownMs, eventGateId, nameText } from './common';
 
 const MAX_LAPS = 100_000;
 
@@ -14,7 +14,7 @@ export const relayConfigSchema = z.object({
 });
 
 export const relayTeamSchema = z.object({
-	name: requiredText(100),
+	name: nameText,
 	color: z
 		.string()
 		.regex(/^#[0-9a-fA-F]{6}$/)

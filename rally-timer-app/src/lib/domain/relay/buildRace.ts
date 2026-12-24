@@ -1,4 +1,5 @@
-import { relayFlagMs } from './finish';
+import { flagTime } from '$lib/domain/common/chequeredFlag';
+
 import type {
 	RelayPass,
 	RelayRace,
@@ -40,8 +41,8 @@ export function buildRelayRace(
 ): RelayRace {
 	const effective = rules ?? NOT_STARTED_RULES;
 	const timelines = teams.map((team) => teamTimeline(team, passes, effective));
-	const flagMs = relayFlagMs(
-		timelines.map((t) => t.laps),
+	const flagMs = flagTime(
+		timelines.map((t) => t.laps.map((lap) => lap.end_ms)),
 		effective.required_laps
 	);
 	const standings = rankTeams(

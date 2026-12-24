@@ -1,6 +1,7 @@
 /**
  * Free practice: choosing a gate starts a session, passes become laps, one
- * pass can be taken out again and a restart hides what came before.
+ * pass can be taken out again, a restart hides what came before and the
+ * session is saved.
  */
 import assert from 'node:assert/strict';
 import { randomUUID } from 'node:crypto';
@@ -52,6 +53,22 @@ export async function verifyTraining({ request, get, createEvent, configure, pas
 	const cleared = await request('DELETE', url);
 	assert.ok(cleared.cleared && cleared.started_at >= start);
 	assert.equal((await get(url)).gate_id, gate, 'a restart keeps the gate');
+
+	const { started_at: restart } = await get(url);
+	// Later than every pass above: those lie ahead of the clock, so also after the restart.
+	await pass(gate, restart + 300 * S, tag);
+	await pass(gate, restart + 345 * S, tag);
+	const shown = (await get(url)).drivers;
+	assert.equal(shown[0].last_lap_ms, 45 * S);
 	await configure('training', event.id, { gate_id: null });
-	console.log('PASS training session, laps, removed pass and restart');
+	const championship = await request('POST', '/api/championship', { name: `Practice ${run}` }, 201);
+	const { id } = await request(
+		'POST',
+		`/api/submit-training?event_id=${event.id}`,
+		{ championship_ids: [championship.id] },
+		201
+	);
+	const { training_results } = await get(`/api/submitted-rally/${id}`);
+	assert.deepEqual(training_results, shown, 'saved as they were shown');
+	console.log('PASS training session, laps, removed pass, restart and submission');
 }

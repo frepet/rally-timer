@@ -1,49 +1,28 @@
-/* Unlayered — beats all Tailwind/Flowbite layered utility classes (py-4, py-3, etc.).
-   Only overrides vertical padding; horizontal padding is left to Flowbite defaults. */
-table:not(.data-table) tbody td,
-table:not(.data-table) tbody th,
-table:not(.data-table) thead th {
-	padding-block: calc(var(--spacing) * 1);
-}
-
-/* Flowbite <Table> inside a panel: blend into the panel instead of drawing its
-   own gray header band and heavy row rules. Unlayered so it beats Flowbite's
-   utility classes; only touches colour/border/type, never layout. */
-.panel table:not(.data-table) {
+/* Tables that admins write in the text pages; every other table is a `.data-table`.
+   Unlayered, so that it beats the typography plugin. */
+.prose table {
 	color: var(--color-surface-800);
 	font-variant-numeric: tabular-nums;
 }
-.panel table:not(.data-table) thead,
-.panel table:not(.data-table) thead tr,
-.panel table:not(.data-table) thead th {
-	background-color: transparent;
+.prose :is(thead, tbody) :is(th, td) {
+	padding-block: calc(var(--spacing) * 1);
 }
-.panel table:not(.data-table) thead th {
+.prose thead th {
 	font-size: 0.68rem;
 	letter-spacing: 0.08em;
 	color: var(--color-surface-500);
 	border-bottom: 1px solid var(--color-surface-200);
 }
-.panel table:not(.data-table) tbody tr {
+.prose tbody tr {
 	border-color: var(--color-surface-100);
 }
-/* Rows that set their own bg (e.g. gate flash) keep it */
-.panel table:not(.data-table) tbody tr:not([class*='bg-']) {
-	background-color: transparent;
-}
-.panel table:not(.data-table) tbody tr:not([class*='bg-']):hover {
-	background-color: var(--color-surface-50);
-}
-.dark .panel table:not(.data-table) {
+.dark .prose table {
 	color: var(--color-surface-100);
 }
-.dark .panel table:not(.data-table) thead th {
+.dark .prose thead th {
 	color: var(--color-surface-400);
 	border-color: rgb(255 255 255 / 0.1);
 }
-.dark .panel table:not(.data-table) tbody tr {
+.dark .prose tbody tr {
 	border-color: rgb(255 255 255 / 0.06);
-}
-.dark .panel table:not(.data-table) tbody tr:not([class*='bg-']):hover {
-	background-color: rgb(255 255 255 / 0.03);
 }

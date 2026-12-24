@@ -1,3 +1,4 @@
+import { countLaps, flagTime } from '$lib/domain/common/chequeredFlag';
 import { minOrNull, sum } from '$lib/domain/common/stats';
 
 import type { HeatEntry, HeatResult, OverallStanding } from './heat';
@@ -13,12 +14,10 @@ export function chequeredFlagMs(
 	requiredLaps: number,
 	cooldownMs: number
 ): number | null {
-	const finishTimes = entries
+	const lapEnds = entries
 		.filter((e) => !e.dnf && e.manual_position === null)
-		.map((e) => lapEndTimes(e.ts_ms, computeLaps(e.passes, e.ts_ms, cooldownMs)))
-		.filter((ends) => ends.length >= requiredLaps)
-		.map((ends) => ends[requiredLaps - 1]);
-	return minOrNull(finishTimes);
+		.map((e) => lapEndTimes(e.ts_ms, computeLaps(e.passes, e.ts_ms, cooldownMs)));
+	return flagTime(lapEnds, requiredLaps);
 }
 
 /** The laps that count, and whether they end the driver's heat. */
@@ -28,13 +27,9 @@ export function lapsUntilFlag(
 	cooldownMs: number,
 	flagMs: number | null
 ): { laps: number[]; finished: boolean } {
-	// A driver stops accumulating laps once the required number is reached, or at
-	// the first crossing after the chequered flag (the leader finishing).
-	const laps = computeLaps(entry.passes, entry.ts_ms, cooldownMs).slice(0, requiredLaps);
-	const flagLap =
-		flagMs === null ? -1 : lapEndTimes(entry.ts_ms, laps).findIndex((end) => end >= flagMs);
-	if (flagLap !== -1) return { laps: laps.slice(0, flagLap + 1), finished: true };
-	return { laps, finished: laps.length >= requiredLaps };
+	const laps = computeLaps(entry.passes, entry.ts_ms, cooldownMs);
+	const { count, finished } = countLaps(lapEndTimes(entry.ts_ms, laps), requiredLaps, flagMs);
+	return { laps: laps.slice(0, count), finished };
 }
 
 export function computeHeatResult(

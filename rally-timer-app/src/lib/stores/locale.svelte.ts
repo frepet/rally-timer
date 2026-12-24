@@ -14,12 +14,18 @@ function loadLocale(): Locale {
 
 let locale = $state<Locale>('sv');
 
+/** Also tells the browser, for screen readers and offers to translate. */
+function show(l: Locale): void {
+	locale = l;
+	document.documentElement.lang = l;
+}
+
 export function initLocale(): void {
-	locale = loadLocale();
+	show(loadLocale());
 }
 
 export function setLocale(l: Locale): void {
-	locale = l;
+	show(l);
 	localStorage.setItem(LS_KEY, l);
 }
 

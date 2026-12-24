@@ -2,7 +2,9 @@ import { z } from 'zod';
 
 import { requiredText, uuidParam } from './common';
 
-export const championshipSchema = z.object({ name: requiredText(120) });
+const MAX_NAME_LENGTH = 120;
+
+export const championshipSchema = z.object({ name: requiredText(MAX_NAME_LENGTH) });
 
 // The submitted result is named after the event itself; a `name` sent by
 // older clients is stripped by zod and ignored.

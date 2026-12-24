@@ -49,9 +49,10 @@ export class ChampionshipAdmin {
 		await this.load();
 	}
 
-	/** Makes it the one the page opens with, or no longer so when it already is. */
-	async toggleDefault(id: string): Promise<void> {
-		await api.put(`/api/championship/${id}/default`);
+	/** Decides whether it is the one the page opens with. */
+	async setDefault(id: string, isDefault: boolean): Promise<void> {
+		const path = `/api/championship/${id}/default`;
+		await (isDefault ? api.put(path) : api.delete(path));
 		await this.load();
 	}
 

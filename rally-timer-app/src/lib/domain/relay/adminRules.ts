@@ -64,11 +64,3 @@ export function relayTeamDeleteError(setup: RelaySetup, memberCount: number): st
 		return 'Move the team’s drivers to another team before deleting it';
 	return null;
 }
-
-/**
- * When an ended race closes: now, or the latest pass if a gate clock runs
- * ahead of the server, so no pass already shown is cut off.
- */
-export function relayCloseAt(nowMs: number, latestPassMs: number | null): number {
-	return latestPassMs === null ? nowMs : Math.max(nowMs, latestPassMs);
-}

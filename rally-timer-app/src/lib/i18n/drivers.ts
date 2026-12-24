@@ -25,7 +25,8 @@ export const sv = {
 	searchDriversPlaceholder: 'Sök förare...',
 	noMatches: 'Inga träffar.',
 	noDrivers: 'Inga förare.',
-	manageAddDrivers: 'Hantera / lägg till förare →'
+	manageAddDrivers: 'Hantera / lägg till förare →',
+	driversLoadFailed: 'Förarna kunde inte hämtas'
 };
 
 export const en: typeof sv = {
@@ -55,5 +56,6 @@ export const en: typeof sv = {
 	searchDriversPlaceholder: 'Search drivers...',
 	noMatches: 'No matches.',
 	noDrivers: 'No drivers.',
-	manageAddDrivers: 'Manage / add drivers →'
+	manageAddDrivers: 'Manage / add drivers →',
+	driversLoadFailed: 'The drivers could not be loaded'
 };

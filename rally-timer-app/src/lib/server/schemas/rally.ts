@@ -1,11 +1,11 @@
 import { z } from 'zod';
 
-import { idParam, requiredText, tagText } from './common';
+import { idParam, tagText, titleText } from './common';
 
 const MAX_START_DELAY_S = 600;
 const DEFAULT_LEAD_IN_S = 10;
 
-export const stageSchema = z.object({ name: requiredText(200) });
+export const stageSchema = z.object({ name: titleText });
 
 export const stageStartSchema = z.object({
 	gap_seconds: z.number().positive().max(MAX_START_DELAY_S),

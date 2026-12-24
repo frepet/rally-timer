@@ -31,7 +31,8 @@ and `stages`; texts used by several features are in `common`.
 | the database schema                          | `src/lib/server/migrations/`                                 |
 | a text the user sees                         | `src/lib/i18n/<feature>.ts`                                  |
 | colours, fonts, sizes of the design          | `src/styles/theme.css`                                       |
-| shared classes such as `.panel` and tables   | `src/styles/{base,primitives,tables}.css`                    |
+| shared classes, `.panel` and `.data-table`   | `src/styles/{base,primitives}.css`                           |
+| tables written in the text pages             | `src/styles/tables.css`                                      |
 | the look or dates of the Christmas theme     | `src/lib/themes/christmas/`                                  |
 
 Features: `championships`, `classes`, `drivers`, `events`, `gates`, `rally`, `rallycross`,
@@ -103,7 +104,8 @@ Flowbite Svelte before writing your own. Display only: sorting, grouping and cal
   it has loaded.
 
 **Texts.** Every string the user can see is in `src/lib/i18n/`, in Swedish and English, and is used
-as `t.key`. Texts with values are functions: `(n: number) => \`Heat ${n}\``.
+as `t.key`. Texts with values are functions: `(n: number) => \`Heat ${n}\``. The exception is what an endpoint
+refuses with: that is in English.
 
 **Endpoints.** Validate the body with `readBody(event, schema)` and path ids with `requireId` or
 its siblings in `server/http/params.ts`. Changes start with `throwIfNotAdmin(event)` and run in

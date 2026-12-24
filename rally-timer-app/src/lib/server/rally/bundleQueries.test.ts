@@ -8,8 +8,8 @@ const mocks = vi.hoisted(() => ({
 	requireEvent: vi.fn(async () => ({ id: 42, type: 'rally', is_locked: false }))
 }));
 vi.mock('$lib/server/db', () => ({ sql: mocks.sql }));
-vi.mock('./eventContext', () => ({ requireEvent: mocks.requireEvent }));
-describe('event bundle isolation', () => {
+vi.mock('$lib/server/events/eventContext', () => ({ requireEvent: mocks.requireEvent }));
+describe('the rally bundle', () => {
 	beforeEach(() => vi.clearAllMocks());
 	it('requires an explicit event and binds it to every workspace query', async () => {
 		const url = new URL('http://localhost/api/bundle?event_id=42');

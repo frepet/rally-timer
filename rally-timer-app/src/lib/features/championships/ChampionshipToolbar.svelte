@@ -61,7 +61,7 @@
 			title={starLabel}
 			aria-label={starLabel}
 			disabled={change.running}
-			onclick={() => change.run(() => admin.toggleDefault(selected.id))}
+			onclick={() => change.run(() => admin.setDefault(selected.id, !selected.is_default))}
 		>
 			{#if selected.is_default}
 				<StarSolid size="sm" class="text-yellow-400" />

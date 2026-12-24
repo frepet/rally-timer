@@ -29,3 +29,8 @@ it('adds an unknown gate as pending', async () => {
 	expect(await registerGate(registration)).toEqual({ created: true, status: 'pending' });
 	expect(m.sql.mock.calls[1][0].join('?')).toMatch(/INSERT INTO gates/);
 });
+
+it('refuses a known gate with another key', async () => {
+	m.sql.mockResolvedValue([]);
+	await expect(registerGate(registration)).rejects.toMatchObject({ status: 409 });
+});

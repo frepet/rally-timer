@@ -72,12 +72,16 @@ export async function deleteChampionship(id: string): Promise<boolean> {
 	return deleted.count > 0;
 }
 
-/** Makes the championship the one shown first, or no longer so if it already is. */
-export async function toggleDefaultChampionship(id: string): Promise<void> {
+/** Makes the championship the one shown first. */
+export async function setDefaultChampionship(id: string): Promise<void> {
+	await sql`UPDATE settings SET default_championship_id = ${id} WHERE id = ${SETTINGS_ID}`;
+}
+
+/** Shows no championship first, if it was this one. */
+export async function clearDefaultChampionship(id: string): Promise<void> {
 	await sql`
-		UPDATE settings SET default_championship_id =
-			CASE WHEN default_championship_id = ${id}::uuid THEN NULL ELSE ${id}::uuid END
-		WHERE id = ${SETTINGS_ID}
+		UPDATE settings SET default_championship_id = NULL
+		WHERE id = ${SETTINGS_ID} AND default_championship_id = ${id}
 	`;
 }
 

@@ -1,5 +1,6 @@
 import { error, json, type RequestEvent } from '@sveltejs/kit';
 
+import { heatCreateError } from '$lib/domain/rallycross/heatRules';
 import { throwIfNotAdmin } from '$lib/server/auth/keycloak';
 import { requireMutableEvent } from '$lib/server/events/eventContext';
 import { areParticipants } from '$lib/server/events/participantQueries';
@@ -16,7 +17,8 @@ export async function POST(event: RequestEvent): Promise<Response> {
 		const { id } = await requireMutableEvent(event.url, 'rallycross', tx);
 		if (!(await areParticipants(tx, id, driver_ids)))
 			throw error(400, 'Every driver must be an event participant');
-		if (await fetchActiveHeat(id, tx)) throw error(409, 'Close the active heat first');
+		const refusal = heatCreateError((await fetchActiveHeat(id, tx)) !== null);
+		if (refusal) throw error(409, refusal);
 		const { required_laps } = await fetchRallycrossConfig(id, tx);
 		return createHeat(tx, id, required_laps, driver_ids);
 	});

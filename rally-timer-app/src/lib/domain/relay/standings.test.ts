@@ -1,37 +1,9 @@
 import { describe, expect, it } from 'vitest';
 
 import { buildRelayRace } from './buildRace';
-import { lapsUntilFinish, relayFlagMs } from './finish';
 import { driver, only, passes, rules, S, START, team } from './testFixtures';
 
 describe('flag and finish', () => {
-	it('relayFlagMs is the first team to complete the distance', () => {
-		const lap = (end: number) => ({
-			driver_id: 1,
-			start_ms: 0,
-			end_ms: end,
-			lap_ms: 0,
-			out_lap: false
-		});
-		expect(relayFlagMs([[lap(10), lap(20)], [lap(5), lap(25)], [lap(1)]], 2)).toBe(20);
-		expect(relayFlagMs([[lap(10)]], 2)).toBeNull();
-	});
-
-	it('lapsUntilFinish caps the distance and ends at the first lap after the flag', () => {
-		const laps = [10, 20, 30, 40].map((end) => ({
-			driver_id: 1,
-			start_ms: end - 10,
-			end_ms: end,
-			lap_ms: 10,
-			out_lap: false
-		}));
-		expect(lapsUntilFinish(laps, 3, null)).toMatchObject({ finished: true });
-		expect(lapsUntilFinish(laps, 3, null).laps).toHaveLength(3);
-		expect(lapsUntilFinish(laps, 10, 25).laps).toHaveLength(3);
-		expect(lapsUntilFinish(laps, 10, 25).finished).toBe(true);
-		expect(lapsUntilFinish(laps, 10, 45)).toMatchObject({ finished: false });
-	});
-
 	it('finishes everyone at their next counted lap after the leader', () => {
 		const race = buildRelayRace(
 			[team(1, ['A']), team(2, ['A'])],

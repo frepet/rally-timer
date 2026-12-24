@@ -1,5 +1,5 @@
 /**
- * Browser checks: clicks through every admin page the way a race organiser
+ * Browser checks: clicks through every page the way a race organiser
  * does, against the real server. Called from run.mjs once the
  * server is up. Covers the wiring between components, which neither the unit
  * tests nor the API checks can see; the numbers themselves are checked there.
@@ -141,6 +141,8 @@ export async function verifyUi({ base, request, get }) {
 			await page.getByRole('textbox', { name: 'Edit' }).fill(`## About ${run}`);
 			await button('Save').click();
 			await visible(page.getByRole('heading', { name: `About ${run}` }));
+			await open('/rules');
+			await visible(page.locator('.panel'));
 		});
 
 		await check('gate is accepted, renamed and seen passing', async () => {
@@ -272,7 +274,7 @@ export async function verifyUi({ base, request, get }) {
 			await visible(row(driver.name).filter({ hasText: '0:30.00' }));
 		});
 
-		await check('championship is created, renamed, starred and deleted', async () => {
+		await check('championship is created, renamed and starred', async () => {
 			await open('/championships');
 			await button('New championship').or(button('Create your first championship')).click();
 			await dialog.getByRole('textbox').fill(`UI champ ${run}`);
@@ -286,6 +288,30 @@ export async function verifyUi({ base, request, get }) {
 			await picker.locator('option', { hasText: `UI cup ${run}` }).waitFor({ state: 'attached' });
 			await button('Set as default championship').click();
 			await button('Remove as default championship').click();
+			await visible(button('Set as default championship'));
+		});
+
+		await check('event is submitted and its saved results are read', async () => {
+			const name = `UI training ${run}`;
+			const { events } = await get('/api/events');
+			await open(`/events/${events.find((event) => event.name === name).id}/manage`);
+			await page.getByLabel('Gate', { exact: true }).selectOption('');
+			await button('Submit training to championship').click();
+			await dialog.getByText(`UI cup ${run}`).click();
+			await button('Send', dialog).click();
+			await visible(dialog.getByText('Training submitted!'));
+			await open('/championships');
+			const picker = page.getByRole('combobox', { name: 'Championships' });
+			await picker.selectOption({ label: `UI cup ${run}` });
+			await page.getByRole('link', { name }).click();
+			await visible(page.getByRole('heading', { name }));
+			await visible(row(driver.name).filter({ hasText: '0:30.00' }));
+		});
+
+		await check('championship is deleted', async () => {
+			await open('/championships');
+			const picker = page.getByRole('combobox', { name: 'Championships' });
+			await picker.selectOption({ label: `UI cup ${run}` });
 			await button('Delete championship').click();
 			await picker.locator('option', { hasText: `UI cup ${run}` }).waitFor({ state: 'detached' });
 		});
