@@ -21,8 +21,11 @@ export const tagText = requiredText(MAX_TAG_LENGTH);
 
 export const cooldownMs = z.number().int().nonnegative().max(MAX_COOLDOWN_MS);
 
-/** The gate that times an event; null disconnects the current one. */
-export const eventGateId = uuidParam.nullable();
+/** Whether to take the gate from the event or stage that holds it, instead of refusing. */
+export const moveGate = z.boolean().optional();
+
+/** The choice of the gate that times an event; null disconnects the current one. */
+export const eventGateChoice = { gate_id: uuidParam.nullable().optional(), move_gate: moveGate };
 
 const MAX_NAME_LENGTH = 100;
 const MAX_TITLE_LENGTH = 200;

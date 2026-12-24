@@ -28,7 +28,10 @@ export type DriverStanding = {
 	rally_points: RallyPointsEntry[];
 };
 
-/** Championship standings, by class and then points. */
+/**
+ * Championship standings, by class and then points. `ranked` has the oldest event
+ * first: a driver who changed class or name is listed as in their latest event.
+ */
 export function calculateStandings(
 	ranked: RankedDriverRally[],
 	getPoints: (position: number, totalDrivers: number) => number
@@ -38,7 +41,7 @@ export function calculateStandings(
 		getPoints(row.position, starters.get(`${row.rally_id}:${row.class_id}`)?.length ?? 0);
 
 	const standings = [...Map.groupBy(ranked, (row) => row.driver_uuid).values()].map((rallies) => {
-		const [first] = rallies;
+		const latest = rallies[rallies.length - 1];
 		const rally_points = rallies.map((row) => ({
 			rally_id: row.rally_id,
 			rally_name: row.rally_name,
@@ -47,16 +50,20 @@ export function calculateStandings(
 			total_ms: row.total_ms
 		}));
 		return {
-			driver_uuid: first.driver_uuid,
-			driver_name: first.driver_name,
-			class_id: first.class_id,
-			class_name: first.class_name,
+			driver_uuid: latest.driver_uuid,
+			driver_name: latest.driver_name,
+			class_id: latest.class_id,
+			class_name: latest.class_name,
 			total_points: sum(rally_points.map((entry) => entry.points)),
 			rally_points
 		};
 	});
 	return standings.sort(
-		(a, b) => a.class_name.localeCompare(b.class_name) || b.total_points - a.total_points
+		(a, b) =>
+			a.class_name.localeCompare(b.class_name) ||
+			b.total_points - a.total_points ||
+			a.driver_name.localeCompare(b.driver_name) ||
+			a.driver_uuid.localeCompare(b.driver_uuid)
 	);
 }
 

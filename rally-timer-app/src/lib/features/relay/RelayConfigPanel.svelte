@@ -36,7 +36,7 @@
 			gates={relay.gates}
 			gateId={config.gate_id}
 			emptyLabel={t.chooseGate}
-			onpick={(gateId) => relay.connectGate(gateId)}
+			onpick={(choice) => relay.connectGate(choice)}
 		/>
 		<SavedNumberField
 			id="relay-laps"

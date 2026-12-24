@@ -56,7 +56,7 @@
 			<span class="hint text-xs">{t.noGateAssigned}</span>
 		{/each}
 		<div class="ml-auto flex items-center gap-1">
-			<StageGatePicker {rally} stageId={stage.id} />
+			{#if !stage.is_closed}<StageGatePicker {rally} stageId={stage.id} />{/if}
 			<DropdownMenu>
 				{#if connectedGates.length}
 					<MenuItem href={pageUrl('start')} class="sm:hidden">

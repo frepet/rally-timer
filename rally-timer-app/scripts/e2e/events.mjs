@@ -84,7 +84,7 @@ async function verifySeparateRallies({
 }
 
 async function verifyGateReuse(
-	{ request, get, createEvent, setParticipants, pass, configure, legacy },
+	{ request, get, createEvent, setParticipants, createStage, closeStage, pass, configure, legacy },
 	{ b1 }
 ) {
 	const { driverA, gate1, champ } = legacy;
@@ -97,6 +97,17 @@ async function verifyGateReuse(
 	});
 	await configure('training', trainingB.id, { gate_id: gate1 }, 409);
 	await request('PATCH', `/api/gate/${gate1}`, { stage_id: b1.id }, 409);
+
+	// A gate is moved in one go, and a refused move leaves it where it was.
+	const holder = async () =>
+		(await get('/api/gate')).find((gate) => gate.id === gate1).assigned_event_id;
+	await configure('training', trainingB.id, { gate_id: gate1, move_gate: true });
+	assert.equal(await holder(), trainingB.id);
+	const closed = await createStage((await createEvent('rally', 'Closed')).id, 'SS1');
+	await closeStage(closed.id);
+	await request('PATCH', `/api/gate/${gate1}`, { stage_id: closed.id, move_gate: true }, 409);
+	assert.equal(await holder(), trainingB.id, 'a refused move changes nothing');
+	await configure('training', trainingA.id, { gate_id: gate1, move_gate: true });
 	await sleep(3);
 	const firstPass = Date.now();
 	await pass(gate1, firstPass, LEGACY_TAG);

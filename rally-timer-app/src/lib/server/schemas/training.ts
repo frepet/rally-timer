@@ -1,8 +1,8 @@
 import { z } from 'zod';
 
-import { cooldownMs, eventGateId } from './common';
+import { cooldownMs, eventGateChoice } from './common';
 
 export const trainingConfigSchema = z.object({
-	gate_id: eventGateId.optional(),
+	...eventGateChoice,
 	cooldown_ms: cooldownMs.optional()
 });

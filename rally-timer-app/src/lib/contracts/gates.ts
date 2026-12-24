@@ -27,3 +27,11 @@ export type GatePassMessage = {
 	rssi: number | null;
 	timestamp_ms: number;
 };
+
+/** The gate chosen to time an event, as `PATCH /api/training` and its siblings accept it. */
+export type EventGateChoice = {
+	/** Null disconnects the current one. */
+	gate_id: string | null;
+	/** Takes the gate from the event or stage that holds it. */
+	move_gate?: boolean;
+};

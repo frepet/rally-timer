@@ -1,6 +1,6 @@
 import { eventApi, type ApiClient } from '$lib/api/apiClient';
 import { latestAnswer } from '$lib/api/latestAnswer';
-import type { Gate } from '$lib/contracts/gates';
+import type { EventGateChoice, Gate } from '$lib/contracts/gates';
 import type {
 	HeatSuggestions,
 	LiveHeatResponse,
@@ -78,7 +78,7 @@ export class RallycrossAdmin {
 	readonly loadGates = latestAnswer(fetchGates, (gates) => (this.gates = gates));
 
 	/** Shows what the server has afterwards, also when the change was refused. */
-	async updateConfig(change: Partial<EditableConfig>): Promise<void> {
+	async updateConfig(change: Partial<EditableConfig & EventGateChoice>): Promise<void> {
 		try {
 			await this.#api.patch('/api/rallycross', change);
 		} finally {

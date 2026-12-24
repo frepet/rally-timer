@@ -53,7 +53,7 @@
 			gates={training.gates}
 			gateId={config.gate_id}
 			emptyLabel={t.trainingNoGateOption}
-			onpick={(gate_id) => training.updateConfig({ gate_id })}
+			onpick={(choice) => training.updateConfig(choice)}
 		/>
 		<GateCooldownField
 			id="training-cooldown"

@@ -24,8 +24,8 @@
 	let moveRequest = $state<GateMoveRequest | null>(null);
 	const connecting = new UserAction();
 
-	async function connect(id: string): Promise<void> {
-		await connectGate(id, stageId);
+	async function connect(id: string, move: boolean): Promise<void> {
+		await connectGate(id, stageId, move);
 		picked = null;
 		await rally.loadGates();
 	}
@@ -35,8 +35,8 @@
 		const id = gateId;
 		if (id === undefined) return;
 		const held = choices.held.find(({ gate }) => gate.id === id);
-		if (held) moveRequest = { ...held, onmoved: () => connect(id) };
-		else connecting.run(() => connect(id));
+		if (held) moveRequest = { ...held, onmove: () => connect(id, true) };
+		else connecting.run(() => connect(id, false));
 	}
 </script>
 

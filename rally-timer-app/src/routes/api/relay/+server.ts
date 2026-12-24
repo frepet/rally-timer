@@ -2,7 +2,12 @@ import { json, type RequestEvent } from '@sveltejs/kit';
 
 import type { RelayState } from '$lib/contracts/relay';
 import { throwIfNotAdmin } from '$lib/server/auth/keycloak';
-import { requireEvent, requireMutableEvent } from '$lib/server/events/eventContext';
+import {
+	requireEvent,
+	requireMutableEvent,
+	selectedEventId
+} from '$lib/server/events/eventContext';
+import { releaseForMove } from '$lib/server/gates/gateMove';
 import { fetchGateName } from '$lib/server/gates/gateQueries';
 import { readBody } from '$lib/server/http/body';
 import { fetchRelayRace, updateRelayConfig } from '$lib/server/relay/relayQueries';
@@ -23,9 +28,11 @@ export async function GET({ url }: RequestEvent): Promise<Response> {
 
 export async function PATCH(event: RequestEvent): Promise<Response> {
 	await throwIfNotAdmin(event);
-	const update = await readBody(event, relayConfigSchema);
+	const { move_gate, ...update } = await readBody(event, relayConfigSchema);
 	return json(
 		await inTransaction(async (tx) => {
+			if (move_gate && update.gate_id)
+				await releaseForMove(tx, update.gate_id, selectedEventId(event.url));
 			const { id } = await requireMutableEvent(event.url, 'relay', tx);
 			return updateRelayConfig(tx, id, update);
 		})

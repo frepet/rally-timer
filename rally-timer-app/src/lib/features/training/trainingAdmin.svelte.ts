@@ -2,7 +2,7 @@ import { eventApi, type ApiClient } from '$lib/api/apiClient';
 import { latestAnswer } from '$lib/api/latestAnswer';
 import { playTone } from '$lib/audio/beep';
 import { LAP_TONE, OUT_LAP_TONE } from '$lib/audio/tones';
-import type { Gate } from '$lib/contracts/gates';
+import type { EventGateChoice, Gate } from '$lib/contracts/gates';
 import type { TrainingConfig, TrainingState } from '$lib/contracts/training';
 import { newPasses } from '$lib/domain/training/newPasses';
 import { fetchGates } from '$lib/features/gates/gateActions';
@@ -20,11 +20,11 @@ export class TrainingAdmin {
 		this.#api = eventApi(eventId);
 	}
 
-	/** Beeps for every pass since the last time. */
+	/** Beeps for every lap and started clock since the last time. */
 	readonly refresh = latestAnswer(
 		() => this.#api.get<TrainingState>('/api/training'),
 		(state) => {
-			for (const pass of newPasses(this.state?.drivers ?? [], state.drivers))
+			for (const pass of newPasses(this.state?.drivers ?? null, state.drivers))
 				playTone(pass === 'lap' ? LAP_TONE : OUT_LAP_TONE);
 			this.state = state;
 		}
@@ -33,7 +33,7 @@ export class TrainingAdmin {
 	readonly loadGates = latestAnswer(fetchGates, (gates) => (this.gates = gates));
 
 	/** Shows what the server has afterwards, also when the change was refused. */
-	async updateConfig(change: Partial<EditableConfig>): Promise<void> {
+	async updateConfig(change: Partial<EditableConfig & EventGateChoice>): Promise<void> {
 		try {
 			await this.#api.patch('/api/training', change);
 		} finally {

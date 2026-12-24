@@ -1,6 +1,6 @@
 import { eventApi, type ApiClient } from '$lib/api/apiClient';
 import { latestAnswer } from '$lib/api/latestAnswer';
-import type { Gate } from '$lib/contracts/gates';
+import type { EventGateChoice, Gate } from '$lib/contracts/gates';
 import type { RelayConfig, RelayState, RelayTeam } from '$lib/contracts/relay';
 import { relayStartBlocker, type RelayStartBlocker } from '$lib/domain/relay/adminRules';
 import { unassignedDrivers } from '$lib/domain/relay/unassignedDrivers';
@@ -52,15 +52,15 @@ export class RelayAdmin {
 		}
 	}
 
-	async connectGate(gateId: string | null): Promise<void> {
+	async connectGate(choice: EventGateChoice): Promise<void> {
 		try {
-			await this.updateConfig({ gate_id: gateId });
+			await this.updateConfig(choice);
 		} finally {
 			await this.loadGates();
 		}
 	}
 
-	updateConfig(change: Partial<EditableConfig>): Promise<void> {
+	updateConfig(change: Partial<EditableConfig & EventGateChoice>): Promise<void> {
 		return this.#change(this.#api.patch('/api/relay', change));
 	}
 

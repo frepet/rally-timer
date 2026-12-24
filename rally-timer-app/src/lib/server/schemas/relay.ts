@@ -2,12 +2,12 @@ import { z } from 'zod';
 
 import { DAY_MS } from '$lib/domain/common/duration';
 
-import { cooldownMs, eventGateId, nameText } from './common';
+import { cooldownMs, eventGateChoice, nameText } from './common';
 
 const MAX_LAPS = 100_000;
 
 export const relayConfigSchema = z.object({
-	gate_id: eventGateId.optional(),
+	...eventGateChoice,
 	cooldown_ms: cooldownMs.optional(),
 	required_laps: z.number().int().min(1).max(MAX_LAPS).optional(),
 	min_change_ms: z.number().int().nonnegative().max(DAY_MS).optional()

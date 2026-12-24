@@ -1,6 +1,6 @@
 import { z } from 'zod';
 
-import { idParam, nameText, tagText, uuidParam } from './common';
+import { idParam, moveGate, nameText, tagText, uuidParam } from './common';
 
 // Bounded so that a client cannot flood the database and every live result
 // page with one request. Readers send at most 50 at a time.
@@ -28,6 +28,7 @@ export const gateSyncSchema = z.object({ events: z.array(gatePassSchema).max(MAX
 
 export const gateUpdateSchema = z.object({
 	stage_id: idParam.nullable().optional(),
+	move_gate: moveGate,
 	name: nameText.nullable().optional(),
 	status: z.enum(['accepted', 'rejected']).optional()
 });

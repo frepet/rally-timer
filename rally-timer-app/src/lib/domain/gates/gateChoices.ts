@@ -10,7 +10,7 @@ export type HeldGate<T> = { gate: T; holder: string };
 /**
  * Gates an event can pick for a target (a rally stage, or the event itself when
  * stageId is null): `free` ones assign directly, `held` ones are owned by another
- * event or another stage and must be released first. A gate already on the
+ * event or another stage and have to be moved. A gate already on the
  * target stage is in neither list.
  */
 export function gateChoices<T extends ChoosableGate>(

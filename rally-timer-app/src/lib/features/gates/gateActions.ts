@@ -5,9 +5,9 @@ export function fetchGates(): Promise<Gate[]> {
 	return api.get('/api/gate');
 }
 
-/** Lets the gate time a rally stage. */
-export function connectGate(gateId: string, stageId: number): Promise<void> {
-	return api.patch(`/api/gate/${gateId}`, { stage_id: stageId });
+/** Lets the gate time a rally stage; `move` takes it from the event or stage that holds it. */
+export function connectGate(gateId: string, stageId: number, move: boolean): Promise<void> {
+	return api.patch(`/api/gate/${gateId}`, { stage_id: stageId, move_gate: move });
 }
 
 /** Frees the gate from whichever event and stage it serves. */

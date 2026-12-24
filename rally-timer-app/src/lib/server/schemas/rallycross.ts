@@ -1,12 +1,12 @@
 import { z } from 'zod';
 
-import { cooldownMs, eventGateId } from './common';
+import { cooldownMs, eventGateChoice } from './common';
 
 const MAX_DRIVERS_PER_HEAT = 20;
 const MAX_LAPS = 50;
 
 export const rallycrossConfigSchema = z.object({
-	gate_id: eventGateId.optional(),
+	...eventGateChoice,
 	cooldown_ms: cooldownMs.optional(),
 	max_per_heat: z.number().int().min(1).max(MAX_DRIVERS_PER_HEAT).optional(),
 	required_laps: z.number().int().min(1).max(MAX_LAPS).optional()

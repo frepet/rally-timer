@@ -42,7 +42,8 @@ export async function lockMutableEvent(id: number, tx: Sql): Promise<AppEvent> {
 	return requireUnlocked(await lockEvent(id, tx));
 }
 
-function selectedEventId(url: URL): number {
+/** The id in `?event_id=`, not checked yet. */
+export function selectedEventId(url: URL): number {
 	return Number(url.searchParams.get('event_id'));
 }
 
@@ -61,7 +62,7 @@ export async function requireMutableEvent(url: URL, type: EventType, tx: Sql): P
 	return requireUnlocked(requireType(await lockEvent(selectedEventId(url), tx), type));
 }
 
-async function stageEventId(stageId: number, db: Sql): Promise<number> {
+export async function stageEventId(stageId: number, db: Sql): Promise<number> {
 	const [stage] = await db<{ event_id: number }[]>`
 		SELECT event_id FROM stages WHERE id = ${stageId}
 	`;

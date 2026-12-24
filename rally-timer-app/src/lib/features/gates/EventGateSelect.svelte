@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { Select } from 'flowbite-svelte';
 
-	import type { Gate } from '$lib/contracts/gates';
+	import type { EventGateChoice, Gate } from '$lib/contracts/gates';
 	import { gateChoices } from '$lib/domain/gates/gateChoices';
 	import { t } from '$lib/stores/locale.svelte';
 	import { UserAction } from '$lib/ui/userAction.svelte';
@@ -28,8 +28,8 @@
 		gateId: string | null;
 		emptyLabel: string;
 		disabled?: boolean;
-		/** Saves the choice. A gate held elsewhere has been released by then. */
-		onpick: (gateId: string | null) => Promise<unknown>;
+		/** Saves the choice. */
+		onpick: (choice: EventGateChoice) => Promise<unknown>;
 	} = $props();
 
 	const choices = $derived(gateChoices(gates, eventId));
@@ -41,9 +41,9 @@
 		selected = gateId ?? '';
 	}
 
-	async function save(pickedId: string): Promise<void> {
+	async function save(pickedId: string, move: boolean): Promise<void> {
 		try {
-			await onpick(pickedId || null);
+			await onpick({ gate_id: pickedId || null, move_gate: move });
 		} finally {
 			showCurrent();
 		}
@@ -53,8 +53,8 @@
 		// The select may lose its choice while the gate is being moved, so it is remembered here.
 		const pickedId = selected;
 		const held = choices.held.find(({ gate }) => gate.id === pickedId);
-		if (held) moveRequest = { ...held, onmoved: () => save(pickedId), oncancel: showCurrent };
-		else saving.run(() => save(pickedId), t.saveFailed);
+		if (held) moveRequest = { ...held, onmove: () => save(pickedId, true), oncancel: showCurrent };
+		else saving.run(() => save(pickedId, false), t.saveFailed);
 	}
 </script>
 

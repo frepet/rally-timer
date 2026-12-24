@@ -41,9 +41,15 @@
 		finishers = [];
 		finishEventId = null;
 		if (stageId === null) return;
-		const path = `/api/stage/${stageId}/finishers`;
 		loading.run(async () => {
-			finishers = await api.get(path);
+			let asked: number | null;
+			let answer: StageFinisher[];
+			// Reopening the dialog changes the stage, also while an answer is on its way.
+			do {
+				asked = stageId;
+				answer = await api.get(`/api/stage/${asked}/finishers`);
+			} while (asked !== stageId);
+			finishers = answer;
 			finishEventId = finishers.at(0)?.finish_event_id ?? null;
 		});
 	}

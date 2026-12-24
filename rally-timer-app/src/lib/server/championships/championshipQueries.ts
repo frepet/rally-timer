@@ -93,7 +93,7 @@ export async function removeFromChampionship(id: string, rallyId: string): Promi
 	return removed.count > 0;
 }
 
-/** Every stage and heat result that counts in the championship. */
+/** Every stage and heat result that counts in the championship, the oldest event first. */
 export async function fetchChampionshipResults(id: string): Promise<ChampionshipResultRow[]> {
 	const rows = await sql<ChampionshipResultRow[]>`
 		SELECT
@@ -105,6 +105,7 @@ export async function fetchChampionshipResults(id: string): Promise<Championship
 		JOIN championship_rallies cr ON cr.rally_id = rr.rally_id
 		JOIN submitted_rallies sr    ON sr.id = rr.rally_id
 		WHERE cr.championship_id = ${id}
+		ORDER BY sr.submitted_at, sr.id
 	`;
 	return rows.map((row) => ({
 		...row,

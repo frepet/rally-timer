@@ -57,7 +57,7 @@
 			gates={rallycross.gates}
 			gateId={config.gate_id}
 			emptyLabel={t.chooseGate}
-			onpick={(gate_id) => rallycross.updateConfig({ gate_id })}
+			onpick={(choice) => rallycross.updateConfig(choice)}
 		/>
 		<GateCooldownField
 			id="rallycross-cooldown"

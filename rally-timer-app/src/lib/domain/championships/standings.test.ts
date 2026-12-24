@@ -122,6 +122,33 @@ describe('calculateStandings', () => {
 		expect(classA[1].driver_name).toBe('Alice');
 	});
 
+	it('lists a driver who changed class and name as in their latest event', () => {
+		const [standing] = calculateStandings(
+			[
+				ranked('uuid-1', 'Alice', 'A', 'rally-1', 'Norway', 1, 1),
+				ranked('uuid-1', 'Alicia', 'B', 'rally-2', 'Sweden', 1, 2)
+			],
+			positionToPoints
+		);
+		expect(standing).toMatchObject({
+			driver_name: 'Alicia',
+			class_id: 2,
+			class_name: 'B',
+			total_points: 2
+		});
+	});
+
+	it('orders drivers on equal points by name', () => {
+		const result = calculateStandings(
+			[
+				ranked('uuid-1', 'Bob', 'A', 'rally-1', 'Norway', 1),
+				ranked('uuid-2', 'Alice', 'A', 'rally-2', 'Sweden', 1)
+			],
+			positionToPoints
+		);
+		expect(result.map((row) => row.driver_name)).toEqual(['Alice', 'Bob']);
+	});
+
 	it('preserves driver metadata in output', () => {
 		const result = calculateStandings(
 			[ranked('uuid-42', 'Diana', 'GroupB', 'rally-1', 'Norway', 1, 7)],

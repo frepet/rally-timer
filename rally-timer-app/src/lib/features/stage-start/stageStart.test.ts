@@ -103,3 +103,14 @@ it('stops loading once disconnected', async () => {
 	expect(api.get).not.toHaveBeenCalled();
 	expect(closeStream).toHaveBeenCalledOnce();
 });
+
+it('gives the countdown its beeps back when stopping fails', async () => {
+	await connect();
+	const rearm = vi.spyOn(start.announcer, 'rearm');
+	vi.mocked(api.post).mockResolvedValueOnce(undefined);
+	await start.stop();
+	expect(rearm).not.toHaveBeenCalled();
+	vi.mocked(api.post).mockRejectedValueOnce(new Error('offline'));
+	await expect(start.stop()).rejects.toThrow('offline');
+	expect(rearm).toHaveBeenCalledOnce();
+});

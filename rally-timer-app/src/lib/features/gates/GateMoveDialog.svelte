@@ -3,8 +3,8 @@
 	import type { HeldGate } from '$lib/domain/gates/gateChoices';
 
 	export type GateMoveRequest = HeldGate<Gate> & {
-		/** Runs after the gate is released, to assign it here. */
-		onmoved: () => void | Promise<void>;
+		/** Takes the gate from its holder and assigns it here. */
+		onmove: () => Promise<void>;
 		/** Runs when the user keeps the gate where it is. */
 		oncancel?: () => void;
 	};
@@ -15,8 +15,6 @@
 	import { gateLabel } from '$lib/domain/gates/gateStatus';
 	import { t } from '$lib/stores/locale.svelte';
 	import { UserAction } from '$lib/ui/userAction.svelte';
-
-	import { disconnectGate } from './gateActions';
 
 	/** Asks before a gate is taken from the event or stage that holds it. */
 	let { request = $bindable() }: { request: GateMoveRequest | null } = $props();
@@ -29,11 +27,10 @@
 
 	async function confirm(): Promise<void> {
 		if (!request) return;
-		const { gate, onmoved } = request;
+		const { onmove } = request;
 		await move.run(async () => {
-			await disconnectGate(gate.id);
+			await onmove();
 			request = null;
-			await onmoved();
 		}, t.gateMoveFailed);
 	}
 </script>

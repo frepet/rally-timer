@@ -96,6 +96,12 @@ export class StageStart {
 	/** Cancels the starts still to come. */
 	async stop(): Promise<void> {
 		this.announcer.silence();
-		await api.post(`/api/stage/${this.stageId}/stop`);
+		try {
+			await api.post(`/api/stage/${this.stageId}/stop`);
+		} catch (e) {
+			// The starts still happen, so they need their beeps back.
+			this.announcer.rearm();
+			throw e;
+		}
 	}
 }
